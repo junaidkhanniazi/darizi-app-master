@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(
+        backgroundColor: AppColors.primaryColor.withOpacity(0.3),
+        elevation: 0,
+        centerTitle: true,
+        title: const Text(
+          "About GOFTECH Solutions",
+          style: TextStyle(
+              color: AppColors.textColor,
+              fontSize: 20,
+              fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: SingleChildScrollView(
+        // padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Header Section
+            Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryColor.withOpacity(0.3),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(50),
+                      bottomRight: Radius.circular(50),
+                    ),
+                  ),
+                ),
+                const Positioned(
+                  top: 150,
+                  child: CircleAvatar(
+                    radius: 50,
+                    backgroundColor: Colors.white,
+                    child: CircleAvatar(
+                      radius: 48,
+                      backgroundImage: AssetImage(Assetspath.adminlogo),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 80),
+
+            // Company Overview
+            Container(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    const Text(
+                      "GOFTECH Solutions is a leading software house specializing in development, marketing, and IT solutions. "
+                      "Our team is dedicated to delivering high-quality solutions that drive success and innovation for businesses worldwide.",
+                      textAlign: TextAlign.center,
+                      style:
+                          TextStyle(fontSize: 16, color: AppColors.textColor),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // Services Section
+                    _buildSectionTitle("Our Services"),
+                    _buildBulletPoint("💻 Web Development"),
+                    _buildBulletPoint("📱 Mobile App Development"),
+                    _buildBulletPoint("📈 Digital Marketing & SEO"),
+                    _buildBulletPoint("🛒 E-commerce Solutions"),
+                    _buildBulletPoint("🎥 Video Production & Branding"),
+                    _buildBulletPoint("🔍 IT Consulting & Custom Software"),
+                    const SizedBox(height: 20),
+
+                    // Website Link Button
+                    ElevatedButton(
+                      onPressed: () =>
+                          _launchURL("https://goftechsolutions.com/"),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryColor,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 24),
+                      ),
+                      child: const Text(
+                        "Visit Our Website",
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primaryColor),
+      ),
+    );
+  }
+
+  Widget _buildBulletPoint(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+              child: Text(text,
+                  style: const TextStyle(
+                      fontSize: 16, color: AppColors.textColor))),
+        ],
+      ),
+    );
+  }
+
+  void _launchURL(String url) async {
+    if (!await launchUrl(Uri.parse(url))) {
+      throw 'Could not launch $url';
+    }
+  }
+}

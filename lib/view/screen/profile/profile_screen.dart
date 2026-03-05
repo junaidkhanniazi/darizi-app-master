@@ -1,0 +1,367 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart'; // Add provider import
+import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart'; // Import auth_provider
+import 'package:tailor_managment_system/view/widgets/bottom_nav_bar.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  int currentIndex = 1;
+  File? _profileImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchProfileImage();
+  }
+
+  Future<void> _fetchProfileImage() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser;
+
+    if (user == null) return;
+
+    try {
+      // ✅ Fetch `profileImageUrl` from Firestore
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      if (userDoc.exists && userDoc['profileImgUrl'] != null) {
+        String localImagePath = userDoc['profileImgUrl']; // 🔥 Local file path
+
+        File localImageFile = File(localImagePath);
+
+        // ✅ Check if file exists locally
+        if (await localImageFile.exists()) {
+          setState(() {
+            _profileImage = localImageFile; // ✅ Load local image
+          });
+        } else {
+          print("⚠️ Profile image file not found locally.");
+        }
+      }
+    } catch (e) {
+      print("❌ Error fetching local profile image: $e");
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final user = authProvider.currentUser;
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Column(
+        children: [
+          // Profile Header Section
+          Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                height: 230,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryColor.withOpacity(0.3),
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(80),
+                    bottomRight: Radius.circular(80),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 180,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CircleAvatar(
+                      radius: 50,
+                      backgroundColor: Colors.white,
+                      child: GestureDetector(
+                        onTap: () {
+                          print("Edit icon tapped"); // Debug print
+                          _showImagePickerDialog(context);
+                        },
+                        child: CircleAvatar(
+                          radius: 48,
+                          backgroundImage: _profileImage != null
+                              ? FileImage(_profileImage!) // Local image
+                              : (user?.profileImgUrl != null
+                                  ? NetworkImage(
+                                      user!.profileImgUrl!) // Firebase image
+                                  : const AssetImage(Assetspath.logo)
+                                      as ImageProvider),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 2,
+                      right: 2,
+                      child: GestureDetector(
+                        onTap: () {
+                          print("Edit icon tapped"); // Debug print
+                          _showImagePickerDialog(context);
+                        },
+                        child: const CircleAvatar(
+                          radius: 14,
+                          backgroundColor: AppColors.primaryColor,
+                          child: Icon(
+                            Icons.edit,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 80),
+          // Profile Options
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16.0),
+              children: [
+                _buildProfileOption(
+                  context,
+                  label: 'Profile Information',
+                  icon: IconlyLight.profile,
+                  onTap: () {
+                    Navigator.pushNamed(
+                        context, AppRoutes.personalprofilescreen);
+                  },
+                ),
+                _buildProfileOption(
+                  context,
+                  label: 'About',
+                  icon: IconlyLight.info_circle,
+                  onTap: () {
+                    Navigator.pushNamed(context, AppRoutes.aboutscreen);
+                  },
+                ),
+                _buildProfileOption(
+                  context,
+                  label: 'Change Password',
+                  icon: IconlyLight.lock,
+                  onTap: () {
+                    Navigator.pushNamed(
+                        context, AppRoutes.changepasswordscreen);
+                  },
+                ),
+                const Divider(
+                  height: 32,
+                  thickness: 1,
+                  color: Colors.grey,
+                ),
+                _buildProfileOption(
+                  context,
+                  label: 'Logout',
+                  icon: IconlyLight.logout,
+                  onTap: () async {
+                    await authProvider
+                        .logout(context); // ✅ Calls Logout Function
+                  },
+                  isLogout: true,
+                ),
+                _buildProfileOption(
+                  context,
+                  label: 'Delete Account',
+                  icon: Icons.delete_forever,
+                  onTap: () {
+                    _showDeleteAccountDialog(context);
+                  },
+                  isLogout: true, // Red color
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: CustomNavBar(
+        currentIndex: currentIndex,
+        onItemSelected: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildProfileOption(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    VoidCallback? onTap,
+    bool isLogout = false,
+  }) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: isLogout ? Colors.red : AppColors.primaryColor,
+        size: 24,
+      ),
+      title: Text(
+        label,
+        style: AppTheme.subtitleStyle.copyWith(
+          color: isLogout ? Colors.red : AppTheme.textColor,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: isLogout ? null : const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: onTap,
+    );
+  }
+
+  void _showImagePickerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Select Profile Image"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.image),
+                title: const Text("Choose from Gallery"),
+                onTap: () {
+                  _pickAndSaveImage();
+                  Navigator.pop(context);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text("Take a Photo"),
+                onTap: () {
+                  _pickAndSaveImage();
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+// 🔥 Pick Image and Upload
+  Future<void> _pickAndSaveImage() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser;
+    if (user == null) return;
+
+    final pickedFile =
+        await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (pickedFile == null) return;
+
+    File imageFile = File(pickedFile.path);
+
+    try {
+      // ✅ Save Image in Local Storage
+      final directory = await getApplicationDocumentsDirectory();
+      final localImagePath = '${directory.path}/profile_image.jpg';
+      final localImageFile = await imageFile.copy(localImagePath);
+
+      // ✅ Update Firestore with Local File Path
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({
+        'profileImgUrl':
+            localImagePath, // 🔥 Save local file path instead of URL
+      });
+
+      // ✅ Update UI with Local Image
+      setState(() {
+        _profileImage = localImageFile;
+      });
+
+      print("✅ Profile image saved locally: $localImagePath");
+    } catch (e) {
+      print("❌ Error saving image: $e");
+    }
+  }
+}
+
+void _showDeleteAccountDialog(BuildContext context) {
+  final authProvider = Provider.of<AuthProvider>(context, listen: false);
+  final user = authProvider.currentUser;
+
+  if (user == null) return;
+
+  final TextEditingController passwordController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text("Delete Account"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("Are you sure you want to delete your account?"),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: "Confirm Password",
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            child: const Text("Cancel"),
+            onPressed: () => Navigator.pop(context),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            onPressed: () {
+              Navigator.pop(context); // close dialog
+
+              authProvider.deleteAccount(
+                email: user.email,
+                password: passwordController.text.trim(),
+                context: context,
+              );
+
+              Navigator.of(context, rootNavigator: true)
+                  .pushNamedAndRemoveUntil(
+                AppRoutes.login,
+                (route) => true,
+              );
+            },
+            child: const Text("Delete"),
+          ),
+        ],
+      );
+    },
+  );
+}

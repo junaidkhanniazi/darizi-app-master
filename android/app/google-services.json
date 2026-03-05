@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "405158572998",
+    "firebase_url": "https://tailor-management-system-3b2e3-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "tailor-management-system-3b2e3",
+    "storage_bucket": "tailor-management-system-3b2e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:405158572998:android:aa2a193129efa1448df8c7",
+        "android_client_info": {
+          "package_name": "com.goftech.Assan_Tailor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAq85yGeEaUZ1nAN5JhCuWhntDcoTGE1p4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

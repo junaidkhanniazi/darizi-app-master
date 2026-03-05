@@ -1,0 +1,208 @@
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
+import 'package:provider/provider.dart';
+import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
+
+class CustomDrawer extends StatefulWidget {
+  const CustomDrawer({super.key});
+
+  @override
+  _CustomDrawerState createState() => _CustomDrawerState();
+}
+
+class _CustomDrawerState extends State<CustomDrawer> {
+  File? _profileImage;
+  String? _profileImageUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser;
+
+    if (user == null) return; // No user logged in
+
+    try {
+      // ✅ Fetch `profileImgUrl` from Firestore
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+      print(userDoc.data());
+      if (userDoc.exists && userDoc['profileImgUrl'] != null) {
+        String imageUrl = userDoc['profileImgUrl'];
+
+        setState(() {
+          _profileImageUrl = imageUrl;
+        });
+      }
+      print(_profileImage);
+    } catch (e) {
+      print("Error fetching profile image: $e");
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      backgroundColor: AppColors.backgroundColor,
+      child: Consumer<AuthProvider>(
+        builder: (context, authProvider, child) {
+          final user = authProvider.currentUser;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Profile Section
+              DrawerHeader(
+                decoration: const BoxDecoration(
+                  color: AppColors.backgroundColor,
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 35,
+                      backgroundColor: Colors.grey[200], // Fallback color
+                      backgroundImage: _profileImageUrl != null
+                          ? FileImage(File(
+                              _profileImageUrl!)) // ✅ Correct - Load from local file
+                          : const AssetImage(Assetspath.logo)
+                              as ImageProvider, // ✅ Default Image
+                      // ✅ Default Image
+                    ),
+                    const SizedBox(width: 16),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user?.shopName ?? 'Shop Name', // Show Shop Name
+                          style: AppTheme.headingStyle.copyWith(
+                            color: AppColors.textColor,
+                            fontSize: 18,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          user?.email ?? 'user@example.com', // Show Email
+                          style: AppTheme.subtitleStyle.copyWith(
+                            color: AppColors.subtitleColor,
+                            fontSize: 12,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        )
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Menu Items
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  children: [
+                    _buildMenuItem(
+                      icon: IconlyLight.document,
+                      label: 'Invoice',
+                      onTap: () {
+                        Navigator.pushNamed(
+                            context, AppRoutes.invoicelistscreen);
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: IconlyLight.user_1,
+                      label: 'Customers',
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.customerscreen);
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: IconlyLight.ticket_star,
+                      label: 'Subscriptions',
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.customerSubscriptionScreen,
+                          arguments: {'userId': user!.uid},
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // Logout Button
+              const Divider(color: AppColors.subtitleColor, thickness: 0.5),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await authProvider
+                        .logout(context); // ✅ Calls Logout Function
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        IconlyLight.logout,
+                        size: 20,
+                        color: Color(0xFFFFFFFF),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Logout',
+                        style: AppTheme.buttonTextStyle,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: AppColors.primaryColor,
+      ),
+      title: Text(
+        label,
+        style: AppTheme.subtitleStyle.copyWith(
+          color: AppColors.textColor,
+          fontSize: 16,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+}

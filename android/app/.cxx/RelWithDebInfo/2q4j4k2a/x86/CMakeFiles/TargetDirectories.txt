@@ -1,0 +1,2 @@
+D:/Jobs/GOFTACH/darizi-app/android/app/.cxx/RelWithDebInfo/2q4j4k2a/x86/CMakeFiles/edit_cache.dir
+D:/Jobs/GOFTACH/darizi-app/android/app/.cxx/RelWithDebInfo/2q4j4k2a/x86/CMakeFiles/rebuild_cache.dir
