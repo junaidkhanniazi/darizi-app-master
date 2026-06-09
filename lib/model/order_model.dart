@@ -1,102 +1,126 @@
 class OrderModel {
-  final String orderId;
-  final String clientId;
-  final String userName;
-  final String clothingType;
-  final String status;
-  final double price; // Price is the total amount
-  final String dueDate;
-  final String phoneNumber; // Added phone number
-  final String address; // Added address
-  final double advanceAmount; // Added advance amount
-  final double dueAmount; // Added due amount
-  final String specialInstruction; // Added special instruction
-  final String orderNumber; // New Order Number Field
+  String orderId;
+  String clientId;
+  String measurementId;
+
+  String clothingType;
+  bool isUrgent;
+  bool measurementGiven;
+  String armLengthType;
+
+  double totalAmount;
+  double advancedAmount;
+  double dueAmount;
+
+  String dueDate;
+  String userName;
+  String phoneNumber;
+  String address;
+  String specialInstruction;
+  String orderNumber;
+  String status;
 
   OrderModel({
     required this.orderId,
     required this.clientId,
-    required this.userName,
+    required this.measurementId,
     required this.clothingType,
-    required this.status,
-    required this.price,
+    required this.isUrgent,
+    required this.measurementGiven,
+    required this.armLengthType,
+    required this.totalAmount,
+    required this.advancedAmount,
+    required this.dueAmount,
     required this.dueDate,
+    required this.userName,
     required this.phoneNumber,
     required this.address,
-    required this.advanceAmount,
-    required this.dueAmount,
     required this.specialInstruction,
-    required this.orderNumber, // Initialize order number
+    required this.orderNumber,
+    this.status = "Received",
   });
 
-  // Convert Firebase data to OrderModel
-factory OrderModel.fromMap(Map<String, dynamic> map, String firebaseKey) {
-  return OrderModel(
-    orderId: map['orderId'] ?? firebaseKey,  // ✅ Assign Firebase key if orderId is missing
-    clientId: map['clientId'] ?? '',
-    userName: map['userName'] ?? '',
-    clothingType: map['clothingType'] ?? '',
-    status: map['status'] ?? 'Received',
-    price: (map['price'] ?? 0).toDouble(),
-    dueDate: map['dueDate'] ?? '',
-    phoneNumber: map['phoneNumber'] ?? '',
-    address: map['address'] ?? '',
-    advanceAmount: (map['advanceAmount'] ?? 0).toDouble(),
-    dueAmount: (map['dueAmount'] ?? 0).toDouble(),
-    specialInstruction: map['specialInstruction'] ?? '',
-    orderNumber: map['orderNumber'] ?? '',
-  );
-}
-
-  // Create a copy of OrderModel with updated fields
   OrderModel copyWith({
     String? orderId,
     String? clientId,
-    String? userName,
+    String? measurementId,
     String? clothingType,
-    String? status,
-    double? price,
+    bool? isUrgent,
+    bool? measurementGiven,
+    String? armLengthType,
+    double? totalAmount,
+    double? advancedAmount,
+    double? dueAmount,
     String? dueDate,
+    String? userName,
     String? phoneNumber,
     String? address,
-    double? advanceAmount,
-    double? dueAmount,
     String? specialInstruction,
     String? orderNumber,
+    String? status,
   }) {
     return OrderModel(
       orderId: orderId ?? this.orderId,
       clientId: clientId ?? this.clientId,
-      userName: userName ?? this.userName,
+      measurementId: measurementId ?? this.measurementId,
       clothingType: clothingType ?? this.clothingType,
-      status: status ?? this.status,
-      price: price ?? this.price,
+      isUrgent: isUrgent ?? this.isUrgent,
+      measurementGiven: measurementGiven ?? this.measurementGiven,
+      armLengthType: armLengthType ?? this.armLengthType,
+      totalAmount: totalAmount ?? this.totalAmount,
+      advancedAmount: advancedAmount ?? this.advancedAmount,
+      dueAmount: dueAmount ?? this.dueAmount,
       dueDate: dueDate ?? this.dueDate,
+      userName: userName ?? this.userName,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       address: address ?? this.address,
-      advanceAmount: advanceAmount ?? this.advanceAmount,
-      dueAmount: dueAmount ?? this.dueAmount,
       specialInstruction: specialInstruction ?? this.specialInstruction,
       orderNumber: orderNumber ?? this.orderNumber,
+      status: status ?? this.status,
     );
   }
 
-  // Convert OrderModel to Firebase format
   Map<String, dynamic> toMap() {
     return {
-      'orderId': orderId,
-      'clientId': clientId,
-      'userName': userName,
-      'clothingType': clothingType,
-      'status': status,
-      'price': price,
-      'dueDate': dueDate,
-      'phoneNumber': phoneNumber,
-      'address': address,
-      'advanceAmount': advanceAmount,
-      'dueAmount': dueAmount,
-      'specialInstruction': specialInstruction,
-      'orderNumber': orderNumber, // Save order number
+      "orderId": orderId,
+      "clientId": clientId,
+      "measurementId": measurementId,
+      "clothingType": clothingType,
+      "isUrgent": isUrgent,
+      "measurementGiven": measurementGiven,
+      "armLengthType": armLengthType,
+      "totalAmount": totalAmount,
+      "advancedAmount": advancedAmount,
+      "dueAmount": dueAmount,
+      "dueDate": dueDate,
+      "userName": userName,
+      "phoneNumber": phoneNumber,
+      "address": address,
+      "specialInstruction": specialInstruction,
+      "orderNumber": orderNumber,
+      "status": status,
     };
+  }
+
+  factory OrderModel.fromMap(Map<String, dynamic> map, String firebaseKey) {
+    return OrderModel(
+      orderId: map["orderId"] ?? firebaseKey,
+      clientId: map["clientId"] ?? "",
+      measurementId: map["measurementId"] ?? "",
+      clothingType: map["clothingType"] ?? "",
+      isUrgent: map["isUrgent"] ?? false,
+      measurementGiven: map["measurementGiven"] ?? false,
+      armLengthType: map["armLengthType"] ?? "Half",
+      totalAmount: (map["totalAmount"] ?? 0).toDouble(),
+      advancedAmount: (map["advancedAmount"] ?? 0).toDouble(),
+      dueAmount: (map["dueAmount"] ?? 0).toDouble(),
+      dueDate: map["dueDate"] ?? "",
+      userName: map["userName"] ?? "",
+      phoneNumber: map["phoneNumber"] ?? "",
+      address: map["address"] ?? "",
+      specialInstruction: map["specialInstruction"] ?? "",
+      orderNumber: map["orderNumber"] ?? "",
+      status: map["status"] ?? "Received",
+    );
   }
 }

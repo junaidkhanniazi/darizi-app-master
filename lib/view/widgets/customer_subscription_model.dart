@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
@@ -115,8 +113,8 @@ class CustomerSubscriptionModel extends StatelessWidget {
                     panEnabled: true,
                     minScale: 0.5,
                     maxScale: 4.0,
-                    child: Image.file(
-                      File(receiptPath),
+                    child: Image.network(
+                      receiptPath,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) =>
                           const Center(
@@ -140,8 +138,8 @@ class CustomerSubscriptionModel extends StatelessWidget {
             child: hasReceipt
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      File(receiptPath),
+                    child: Image.network(
+                      receiptPath,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           const Center(
@@ -173,7 +171,7 @@ class CustomerSubscriptionModel extends StatelessWidget {
       children: [
         ElevatedButton(
           onPressed: () {
-            _handleCancel(context, userSubscriptionModel.userSubscriptionId);
+            // _handleCancel(context, userSubscriptionModel.userSubscriptionId);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.backgroundColor, // Deny color

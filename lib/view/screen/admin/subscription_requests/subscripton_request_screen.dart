@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/view%20model/provider/user_subscription_provider.dart';
+import 'package:tailor_managment_system/view/screen/admin/widgets/subscription_request_shimmer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_admin_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_subscription_request_card.dart';
 
@@ -76,7 +77,7 @@ class _SubscriptonRequestScreenState extends State<SubscriptonRequestScreen> {
         body: Consumer<UserSubscriptionProvider>(
           builder: (context, subscriptionProvider, child) {
             if (subscriptionProvider.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return const SubscriptionRequestShimmer();
             }
 
             return TabBarView(

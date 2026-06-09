@@ -4,7 +4,8 @@ class UserModel {
   String? uid; // Firebase UID
   String shopName; // Shop Name
   String email; // Email Address
-  String password; // Password
+  // NOTE: passwords are NEVER stored in Firestore. Firebase Auth is the sole
+  // credential store. Do not reintroduce a password field here.
   String? shopAddress; // Shop Address
   String? profileImgUrl; // Profile Image URL (nullable)
   bool? isTermsAccepted; // Checkbox for Terms of Service
@@ -18,7 +19,6 @@ class UserModel {
     this.uid,
     required this.shopName,
     required this.email,
-    required this.password,
     this.shopAddress,
     this.profileImgUrl,
     this.isTermsAccepted,
@@ -34,7 +34,6 @@ class UserModel {
       'uid': uid,
       'shopName': shopName,
       'email': email,
-      'password': password,
       'shopAddress': shopAddress,
       'profileImgUrl': profileImgUrl,
       'isTermsAccepted': isTermsAccepted,
@@ -51,7 +50,6 @@ class UserModel {
       uid: json['uid'],
       shopName: json['shopName'],
       email: json['email'],
-      password: json['password'],
       shopAddress: json['shopAddress'],
       profileImgUrl: json['profileImgUrl'],
       isTermsAccepted: json['isTermsAccepted'],
@@ -60,8 +58,10 @@ class UserModel {
           json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
       updatedAt:
           json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
-      authState:
-          AuthState.values.firstWhere((e) => e.toString() == json['authState']),
+      authState: AuthState.values.firstWhere(
+        (e) => e.toString() == json['authState'],
+        orElse: () => AuthState.loggedOut,
+      ),
     );
   }
 
@@ -70,7 +70,6 @@ class UserModel {
     String? uid,
     String? shopName,
     String? email,
-    String? password,
     String? shopAddress,
     String? profileImgUrl,
     bool? isTermsAccepted,
@@ -83,7 +82,6 @@ class UserModel {
       uid: uid ?? this.uid,
       shopName: shopName ?? this.shopName,
       email: email ?? this.email,
-      password: password ?? this.password,
       shopAddress: shopAddress ?? this.shopAddress,
       profileImgUrl: profileImgUrl ?? this.profileImgUrl,
       isTermsAccepted: isTermsAccepted ?? this.isTermsAccepted,

@@ -86,8 +86,8 @@ class ReceiptScreen extends StatelessWidget {
                     orderNumber:
                         order.orderNumber, // Format order number as "ORD-123"
                     deliveryDate: order.dueDate,
-                    totalAmount: "Rs: ${order.price}",
-                    advanceAmount: "Rs: ${order.advanceAmount}",
+                    totalAmount: "Rs: ${order.totalAmount}",
+                    advanceAmount: "Rs: ${order.advancedAmount}",
                     dueAmount: "Rs: ${order.dueAmount}", // Pass dueAmount
                     status: order.status, // Display status
                     clothingType: order

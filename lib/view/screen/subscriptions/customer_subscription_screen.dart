@@ -87,6 +87,10 @@ class CustomerSubscriptionScreenState
               return const Center(child: CircularProgressIndicator());
             }
 
+            final currentPlanName = adminProvider.activeSubscriptions.isNotEmpty
+                ? adminProvider.activeSubscriptions.first.subscription?.planName
+                : null;
+
             return TabBarView(
               children: [
                 _buildSubscriptionList(adminProvider.activeSubscriptions,
@@ -94,7 +98,9 @@ class CustomerSubscriptionScreenState
                 _buildSubscriptionList(
                     adminProvider.pastSubscriptions, 'history'), // History
                 _buildSubscriptionPlans(
-                    adminProvider.availableSubscriptionsList)
+                  adminProvider.availableSubscriptionsList,
+                  currentPlanName,
+                )
               ],
             );
           },
@@ -124,7 +130,8 @@ class CustomerSubscriptionScreenState
           );
   }
 
-  Widget _buildSubscriptionPlans(List<SubscriptionModel> subscriptionsList) {
+  Widget _buildSubscriptionPlans(
+      List<SubscriptionModel> subscriptionsList, String? currentPlanName) {
     if (subscriptionsList.isEmpty) {
       return const Center(child: Text("No subscription plans available"));
     }
@@ -135,21 +142,24 @@ class CustomerSubscriptionScreenState
         children: subscriptionsList
             .where(
                 (subscription) => subscription.planName.toLowerCase() != 'free')
-            .map((subscription) => _buildSubscriptionCard(
-                  id: subscription.id,
-                  title: subscription.planName,
-                  price: subscription.planPrice,
-                  planDuration: subscription.planDuration,
-                  features: subscription.planDetails,
-                  backgroundColor:
-                      subscription.planName.toLowerCase() == 'premium'
-                          ? AppColors.primaryColor
-                          : AppColors.backgroundColor,
-                  textColor: subscription.planName.toLowerCase() == 'premium'
-                      ? AppColors.backgroundColor
-                      : AppColors.primaryColor,
-                ))
-            .toList(),
+            .map((subscription) {
+          final isCurrentPlan = subscription.planName == currentPlanName;
+
+          return _buildSubscriptionCard(
+            id: subscription.id,
+            title: subscription.planName,
+            price: subscription.planPrice,
+            planDuration: subscription.planDuration,
+            features: subscription.planDetails,
+            backgroundColor: subscription.planName.toLowerCase() == 'premium'
+                ? AppColors.primaryColor
+                : AppColors.backgroundColor,
+            textColor: subscription.planName.toLowerCase() == 'premium'
+                ? AppColors.backgroundColor
+                : AppColors.primaryColor,
+            isCurrentPlan: isCurrentPlan,
+          );
+        }).toList(),
       ),
     );
   }
@@ -162,6 +172,7 @@ class CustomerSubscriptionScreenState
     required List<String> features,
     required Color backgroundColor,
     required Color textColor,
+    required bool isCurrentPlan,
   }) {
     return Container(
       width: MediaQuery.of(context).size.width * 0.9,
@@ -241,10 +252,12 @@ class CustomerSubscriptionScreenState
                 borderRadius: BorderRadius.circular(15),
               ),
             ),
-            onPressed: () {
-              _buySubscription(id, title, planDuration, price, context);
-            },
-            child: const Text("Continue"),
+            onPressed: isCurrentPlan
+                ? null
+                : () {
+                    _buySubscription(id, title, planDuration, price, context);
+                  },
+            child: Text(isCurrentPlan ? "Current Plan" : "Continue"),
           ),
           const SizedBox(height: 16)
         ],

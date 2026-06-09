@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
+import 'package:tailor_managment_system/view/screen/admin/widgets/dashboard_shimmer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_admin_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_dashboard_cards.dart';
 import 'package:tailor_managment_system/view/widgets/custome_client_card.dart';
@@ -45,11 +46,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         centerTitle: true,
       ),
       drawer: const CustomAdminDrawer(),
-      body: adminProvider.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: adminProvider.isLoading
+            ? const DashboardShimmer()
+            : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   GridView.count(
@@ -73,7 +74,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         title: 'Total Earnings',
                         value: adminProvider.totalEarnings
                             .toInt(), // or format however you like
-                        icon: Icons.attach_money,
+                        icon: Icons.money,
                       ),
                       CustomDashboardCard(
                         title: 'Total Orders',
@@ -105,7 +106,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                 ],
               ),
-            ),
+      ),
     );
   }
 }

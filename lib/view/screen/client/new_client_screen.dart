@@ -21,7 +21,6 @@ class _NewClientScreenState extends State<NewClientScreen> {
   String? selectedGender;
   String? selectedItem;
   final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
   bool _isLoading = false;
@@ -49,11 +48,8 @@ class _NewClientScreenState extends State<NewClientScreen> {
     if (client != null) {
       setState(() {
         nameController.text = client.name;
-        emailController.text = client.email;
         phoneController.text = client.phone;
         addressController.text = client.address;
-        selectedGender = client.gender;
-        selectedItem = client.clothingType;
       });
     }
 
@@ -102,29 +98,6 @@ class _NewClientScreenState extends State<NewClientScreen> {
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
-                      label: 'Email Address',
-                      hint: 'Enter Email Address',
-                      controller: emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        // Check if the email is empty
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter the email address';
-                        }
-                        // Use a regular expression to check if the value matches a valid email pattern
-                        String pattern =
-                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'; // Regex for basic email format
-                        RegExp regExp = RegExp(pattern);
-
-                        if (!regExp.hasMatch(value)) {
-                          return 'Please enter a valid email address';
-                        }
-
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    CustomTextField(
                       label: 'Phone Number',
                       hint: 'Enter Phone Number',
                       controller: phoneController,
@@ -166,6 +139,19 @@ class _NewClientScreenState extends State<NewClientScreen> {
     );
   }
 
+  final Map<String, List<String>> clothingByGender = {
+    "Men": ["Kurta", "Shalwar Kameez", "Pant", "Coat", "Waistcoat", "Sherwani"],
+    "Women": [
+      "Shirt / Kameez",
+      "Trouser",
+      "Lehenga",
+      "Blouse",
+      "Maxi",
+      "Abaya"
+    ],
+    "Kids": ["Kurta", "Pant", "Frock", "Shirt"]
+  };
+
   Widget _buildGenderSelector() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,11 +162,12 @@ class _NewClientScreenState extends State<NewClientScreen> {
         ),
         const SizedBox(height: 8),
         Row(
-          children: ['Male', 'Female'].map((gender) {
+          children: ['Men', 'Women', 'Kids'].map((gender) {
             return GestureDetector(
               onTap: () {
                 setState(() {
                   selectedGender = gender;
+                  selectedItem = null;
                 });
               },
               child: Row(
@@ -212,7 +199,11 @@ class _NewClientScreenState extends State<NewClientScreen> {
   }
 
   Widget _buildClothingTypeSelector() {
-    final clothingTypes = ['Kurta', 'Paint', 'Coat', 'Shalwar Kameez'];
+    if (selectedGender == null) {
+      return const SizedBox();
+    }
+
+    final clothingTypes = clothingByGender[selectedGender] ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,14 +225,17 @@ class _NewClientScreenState extends State<NewClientScreen> {
                 },
                 child: Container(
                   margin: const EdgeInsets.only(right: 16),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: selectedItem == type
                           ? AppColors.primaryColor
                           : AppColors.subtitleColor.withOpacity(0.3),
                     ),
-                    borderRadius: BorderRadius.circular(8.0),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     type,
@@ -273,14 +267,20 @@ class _NewClientScreenState extends State<NewClientScreen> {
 
       Provider.of<ClientProvider>(context, listen: false).setTempClient(
         name: nameController.text.trim(),
-        email: emailController.text.trim(),
         phone: phoneController.text.trim(),
         address: addressController.text.trim(),
         gender: selectedGender!,
-        clothingType: selectedItem!,
       );
 
-      Navigator.pushNamed(context, AppRoutes.clientmeasurement);
+      // Navigator.pushNamed(context, AppRoutes.clientmeasurement);
+      Navigator.pushNamed(
+        context,
+        AppRoutes.clientmeasurement,
+        arguments: {
+          "clothingType": selectedItem!,
+          "gender": selectedGender!,
+        },
+      );
     } else {
       _showToast('Please fill all fields');
     }

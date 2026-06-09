@@ -54,21 +54,21 @@ class UserSubscriptionModel {
       subscriptionId: map['subscription_id'] ?? '',
       paymentStatus: map['payment_status'] ?? '',
       subscriptionReceiptPath: map['subscription_receipt_path'] ?? '',
-      paymentDate: (map['payment_date'] != null)
+      paymentDate: (map['payment_date'] is Timestamp)
           ? (map['payment_date'] as Timestamp).toDate()
           : DateTime.now(), // Default value
 
-      amountPaid: (map['amount_paid'] is int)
-          ? (map['amount_paid'] as int).toDouble()
-          : (map['amount_paid'] as double? ?? 0.0),
+      amountPaid: (map['amount_paid'] is num)
+          ? (map['amount_paid'] as num).toDouble()
+          : double.tryParse(map['amount_paid']?.toString() ?? '') ?? 0.0,
 
       subscriptionStatus: map['subscription_status'] ?? '',
 
-      startDate: (map['start_date'] != null)
+      startDate: (map['start_date'] is Timestamp)
           ? (map['start_date'] as Timestamp).toDate()
           : DateTime.now(), // Default value
 
-      endDate: (map['end_date'] != null)
+      endDate: (map['end_date'] is Timestamp)
           ? (map['end_date'] as Timestamp).toDate()
           : DateTime.now(), // Default value
     );

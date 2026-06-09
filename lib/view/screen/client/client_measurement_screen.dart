@@ -1,17 +1,21 @@
-// ignore_for_file: unused_field
-
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
-import 'package:tailor_managment_system/model/client_model.dart';
-import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
+import 'package:tailor_managment_system/view model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 import 'package:tailor_managment_system/view/widgets/custom_text_field.dart';
 
 class MeasurementScreen extends StatefulWidget {
-  const MeasurementScreen({super.key});
+  final String clothingType;
+  final String gender;
+
+  const MeasurementScreen({
+    super.key,
+    required this.clothingType,
+    required this.gender,
+  });
 
   @override
   _MeasurementScreenState createState() => _MeasurementScreenState();
@@ -21,127 +25,177 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
   bool isUrgent = false;
   bool measurementGiven = false;
   String armLengthType = 'Half';
+
   final Map<String, TextEditingController> measurementControllers = {};
-  final Map<String, bool> _incSelection = {}; // Define _incSelection
+  final Map<String, bool> _incSelection = {};
+
   String? _focusedField;
+
   final Map<String, TextEditingController> paymentControllers = {
     'totalAmount': TextEditingController(),
     'advancedAmount': TextEditingController(),
     'dueAmount': TextEditingController(),
   };
+
   final TextEditingController deliveryDateController = TextEditingController();
   final TextEditingController remindDateController = TextEditingController();
   final TextEditingController specialInstructionsController =
       TextEditingController();
 
+  String clothingType = "";
+
   @override
   void initState() {
     super.initState();
-    final client = Provider.of<ClientProvider>(context, listen: false).client;
-    print("🖨️ [MeasurementScreen] provider.client = $client");
-    print(
-        "🖨️ [MeasurementScreen] client.measurements = ${client?.measurements}");
-    _initializeMeasurementFields(client);
+
+    clothingType = widget.clothingType;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeMeasurementFields();
+    });
   }
 
-  // Initialize measurement fields based on clothing type from Provider
-  void _initializeMeasurementFields(ClientModel? client) {
-    // get the list of measurement labels
-    final labels = client == null
-        ? <String>[]
-        : _getMeasurementsBasedOnClothingType(client.clothingType);
+  void _initializeMeasurementFields() {
+    final labels = clothingMeasurements[widget.gender]![clothingType]!;
 
-    // clear out anything from a previous run
     measurementControllers.clear();
 
-    // for each label, create a controller and prefill if there's a saved value
     for (var label in labels) {
-      final controller = TextEditingController(
-          text: client?.measurements[client.clothingType]?[label]?.toString() ??
-              '');
-      measurementControllers[label] = controller;
+      measurementControllers[label] = TextEditingController();
     }
 
-    // now also prefill your payment fields:
-    paymentControllers['totalAmount']?.text =
-        client?.totalAmount.toString() ?? '';
-    paymentControllers['advancedAmount']?.text =
-        client?.advancedAmount.toString() ?? '';
-    paymentControllers['dueAmount']?.text = client?.dueAmount.toString() ?? '';
+    setState(() {});
   }
 
-  // Get measurements based on clothing type
-  List<String> _getMeasurementsBasedOnClothingType(String clothingType) {
-    switch (clothingType) {
-      case 'Kurta':
-        return [
-          'Length',
-          'Shoulder',
-          'Chest',
-          'Waist',
-          'Hip',
-          'Gher',
-          'Arm Length',
-          'Around Arm',
-          'Wrist',
-          'Collar Front',
-          'Collar Back'
-        ];
-      case 'Shalwar Kameez':
-        return [
-          'Kurta Length',
-          'Shoulder',
-          'Chest',
-          'Waist',
-          'Hip',
-          'Gher',
-          'Arm Length',
-          'Around Arm',
-          'Wrist',
-          'Collar Front',
-          'Collar Back',
-          'Salwar Length',
-          'Salwar Waist',
-          'Salwar Hip',
-          'Around Leg',
-          'Mori'
-        ];
-      case 'Pant':
-        return ['Length', 'Waist', 'Hip', 'Thigh', 'Knee', 'Bottom'];
-      case 'Coat':
-        return [
-          'Length',
-          'Shoulder',
-          'Chest',
-          'Waist',
-          'Hip',
-          'Arm Length',
-          'Around Arm',
-          'Wrist',
-          'Collar Front',
-          'Collar Back'
-        ];
-      case 'Shirt':
-        return [
-          'Length',
-          'Shoulder',
-          'Chest',
-          'Waist',
-          'Hip',
-          'Arm Length',
-          'Around Arm',
-          'Wrist',
-          'Collar Front',
-          'Collar Back'
-        ];
-      case 'Paint':
-        return ['Length', 'waist', 'Hip'];
-      default:
-        return []; // Empty if clothing type is not recognized
+  final Map<String, Map<String, List<String>>> clothingMeasurements = {
+    "Men": {
+      "Kurta": [
+        "Length",
+        "Shoulder",
+        "Chest",
+        "Waist",
+        "Hip",
+        "Sleeve Length",
+        "Bicep",
+        "Cuff",
+        "Neck",
+        "Armhole",
+        "Front Neck Depth",
+        "Back Neck Depth",
+        "Side Slit",
+        "Pocket Length"
+      ],
+      "Shalwar Kameez": [
+        "Kameez Length",
+        "Shoulder",
+        "Chest",
+        "Waist",
+        "Hip",
+        "Sleeve Length",
+        "Bicep",
+        "Cuff",
+        "Neck",
+        "Armhole",
+        "Shalwar Length",
+        "Thigh",
+        "Knee",
+        "Bottom",
+        "Shalwar Waist"
+      ],
+      "Pant": [
+        "Pant Length",
+        "Waist",
+        "Hip",
+        "Thigh",
+        "Knee",
+        "Bottom",
+        "Front Rise",
+        "Back Rise",
+        "Inseam"
+      ],
+      "Coat": [
+        "Coat Length",
+        "Shoulder",
+        "Chest",
+        "Waist",
+        "Hip",
+        "Sleeve Length",
+        "Bicep",
+        "Cuff",
+        "Neck",
+        "Armhole",
+        "Front Length",
+        "Back Length"
+      ],
+      "Waistcoat": ["Length", "Chest", "Waist", "Shoulder", "Armhole", "Neck"],
+      "Sherwani": [
+        "Length",
+        "Shoulder",
+        "Chest",
+        "Waist",
+        "Hip",
+        "Sleeve Length",
+        "Neck",
+        "Armhole",
+        "Bicep",
+        "Cuff"
+      ],
+    },
+    "Women": {
+      "Shirt / Kameez": [
+        "Length",
+        "Shoulder",
+        "Bust",
+        "Waist",
+        "Hip",
+        "Sleeve Length",
+        "Armhole",
+        "Bicep",
+        "Cuff",
+        "Front Neck Depth",
+        "Back Neck Depth",
+        "Daman Width"
+      ],
+      "Trouser": [
+        "Length",
+        "Waist",
+        "Hip",
+        "Thigh",
+        "Knee",
+        "Bottom",
+        "Front Rise",
+        "Back Rise"
+      ],
+      "Lehenga": ["Length", "Waist", "Hip", "Flare"],
+      "Blouse": [
+        "Length",
+        "Shoulder",
+        "Bust",
+        "Waist",
+        "Sleeve Length",
+        "Armhole",
+        "Front Neck Depth",
+        "Back Neck Depth"
+      ],
+      "Maxi": ["Length", "Bust", "Waist", "Hip", "Shoulder", "Sleeve Length"],
+      "Abaya": ["Length", "Shoulder", "Bust", "Waist", "Hip", "Sleeve Length"]
+    },
+    "Kids": {
+      "Kurta": [
+        "Length",
+        "Shoulder",
+        "Chest",
+        "Waist",
+        "Sleeve Length",
+        "Armhole",
+        "Neck"
+      ],
+      "Pant": ["Length", "Waist", "Hip", "Thigh", "Knee", "Bottom"],
+      "Frock": ["Length", "Chest", "Waist", "Shoulder", "Sleeve Length"],
+      "Shirt": ["Length", "Shoulder", "Chest", "Sleeve Length", "Neck"]
     }
-  }
+  };
 
-  //
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -150,7 +204,6 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     );
   }
 
-  //
   Widget _buildSwitchTile(
       String title, bool value, ValueChanged<bool> onChanged) {
     return Row(
@@ -170,11 +223,9 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     );
   }
 
-  // **Date Picker**
   Future<void> _selectDate(
       BuildContext context, TextEditingController controller) async {
-    FocusScope.of(context)
-        .requestFocus(FocusNode()); // Removes focus before opening picker
+    FocusScope.of(context).requestFocus(FocusNode());
 
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -184,9 +235,8 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
       builder: (context, child) {
         return Theme(
           data: ThemeData.light().copyWith(
-            primaryColor:
-                AppColors.primaryColor, // Theme color for the date picker
-            hintColor: AppColors.subtitleColor, // Color of the hint text
+            primaryColor: AppColors.primaryColor,
+            hintColor: AppColors.subtitleColor,
             colorScheme:
                 const ColorScheme.light(primary: AppColors.primaryColor),
             buttonTheme:
@@ -208,10 +258,13 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
   void _calculateDueAmount() {
     final totalAmount =
         double.tryParse(paymentControllers['totalAmount']?.text ?? '0') ?? 0.0;
+
     final advancedAmount =
         double.tryParse(paymentControllers['advancedAmount']?.text ?? '0') ??
             0.0;
+
     final dueAmount = totalAmount - advancedAmount;
+
     paymentControllers['dueAmount']?.text = dueAmount.toStringAsFixed(2);
   }
 
@@ -246,7 +299,6 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
               controller: deliveryDateController,
               readOnly: true,
               onTap: () {
-                // Debugging log
                 _selectDate(context, deliveryDateController);
               },
             ),
@@ -258,7 +310,6 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
               controller: remindDateController,
               readOnly: true,
               onTap: () {
-                // Debugging log
                 _selectDate(context, remindDateController);
               },
             ),
@@ -277,27 +328,20 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             }),
             const SizedBox(height: 16),
             ...measurementControllers.entries.map((entry) {
-              // Inside the measurementControllers.entries.map loop
               return Padding(
                 padding:
                     const EdgeInsets.symmetric(vertical: 8.0, horizontal: 3.0),
                 child: Row(
                   children: [
-                    // Measurement Label
                     Expanded(
                       flex: 1,
                       child: Text(
-                        entry
-                            .key, // Displays measurement name (Length, Chest, etc.)
+                        entry.key,
                         style: AppTheme.subtitleStyle
                             .copyWith(fontWeight: FontWeight.w500),
                       ),
                     ),
-
-                    // Measurement Input Field (Default Line, Box on Click)
-                    const SizedBox(
-                      width: 50,
-                    ),
+                    const SizedBox(width: 50),
                     Expanded(
                       flex: 2,
                       child: Focus(
@@ -314,17 +358,15 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                             hintText: "00",
                             enabledBorder: UnderlineInputBorder(
                               borderSide: BorderSide(
-                                color: Colors
-                                    .grey.shade400, // Default underline color
+                                color: Colors.grey.shade400,
                                 width: 1,
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8.0),
                               borderSide: const BorderSide(
-                                color: AppColors
-                                    .primaryColor, // Border when clicked
-                                width: 1.0, // Reduced width for smaller line
+                                color: AppColors.primaryColor,
+                                width: 1.0,
                               ),
                             ),
                             contentPadding:
@@ -333,10 +375,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(
-                      width: 20,
-                    ),
-                    // "inc" Toggle
+                    const SizedBox(width: 20),
                     const Expanded(
                       flex: 1,
                       child: Row(
@@ -353,8 +392,6 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             const SizedBox(height: 16),
             const SizedBox(height: 16),
             _buildSectionTitle('Payment Status'),
-
-// Total Amount Field
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: CustomTextField(
@@ -362,14 +399,11 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                 hint: 'Enter Total Amount',
                 controller: paymentControllers['totalAmount'],
                 keyboardType: TextInputType.number,
-                onTap: () {}, // Ensures the tap is recognized
                 onChanged: (value) {
-                  _calculateDueAmount(); //  Auto-update due amount
+                  _calculateDueAmount();
                 },
               ),
             ),
-
-// Advanced Amount Field
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: CustomTextField(
@@ -377,14 +411,11 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                 hint: 'Enter Advanced Amount',
                 controller: paymentControllers['advancedAmount'],
                 keyboardType: TextInputType.number,
-                onTap: () {},
                 onChanged: (value) {
-                  _calculateDueAmount(); //  Auto-update due amount
+                  _calculateDueAmount();
                 },
               ),
             ),
-
-// Due Amount (Auto-Calculated)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: CustomTextField(
@@ -392,10 +423,9 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                 hint: '0',
                 controller: paymentControllers['dueAmount'],
                 keyboardType: TextInputType.number,
-                readOnly: true, //Makes sure user can't edit this field manually
+                readOnly: true,
               ),
             ),
-
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Special Instructions',
@@ -405,77 +435,86 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             ),
             const SizedBox(height: 24),
             CustomButton(
-              text: 'Save Measurements',
-              onPressed: () {
-                final clientProvider =
-                    Provider.of<ClientProvider>(context, listen: false);
+                text: 'Save Measurements',
+                onPressed: () async {
+                  final clientProvider =
+                      Provider.of<ClientProvider>(context, listen: false);
 
-                // Ensure due amount is recalculated before saving
-                _calculateDueAmount();
-                // Collect all measurement values
-                final measurements = <String, double>{};
-                for (var entry in measurementControllers.entries) {
-                  double? value = double.tryParse(entry.value.text);
-                  if (value != null && value > 0) {
-                    measurements[entry.key] = value;
+                  _calculateDueAmount();
+
+                  final measurements = <String, double>{};
+
+                  for (var entry in measurementControllers.entries) {
+                    double? value = double.tryParse(entry.value.text);
+
+                    if (value != null && value > 0) {
+                      measurements[entry.key] = value;
+                    }
                   }
-                }
 
-                // **🔹 Validation Checks**
-                if (measurements.isEmpty) {
-                  showToast("Please enter at least one measurement.",
-                      isSuccess: false);
-                  return;
-                }
+                  if (measurements.isEmpty) {
+                    showToast("Please enter at least one measurement.",
+                        isSuccess: false);
+                    return;
+                  }
 
-                if (deliveryDateController.text.isEmpty) {
-                  showToast("Please select a delivery date.", isSuccess: false);
-                  return;
-                }
+                  if (deliveryDateController.text.isEmpty) {
+                    showToast("Please select a delivery date.",
+                        isSuccess: false);
+                    return;
+                  }
 
-                if (remindDateController.text.isEmpty) {
-                  showToast("Please select a remind date.", isSuccess: false);
-                  return;
-                }
+                  if (remindDateController.text.isEmpty) {
+                    showToast("Please select a remind date.", isSuccess: false);
+                    return;
+                  }
 
-                final totalAmount = double.tryParse(
-                        paymentControllers['totalAmount']?.text ?? '0') ??
-                    0.0;
-                if (totalAmount <= 0) {
-                  showToast("Please enter a valid total amount.",
-                      isSuccess: false);
-                  return;
-                }
-
-                // Collect all measurement values
-
-                // Save measurements under the clothing type
-                final Map<String, Map<String, double>> updatedMeasurements = {
-                  client!.clothingType: measurements
-                };
-
-                // Call provider method to save client
-                clientProvider.saveClientToFirestore(
-                  measurements: updatedMeasurements,
-                  isUrgent: isUrgent,
-                  measurementGiven: measurementGiven,
-                  totalAmount: double.tryParse(
+                  final totalAmount = double.tryParse(
                           paymentControllers['totalAmount']?.text ?? '0') ??
-                      0.0,
-                  advancedAmount: double.tryParse(
-                          paymentControllers['advancedAmount']?.text ?? '0') ??
-                      0.0,
-                  dueAmount: double.tryParse(
-                          paymentControllers['dueAmount']?.text ?? '0') ??
-                      0.0,
-                  deliveryDate: deliveryDateController.text,
-                  remindDate: remindDateController.text,
-                  specialInstructions: specialInstructionsController.text,
-                  context: context,
-                );
-              },
-            ),
+                      0.0;
 
+                  if (totalAmount <= 0) {
+                    showToast("Please enter a valid total amount.",
+                        isSuccess: false);
+                    return;
+                  }
+
+                  final advancedAmount = double.tryParse(
+                          paymentControllers['advancedAmount']?.text ?? '0') ??
+                      0.0;
+
+                  if (advancedAmount < 0) {
+                    showToast("Advance amount cannot be negative.",
+                        isSuccess: false);
+                    return;
+                  }
+
+                  if (advancedAmount > totalAmount) {
+                    showToast("Advance amount cannot exceed the total amount.",
+                        isSuccess: false);
+                    return;
+                  }
+
+                  // Always derive due from total - advance so it can never
+                  // drift or be edited into an inconsistent value.
+                  final dueAmount = totalAmount - advancedAmount;
+
+                  await clientProvider.saveClientToFirestore(
+                    clothingType: "${widget.gender} - $clothingType",
+                    gender: widget.gender,
+                    measurements: measurements,
+                    isUrgent: isUrgent,
+                    measurementGiven: measurementGiven,
+                    armLengthType: armLengthType,
+                    totalAmount: totalAmount,
+                    advancedAmount: advancedAmount,
+                    dueAmount: dueAmount,
+                    deliveryDate: deliveryDateController.text,
+                    remindDate: remindDateController.text,
+                    specialInstructions: specialInstructionsController.text,
+                    context: context,
+                  );
+                }),
             const SizedBox(height: 24),
           ],
         ),
@@ -488,6 +527,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
       content: Text(message),
       backgroundColor: isSuccess ? Colors.green : Colors.red,
     );
+
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 }

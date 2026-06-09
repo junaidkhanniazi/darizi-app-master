@@ -80,7 +80,7 @@ class CustomOrderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  order.price.toString(),
+                  order.totalAmount.toString(),
                   style: AppTheme.subtitleStyle.copyWith(
                     fontSize: 12,
                     color: AppColors.textColor,

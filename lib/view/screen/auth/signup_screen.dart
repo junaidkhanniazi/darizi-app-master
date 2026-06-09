@@ -66,8 +66,14 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
-    if (password.length < 6) {
-      _showToast('Password must be at least 6 characters long.');
+    if (password.length < 8) {
+      _showToast('Password must be at least 8 characters long.');
+      return;
+    }
+
+    if (!password.contains(RegExp(r'[A-Za-z]')) ||
+        !password.contains(RegExp(r'\d'))) {
+      _showToast('Password must include at least one letter and one number.');
       return;
     }
 

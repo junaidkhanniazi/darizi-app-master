@@ -155,6 +155,18 @@ class AdminServices {
               .delete();
         }
 
+        // Delete the measurements subcollection (Firestore does NOT auto-delete
+        // subcollections, so these would otherwise be orphaned forever).
+        var measurementsSnapshot = await _firestore
+            .collection('clients')
+            .doc(clientId)
+            .collection('measurements')
+            .get();
+
+        for (var measurementDoc in measurementsSnapshot.docs) {
+          await measurementDoc.reference.delete();
+        }
+
         // Delete client document
         await _firestore.collection('clients').doc(clientId).delete();
       }
@@ -229,12 +241,21 @@ class AdminServices {
   }
 
   Future<void> deleteSubscription(String subscriptionId) async {
-    try {
-      await _firestore.collection('subscriptions').doc(subscriptionId).delete();
-      print("✅ Subscription deleted successfully.");
-    } catch (e) {
-      print("❌ Error deleting subscription: $e");
+    // Guard against orphaning users: refuse to delete a plan that any
+    // user_subscription still references. (Errors propagate to the provider,
+    // which surfaces them as a toast.)
+    final inUse = await _firestore
+        .collection('user_subscriptions')
+        .where('subscription_id', isEqualTo: subscriptionId)
+        .limit(1)
+        .get();
+    if (inUse.docs.isNotEmpty) {
+      throw Exception(
+          "This plan is still assigned to one or more users and cannot be deleted.");
     }
+
+    await _firestore.collection('subscriptions').doc(subscriptionId).delete();
+    print("✅ Subscription deleted successfully.");
   }
 
   // Fetch all user subscriptions
@@ -333,13 +354,33 @@ class AdminServices {
 
   Future<bool> approveSubscription(String userSubscriptionId) async {
     try {
-      await _firestore
+      final ref =
+          _firestore.collection('user_subscriptions').doc(userSubscriptionId);
+      final snap = await ref.get();
+      if (!snap.exists) return false;
+      final userId = (snap.data() as Map<String, dynamic>)['user_id'];
+
+      // Supersede any OTHER active subscription for this user. When an upgrade
+      // request is approved, the new plan becomes the sole active plan and the
+      // previously active plan is deactivated.
+      final actives = await _firestore
           .collection('user_subscriptions')
-          .doc(userSubscriptionId)
-          .update({
+          .where('user_id', isEqualTo: userId)
+          .where('subscription_status', isEqualTo: 'active')
+          .get();
+
+      final batch = _firestore.batch();
+      for (final d in actives.docs) {
+        if (d.id != userSubscriptionId) {
+          batch.update(d.reference, {'subscription_status': 'inactive'});
+        }
+      }
+      batch.update(ref, {
         'subscription_status': 'active',
         'payment_status': 'approved',
       });
+      await batch.commit();
+
       print("✅ Subscription Approved for ID: $userSubscriptionId");
       return true;
     } catch (e) {
@@ -350,13 +391,31 @@ class AdminServices {
 
   Future<bool> denySubscription(String userSubscriptionId) async {
     try {
-      await _firestore
+      final ref =
+          _firestore.collection('user_subscriptions').doc(userSubscriptionId);
+      final snap = await ref.get();
+      if (!snap.exists) return false;
+      final userId = (snap.data() as Map<String, dynamic>)['user_id'];
+
+      // If the user still has another ACTIVE plan, this was an upgrade request:
+      // drop it so the current plan keeps working untouched. Otherwise (it was
+      // their only/initial subscription) mark it inactive.
+      final actives = await _firestore
           .collection('user_subscriptions')
-          .doc(userSubscriptionId)
-          .update({
-        'subscription_status': 'inactive',
-        'payment_status': 'cancel',
-      });
+          .where('user_id', isEqualTo: userId)
+          .where('subscription_status', isEqualTo: 'active')
+          .get();
+      final hasOtherActive =
+          actives.docs.any((d) => d.id != userSubscriptionId);
+
+      if (hasOtherActive) {
+        await ref.delete();
+      } else {
+        await ref.update({
+          'subscription_status': 'inactive',
+          'payment_status': 'rejected',
+        });
+      }
       print("❌ Subscription Denied for ID: $userSubscriptionId");
       return true;
     } catch (e) {
@@ -371,8 +430,8 @@ class AdminServices {
           .collection('user_subscriptions')
           .doc(userSubscriptionId)
           .update({
-        'subscription_status': 'cancel',
-        'payment_status': 'cancel',
+        'subscription_status': 'cancelled',
+        'payment_status': 'cancelled',
       });
       print("❌ Subscription Cancelled for ID: $userSubscriptionId");
       return true;
@@ -389,8 +448,7 @@ class AdminServices {
       QuerySnapshot subscriptionSnapshot = await _firestore
           .collection('user_subscriptions')
           .where('user_id', isEqualTo: userId)
-          .where('subscription_status'.toLowerCase(),
-              isEqualTo: 'active') // Filter subscriptions by userId
+          .where('subscription_status', isEqualTo: 'active')
           .get();
 
       List<UserSubscriptionModel> subscriptions = [];

@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:tailor_managment_system/model/user_model.dart';
 // import 'package:cloud_firestore/cloud_firestore.dart';
 // import 'package:intl/intl.dart'; // To handle date formatting
@@ -12,34 +12,62 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firebase = FirebaseFirestore.instance;
 
+  Future<bool> isUserOnFreePlan(String userId) async {
+    // Field names must match what processSubscription writes (snake_case).
+    // Scoped to the ACTIVE doc so a superseded/old free record doesn't count.
+    final doc = await FirebaseFirestore.instance
+        .collection('user_subscriptions')
+        .where('user_id', isEqualTo: userId)
+        .where('subscription_status', isEqualTo: 'active')
+        .where('plan_price', isEqualTo: '0')
+        .get();
+
+    return doc.docs.isNotEmpty;
+  }
+
   Future<String> checkSubscriptionStatus(String userId) async {
     String SubscriptionStatus = 'inactive';
     try {
+      // Prefer the ACTIVE entitlement so a separate pending upgrade request can
+      // never downgrade the user's access. Fall back to any subscription doc
+      // (e.g. pending/expired) only when there is no active one.
       QuerySnapshot subscriptionSnapshot = await FirebaseFirestore.instance
           .collection('user_subscriptions')
           .where('user_id', isEqualTo: userId)
+          .where('subscription_status', isEqualTo: 'active')
           .limit(1)
           .get();
+      if (subscriptionSnapshot.docs.isEmpty) {
+        subscriptionSnapshot = await FirebaseFirestore.instance
+            .collection('user_subscriptions')
+            .where('user_id', isEqualTo: userId)
+            .limit(1)
+            .get();
+      }
 
       if (subscriptionSnapshot.docs.isNotEmpty) {
         var subscription =
             subscriptionSnapshot.docs.first.data() as Map<String, dynamic>;
-        // Get the subscription status and expiration date
-        String subscriptionStatus = subscription['subscription_status'];
-        Timestamp endDateTimestamp = subscription['end_date'];
-        DateTime endDate = endDateTimestamp.toDate();
-        DateTime currentDate = DateTime.now();
+        // Get the subscription status and expiration date (null-safe).
+        final String subscriptionStatus =
+            (subscription['subscription_status'] as String?) ?? 'inactive';
+        final Timestamp? endDateTimestamp =
+            subscription['end_date'] as Timestamp?;
+        final DateTime currentDate = DateTime.now();
 
         SubscriptionStatus = subscriptionStatus;
 
-        if (subscriptionStatus == 'active') {
-          Duration difference = endDate.difference(currentDate);
+        if (subscriptionStatus == 'active' && endDateTimestamp != null) {
+          final DateTime endDate = endDateTimestamp.toDate();
+          final Duration difference = endDate.difference(currentDate);
           if (difference.inDays <= 7 && difference.inDays > 0) {
             // await sendEmailReminder(userId);
           }
           if (difference.isNegative) {
-            await _updateSubscriptionStatus(userId, 'inactive');
-            return SubscriptionStatus;
+            // Subscription lapsed: persist AND return 'expired' so the caller
+            // routes the user to renew (previously returned stale 'active').
+            await _updateSubscriptionStatus(userId, 'expired');
+            return 'expired';
           }
           return SubscriptionStatus;
         } else {
@@ -96,7 +124,6 @@ class AuthService {
         uid: uid,
         shopName: shopName,
         email: email,
-        password: "", // Do not store password in Firestore
         shopAddress: shopAddress,
         isTermsAccepted: true,
         role: 'client',
@@ -111,12 +138,41 @@ class AuthService {
           .doc(uid)
           .set(userModel.toJson());
 
+      // Auto-assign the Free plan so the shop owner can use all features
+      // immediately (they're prompted to upgrade once they hit the limit).
+      await _assignFreePlan();
+
       // Send email verification to the user
       await userCredential.user!.sendEmailVerification();
 
       return userModel;
     } catch (e) {
       throw Exception("Error during signup: ${e.toString()}");
+    }
+  }
+
+  // Finds the configured Free plan (price "0") and activates it for the
+  // currently signed-in user so they can use all features right away.
+  // No-op if no Free plan is configured.
+  Future<void> _assignFreePlan() async {
+    try {
+      final freePlan = await _firebase
+          .collection('subscriptions')
+          .where('planPrice', isEqualTo: '0')
+          .limit(1)
+          .get();
+      if (freePlan.docs.isEmpty) return;
+
+      final plan = freePlan.docs.first;
+      final data = plan.data();
+      await processSubscription(
+        subscriptionId: plan.id,
+        subscriptionName: (data['planName'] ?? 'Free').toString(),
+        subscriptionDuration: (data['planDuration'] ?? '1 month').toString(),
+        subscriptionPrice: '0',
+      );
+    } catch (e) {
+      print("Free plan auto-assignment skipped: $e");
     }
   }
 
@@ -196,22 +252,71 @@ class AuthService {
           subscriptionDuration.trim().toLowerCase(), currentDate.toDate());
 
       // Determine subscription status
-      String subscriptionStatus =
-          subscriptionName.trim().toLowerCase() == 'free'
-              ? 'active'
-              : 'pending';
+      // String subscriptionStatus =
+      //     subscriptionName.trim().toLowerCase() == 'free'
+      //         ? 'active'
+      //         : 'pending';
 
-      // Check if the user already has an active subscription
-      final existingSubscription =
-          await userSubscriptions.where('user_id', isEqualTo: userId).get();
+      final bool isFree = subscriptionPrice == "0";
+      final String subscriptionStatus = isFree ? "active" : "pending";
 
-      String userSubscriptionId = ""; // Store the latest subscription ID
-      String latestStatus = "pending"; // Default status
+      // Does the user already have a live (active) entitlement?
+      final activeSnap = await userSubscriptions
+          .where('user_id', isEqualTo: userId)
+          .where('subscription_status', isEqualTo: 'active')
+          .limit(1)
+          .get();
+      final bool hasActive = activeSnap.docs.isNotEmpty;
 
-      if (existingSubscription.docs.isNotEmpty) {
-        // Update the existing subscription
-        userSubscriptionId = existingSubscription.docs.first.id;
-        await userSubscriptions.doc(userSubscriptionId).update({
+      String userSubscriptionId = "";
+      String latestStatus = subscriptionStatus;
+
+      if (!isFree && hasActive) {
+        // ---- UPGRADE ----
+        // The shop owner already has an active plan. Stage the new (paid) plan
+        // as a SEPARATE pending request and leave the active plan untouched, so
+        // they keep full access (and their current customer limit) until an
+        // admin approves the payment. On approval the new plan supersedes the
+        // old one (see AdminServices.approveSubscription).
+        final pendingSnap = await userSubscriptions
+            .where('user_id', isEqualTo: userId)
+            .where('subscription_status', isEqualTo: 'pending')
+            .limit(1)
+            .get();
+
+        final Map<String, dynamic> payload = {
+          'user_id': userId,
+          'subscription_id': subscriptionId,
+          'plan_name': subscriptionName,
+          'plan_price': subscriptionPrice,
+          'plan_duration': subscriptionDuration,
+          'subscription_status': 'pending',
+          'payment_status': 'awaiting_receipt',
+          'start_date': currentDate,
+          'end_date': endDate,
+          'updated_at': currentDate,
+        };
+
+        if (pendingSnap.docs.isNotEmpty) {
+          // Replace any earlier (unapproved) upgrade request.
+          userSubscriptionId = pendingSnap.docs.first.id;
+          await userSubscriptions.doc(userSubscriptionId).update(payload);
+        } else {
+          final ref = await userSubscriptions
+              .add({...payload, 'created_at': currentDate});
+          userSubscriptionId = ref.id;
+          await ref.update({'user_subscription_id': userSubscriptionId});
+        }
+        latestStatus = 'pending';
+        print('Upgrade request staged (active plan preserved).');
+      } else {
+        // ---- INITIAL subscription (free signup, or no active entitlement) ----
+        final existing = await userSubscriptions
+            .where('user_id', isEqualTo: userId)
+            .limit(1)
+            .get();
+
+        final Map<String, dynamic> payload = {
           'subscription_id': subscriptionId,
           'plan_name': subscriptionName,
           'plan_price': subscriptionPrice,
@@ -220,32 +325,19 @@ class AuthService {
           'start_date': currentDate,
           'end_date': endDate,
           'updated_at': currentDate,
-        });
+        };
 
+        if (existing.docs.isNotEmpty) {
+          userSubscriptionId = existing.docs.first.id;
+          await userSubscriptions.doc(userSubscriptionId).update(payload);
+        } else {
+          final ref = await userSubscriptions
+              .add({'user_id': userId, ...payload, 'created_at': currentDate});
+          userSubscriptionId = ref.id;
+          await ref.update({'user_subscription_id': userSubscriptionId});
+        }
         latestStatus = subscriptionStatus;
-        print('Subscription updated successfully.');
-      } else {
-        // Create a new subscription
-        DocumentReference newSubscription = await userSubscriptions.add({
-          'user_id': userId,
-          'subscription_id': subscriptionId,
-          'plan_name': subscriptionName,
-          'plan_price': subscriptionPrice,
-          'plan_duration': subscriptionDuration,
-          'subscription_status': subscriptionStatus,
-          'start_date': currentDate,
-          'end_date': endDate,
-          'created_at': currentDate,
-        });
-
-        userSubscriptionId = newSubscription.id;
-
-        // Update document with its own ID
-        await newSubscription
-            .update({'user_subscription_id': userSubscriptionId});
-
-        latestStatus = subscriptionStatus;
-        print('Subscription created successfully.');
+        print('Subscription created/updated successfully.');
       }
       final existingHistory = await historyTable
           .where('user_id', isEqualTo: userId)
@@ -292,22 +384,33 @@ class AuthService {
   }
 
   Timestamp getExpiryDate(String planDuration, DateTime currentDate) {
-    final Map<String, int> durationMap = {
-      '1 month': 30,
-      '2 months': 60,
-      '3 months': 91,
-      '6 months': 183,
-      '1 year': 365,
-      '2 years': 730,
-      '5 years': 1825,
+    // Calendar-accurate durations (in months) rather than fixed-day
+    // approximations, so e.g. a "3 month" plan bought on Jan 15 expires Apr 15.
+    final Map<String, int> monthsMap = {
+      '1 month': 1,
+      '2 months': 2,
+      '3 months': 3,
+      '6 months': 6,
+      '1 year': 12,
+      '2 years': 24,
+      '5 years': 60,
     };
 
-    if (durationMap.containsKey(planDuration)) {
-      return Timestamp.fromDate(
-          currentDate.add(Duration(days: durationMap[planDuration]!)));
+    final int? months = monthsMap[planDuration];
+    if (months == null) {
+      throw ArgumentError('Invalid plan duration: $planDuration');
     }
 
-    throw ArgumentError('Invalid plan duration: $planDuration');
+    // DateTime normalises month overflow into the year automatically.
+    final DateTime expiry = DateTime(
+      currentDate.year,
+      currentDate.month + months,
+      currentDate.day,
+      currentDate.hour,
+      currentDate.minute,
+      currentDate.second,
+    );
+    return Timestamp.fromDate(expiry);
   }
 
   Future<String> uploadSubscriptionReceipt({
@@ -316,19 +419,30 @@ class AuthService {
   }) async {
     String subscriptionStatus = 'inactive';
     try {
-      // Get application directory
-      Directory appDocDir = await getApplicationDocumentsDirectory();
-      String appDocPath = appDocDir.path;
+      final String? uid = _auth.currentUser?.uid;
+      if (uid == null) {
+        Fluttertoast.showToast(
+            msg: "❌ You must be logged in to upload a receipt.");
+        return subscriptionStatus;
+      }
 
-      // Define local file path
-      String fileName = "receipt_$usersSubscriptionId.jpg";
-      String localFilePath = "$appDocPath/$fileName";
+      // Upload the receipt to Firebase Storage so the admin can view it from
+      // ANY device. We persist the download URL, not a device-local path.
+      final Reference storageRef = FirebaseStorage.instance
+          .ref()
+          .child('receipts/$uid/$usersSubscriptionId.jpg');
+      final TaskSnapshot task = await storageRef.putFile(
+        image,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      final String downloadUrl = await task.ref.getDownloadURL();
 
-      print('🛣️🛣️$localFilePath');
-      await image.copy(localFilePath);
-      // Query Firestore for the subscription
+      // Query Firestore for the subscription. Scoped by user_id so the query is
+      // provably the caller's own doc (the security rules reject a query that
+      // filters only on user_subscription_id).
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('user_subscriptions')
+          .where('user_id', isEqualTo: uid)
           .where('user_subscription_id', isEqualTo: usersSubscriptionId)
           .limit(1)
           .get();
@@ -336,7 +450,7 @@ class AuthService {
       if (querySnapshot.docs.isNotEmpty) {
         await querySnapshot.docs.first.reference.update({
           'payment_status': 'pending',
-          'subscription_receipt_path': localFilePath, // Save Local Path
+          'subscription_receipt_path': downloadUrl, // Cloud Storage URL
           'payment_date': Timestamp.now(),
         });
         subscriptionStatus = querySnapshot.docs.first['subscription_status'];
@@ -346,7 +460,9 @@ class AuthService {
         return subscriptionStatus;
       }
     } catch (e) {
-      print("❎ Error saving receipt locally: $e");
+      print("❎ Error uploading receipt: $e");
+      Fluttertoast.showToast(
+          msg: "❌ Failed to upload receipt. Please try again.");
       return subscriptionStatus;
     }
   }
@@ -423,37 +539,18 @@ class AuthService {
         throw Exception("No user logged in");
       }
 
-      // Log the email to verify the email used for re-authentication
-      print("Re-authenticating user: ${user.email}");
-
-      // Re-authenticate the user with current password
+      // Re-authenticate the user with their current password (never logged).
       AuthCredential credential = EmailAuthProvider.credential(
         email: user.email!,
         password: currentPassword,
       );
-      print("Changing password for email: ${user.email}");
-      print("Re-authenticating with provided password: $currentPassword");
 
       // Perform re-authentication
       await user.reauthenticateWithCredential(credential);
 
-      // Now change the password
+      // Change the password in Firebase Auth (the ONLY credential store).
+      // The password is never written to Firestore.
       await user.updatePassword(newPassword);
-      print("Password changed successfully!");
-
-      // Optionally, update the password in the database as well
-      DocumentReference userDoc =
-          FirebaseFirestore.instance.collection('users').doc(user.uid);
-
-      // Check if the user exists in Firestore
-      DocumentSnapshot userSnapshot = await userDoc.get();
-
-      if (userSnapshot.exists) {
-        await userDoc.update({'password': newPassword});
-        print("User password updated in the database.");
-      } else {
-        throw Exception("User data not found in the database.");
-      }
     } catch (e) {
       print("Error changing password: ${e.toString()}");
       throw Exception("Error changing password: ${e.toString()}");

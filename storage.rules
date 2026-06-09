@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Storage rules for Assan Tailor.
+// Subscription receipts live under receipts/{uid}/... so ownership is by path.
+// The owning user can upload/read their receipt; an admin (role in Firestore)
+// can read any receipt to verify payment.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /receipts/{uid}/{fileName} {
+      // Owner may write/read; admin may read for verification.
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Profile images, if ever stored, under profile/{uid}/...
+    match /profile/{uid}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Everything else: denied.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

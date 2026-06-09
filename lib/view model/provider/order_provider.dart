@@ -139,12 +139,16 @@ class OrderProvider with ChangeNotifier {
   }
 
   // Delete Order and Reflect in UI
-  // Future<void> deleteOrder(String orderId) async {
-  //   await _orderService.deleteOrder(orderId);
-  //   _orders.removeWhere((order) => order.orderId == orderId);
-
-  //   notifyListeners(); // Reflect changes instantly in UI
-  // }
+  Future<void> deleteOrder(OrderModel order) async {
+    try {
+      await _orderService.deleteOrder(order.clientId, order.orderId);
+      _orders.removeWhere((o) => o.orderId == order.orderId);
+      notifyListeners(); // Reflect changes instantly in UI
+    } catch (e) {
+      print("❌ Error deleting order in Provider: $e");
+      rethrow;
+    }
+  }
 
   // Parse Due Date from String to DateTime
   DateTime _parseDate(String dateString) {

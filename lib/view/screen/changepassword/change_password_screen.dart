@@ -24,6 +24,22 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          onPressed: () => Navigator.pop(context),
+        ),
+        centerTitle: true,
+        title: const Text(
+          'Change Password',
+          style: TextStyle(
+              color: AppColors.textColor,
+              fontSize: 20,
+              fontWeight: FontWeight.bold),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           // Added to fix render overflow issue
@@ -84,20 +100,37 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               CustomButton(
                 text: 'Submit',
                 onPressed: () {
-                  // Validate if new and confirm passwords match
-                  if (_newPasswordController.text !=
-                      _confirmPasswordController.text) {
+                  final newPassword = _newPasswordController.text;
+                  final confirmPassword = _confirmPasswordController.text;
+
+                  if (newPassword.length < 8) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text(
+                            'Password must be at least 8 characters long.')));
+                    return;
+                  }
+
+                  if (!newPassword.contains(RegExp(r'[A-Za-z]')) ||
+                      !newPassword.contains(RegExp(r'\d'))) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text(
+                            'Password must include at least one letter and one number.')));
+                    return;
+                  }
+
+                  if (newPassword != confirmPassword) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                         content: Text('Passwords do not match.')));
-                  } else {
-                    // Call the AuthProvider to change the password
-                    Provider.of<AuthProvider>(context, listen: false)
-                        .changePassword(
-                      currentPassword: _currentPasswordController.text,
-                      newPassword: _newPasswordController.text,
-                      context: context,
-                    );
+                    return;
                   }
+
+                  // Call the AuthProvider to change the password
+                  Provider.of<AuthProvider>(context, listen: false)
+                      .changePassword(
+                    currentPassword: _currentPasswordController.text,
+                    newPassword: newPassword,
+                    context: context,
+                  );
                 },
               ),
             ],

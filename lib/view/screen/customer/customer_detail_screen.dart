@@ -6,7 +6,6 @@ import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/screen/customer/edit_customer_detail.dart';
 import 'package:tailor_managment_system/view/screen/customer/historyorders_screen.dart';
-import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 
 class CustomerDetailScreen extends StatefulWidget {
   const CustomerDetailScreen({
@@ -66,14 +65,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        client.clothingType,
-                        style: AppTheme.headingStyle.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryColor,
-                        ),
-                      ),
                       const SizedBox(height: 16),
                       const Divider(
                           height: 1,
@@ -130,77 +121,108 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                       ),
                       const SizedBox(height: 20),
                       const Spacer(),
-                      GestureDetector(
-                        onTap: () async {
-                          // ✅ ID pass kar raha hai EditDetailScreen ko
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => EditDetailScreen(
-                                  customerId: clientProvider.client!.id),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          decoration: BoxDecoration(
-                            color: AppColors.backgroundColor,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.white.withOpacity(0.8),
-                                offset: const Offset(-4, -4),
-                                blurRadius: 8,
-                              ),
-                              BoxShadow(
-                                color: AppColors.primaryColor.withOpacity(0.2),
-                                offset: const Offset(2, 2),
-                                blurRadius: 4,
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  IconlyLight.edit,
-                                  color: AppColors.primaryColor,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Edit Details',
-                                  style: AppTheme.headingStyle.copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.primaryColor,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          /// EDIT CLIENT
+                          _buildActionButton(
+                            icon: IconlyLight.edit,
+                            label: "Edit",
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => EditDetailScreen(
+                                    customerId: client.id,
                                   ),
                                 ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
-                        ),
+
+                          /// MEASUREMENTS
+                          _buildActionButton(
+                            icon: IconlyLight.time_circle,
+                            label: "Measurements",
+                            onTap: () {
+                              Navigator.pushNamed(
+                                context,
+                                "/allMeasurements",
+                                arguments: {"clientId": client.id},
+                              );
+                            },
+                          ),
+
+                          /// HISTORY
+                          _buildActionButton(
+                            icon: IconlyLight.time_circle,
+                            label: "History",
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => HistoryOrdersScreen(
+                                    clientId: client.id,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      CustomButton(
-                        text: 'History',
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  HistoryOrdersScreen(clientId: client.id),
-                            ),
-                          );
-                        },
-                      ),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
     );
   }
+
+Widget _buildActionButton({
+  required IconData icon,
+  required String label,
+  required VoidCallback onTap,
+}) {
+  return GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 100,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.white.withOpacity(0.8),
+            offset: const Offset(-4, -4),
+            blurRadius: 8,
+          ),
+          BoxShadow(
+            color: AppColors.primaryColor.withOpacity(0.2),
+            offset: const Offset(2, 2),
+            blurRadius: 4,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            color: AppColors.primaryColor,
+            size: 26,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: AppTheme.subtitleStyle.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.primaryColor,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   Widget _buildDetailRow(BuildContext context,
       {required String label, required String value}) {

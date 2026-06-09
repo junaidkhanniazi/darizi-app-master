@@ -33,21 +33,21 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-            create: (_) => AuthProvider()), // ✅ Auth Provider
+            create: (_) => AuthProvider()), 
         ChangeNotifierProvider(
-            create: (_) => UserSubscriptionProvider()), // ✅ Auth Provider
+            create: (_) => UserSubscriptionProvider()), 
         ChangeNotifierProvider(
-            create: (_) => ClientProvider()), // ✅ Client Provider
+            create: (_) => ClientProvider()), 
         ChangeNotifierProvider(
-            create: (_) => OrderProvider()), // ✅ Order Provider
+            create: (_) => OrderProvider()),
         ChangeNotifierProvider(
-            create: (_) => AdminProvider()), // ✅ Admin Provider
+            create: (_) => AdminProvider()), 
       ],
       child: MaterialApp(
         title: 'TailorBook',
         theme: AppTheme.lightTheme,
         initialRoute: AppRoutes.splash,
-        onGenerateRoute: AppRoutes.onGenerateRoute, // ✅ Replaces `routes`
+        onGenerateRoute: AppRoutes.onGenerateRoute, 
         debugShowCheckedModeBanner: false,
       ),
     );

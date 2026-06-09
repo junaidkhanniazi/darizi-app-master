@@ -68,6 +68,7 @@ dependencies:
   google_fonts: ^6.2.1
   firebase_admin: ^0.3.0+1
   flutter_launcher_icons: ^0.14.4
+  shimmer: ^3.0.0
 
 dependency_overrides:
   intl: ^0.20.2
@@ -102,8 +103,7 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/logo.png
-    - assets/images/Goftech.png
+    - assets/images/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

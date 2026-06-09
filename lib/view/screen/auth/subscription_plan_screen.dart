@@ -152,7 +152,7 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
                   child: Column(
                     children: [
                       Text(
-                        price,
+                        price == "0" ? "FREE" : price,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

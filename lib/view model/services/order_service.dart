@@ -44,7 +44,9 @@ class OrderService {
   Future<List<OrderModel>> fetchOrders() async {
     try {
       // Get the logged-in user's UID
-      String userId = FirebaseAuth.instance.currentUser!.uid;
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser == null) return [];
+      final String userId = currentUser.uid;
 
       // Fetch the client's documents for the logged-in user
       QuerySnapshot clientSnapshot = await _firestore
@@ -96,8 +98,10 @@ class OrderService {
 // Update the status of the order in Firestore (Subcollection under Clients)
   Future<void> updateOrderStatus(String orderId, String newStatus) async {
     try {
-      // Get the logged-in user's UID (this will be used to get the associated clientId)
-      String userId = FirebaseAuth.instance.currentUser!.uid;
+      // Get the logged-in user's UID (used to find the associated clientId)
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser == null) return;
+      final String userId = currentUser.uid;
 
       // Fetch the client's document based on the logged-in user's UID
       QuerySnapshot clientSnapshot = await _firestore
@@ -146,8 +150,10 @@ class OrderService {
 // Fetch a single order and check its existence (using subcollection under clients)
   Future<void> checkSavedOrder(String orderId) async {
     try {
-      // Get the logged-in user's UID (this will be used to get the associated clientId)
-      String userId = FirebaseAuth.instance.currentUser!.uid;
+      // Get the logged-in user's UID (used to find the associated clientId)
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser == null) return;
+      final String userId = currentUser.uid;
 
       // Fetch the client's document based on the logged-in user's UID
       QuerySnapshot clientSnapshot = await _firestore
@@ -181,6 +187,37 @@ class OrderService {
       }
     } catch (e) {
       print("❌ Error fetching order: $e");
+    }
+  }
+
+  // Delete an order (and any invoices tied to it) from the client's subcollection.
+  Future<void> deleteOrder(String clientId, String orderId) async {
+    try {
+      await _firestore
+          .collection('clients')
+          .doc(clientId)
+          .collection('orders')
+          .doc(orderId)
+          .delete();
+
+      // Remove related invoices so they are not orphaned. Scoped by userId to
+      // satisfy the security rules (and avoid touching other shops' invoices).
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid != null) {
+        final invoices = await _firestore
+            .collection('invoices')
+            .where('userId', isEqualTo: uid)
+            .where('orderId', isEqualTo: orderId)
+            .get();
+        for (final invoice in invoices.docs) {
+          await invoice.reference.delete();
+        }
+      }
+
+      _showToast("Order deleted successfully!", isSuccess: true);
+    } catch (e) {
+      _showToast("Error deleting order: $e", isSuccess: false);
+      rethrow;
     }
   }
 

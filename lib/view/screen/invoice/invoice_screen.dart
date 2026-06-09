@@ -149,8 +149,6 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           Text(provider.client?.name ?? 'N/A',
               style: AppTheme.headingStyle.copyWith(fontSize: 11)),
           const SizedBox(height: 4),
-          Text(provider.client?.email ?? 'N/A',
-              style: AppTheme.subtitleStyle.copyWith(fontSize: 10)),
         ],
       ),
     );

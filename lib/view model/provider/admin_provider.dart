@@ -40,6 +40,8 @@ class Client {
 
 class AdminProvider with ChangeNotifier {
   final AdminServices _adminServices = AdminServices();
+  bool _hasFetchedDashboard = false;
+  bool get hasFetchedDashboard => _hasFetchedDashboard;
 
   int _totalUsers = 0;
   double _totalEarnings = 0.0;
@@ -99,43 +101,77 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> fetchDetailsForDashboard() async {
+  //   setLoading(true);
+
+  //   try {
+  //     // Fetch total users count
+  //     int fetchedUsers = await _adminServices.fetchTotalUsers();
+  //     _setTotalUsers(fetchedUsers);
+
+  //     // Fetch clients dynamically from Firestore
+  //     List<Client> fetchedClients = await _adminServices.fetchUsers();
+  //     _setClients(fetchedClients);
+
+  //     // 3️⃣ **NEW** active-subscription count
+  //     int activeSubs = await _adminServices.fetchActiveSubscriptionCount();
+  //     _setSubscribedUsers(activeSubs);
+
+  //     print("👥 Subscribed Users: $_subscribedUsers");
+
+  //     // 4️⃣ **new** total earnings
+  //     final earnings = await _adminServices.fetchTotalSubscriptionEarnings();
+  //     _setTotalEarnings(earnings);
+
+  //     print("💰 Total Earnings: $_totalEarnings");
+  //     // 5️⃣ **new** active+completed orders
+  //     // 5️⃣ Active + Completed orders
+  //     final ordersCount = await _adminServices.fetchTotalOrderCount();
+  //     _setTotalOrders(ordersCount);
+
+  //     print("📦 Total Orders Ever: $_totalOrders");
+
+  //     print("👤 Total Users: $_totalUsers");
+  //     print("📋 Clients Fetched: ${clients.length}");
+  //   } catch (e) {
+  //     print("❌ Error fetching dashboard details: $e");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
+
   Future<void> fetchDetailsForDashboard() async {
+    if (_hasFetchedDashboard) return; // 🔥 already loaded
+
     setLoading(true);
 
     try {
-      // Fetch total users count
       int fetchedUsers = await _adminServices.fetchTotalUsers();
       _setTotalUsers(fetchedUsers);
 
-      // Fetch clients dynamically from Firestore
       List<Client> fetchedClients = await _adminServices.fetchUsers();
       _setClients(fetchedClients);
 
-      // 3️⃣ **NEW** active-subscription count
       int activeSubs = await _adminServices.fetchActiveSubscriptionCount();
       _setSubscribedUsers(activeSubs);
 
-      print("👥 Subscribed Users: $_subscribedUsers");
-
-      // 4️⃣ **new** total earnings
       final earnings = await _adminServices.fetchTotalSubscriptionEarnings();
       _setTotalEarnings(earnings);
 
-      print("💰 Total Earnings: $_totalEarnings");
-      // 5️⃣ **new** active+completed orders
-      // 5️⃣ Active + Completed orders
       final ordersCount = await _adminServices.fetchTotalOrderCount();
       _setTotalOrders(ordersCount);
 
-      print("📦 Total Orders Ever: $_totalOrders");
-
-      print("👤 Total Users: $_totalUsers");
-      print("📋 Clients Fetched: ${clients.length}");
+      _hasFetchedDashboard = true; // ✅ mark loaded
     } catch (e) {
       print("❌ Error fetching dashboard details: $e");
     } finally {
       setLoading(false);
     }
+  }
+
+  Future<void> refreshDashboard() async {
+    _hasFetchedDashboard = false;
+    await fetchDetailsForDashboard();
   }
 
   Future<void> fetchUsers() async {

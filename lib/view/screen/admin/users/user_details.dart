@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
+import 'package:tailor_managment_system/view/screen/admin/widgets/client_list_shimmer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_admin_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/custome_client_card.dart';
 
@@ -82,7 +83,7 @@ class _UserDetailsState extends State<UserDetails> {
               child: Consumer<AdminProvider>(
                 builder: (context, provider, child) {
                   if (provider.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const ClientListShimmer();
                   }
                   // ✅ Filter clients based on search query
                   final filteredClients = provider.clients.where((client) {

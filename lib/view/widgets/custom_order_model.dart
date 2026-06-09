@@ -74,7 +74,7 @@ class OrderDetailsModel extends StatelessWidget {
 
               //  Order Details
               _buildDetailRow('Order Number', order.orderNumber),
-              _buildDetailRow('Price', order.price.toString()),
+              _buildDetailRow('Price', order.totalAmount.toString()),
               _buildDetailRow('Due Date', order.dueDate),
               _buildDetailRow('Status', order.status),
 

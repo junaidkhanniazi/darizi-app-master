@@ -46,7 +46,11 @@ class AuthProvider with ChangeNotifier {
         } else {
           String subscriptionStatus =
               await _authService.checkSubscriptionStatus(firebaseUser.uid);
-          if (subscriptionStatus.toLowerCase() == 'active') {
+
+          bool isFreePlan =
+              await _authService.isUserOnFreePlan(firebaseUser.uid);
+
+          if (subscriptionStatus.toLowerCase() == 'active' || isFreePlan) {
             Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
           } else if (subscriptionStatus.toLowerCase() == 'pending') {
             showToast("Your subscription is pending. Please wait.");
@@ -104,6 +108,50 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> buySubscription({
+  //   required String subscriptionId,
+  //   required String subscriptionName,
+  //   required String subscriptionDuration,
+  //   required String subscriptionPrice,
+  //   required BuildContext context,
+  // }) async {
+  //   _setLoading(true);
+
+  //   try {
+  //     List<String> result = await _authService.processSubscription(
+  //       subscriptionId: subscriptionId,
+  //       subscriptionName: subscriptionName,
+  //       subscriptionDuration: subscriptionDuration,
+  //       subscriptionPrice: subscriptionPrice,
+  //     );
+
+  //     if (result.length >= 2) {
+  //       String status = result[0];
+  //       String userSubscriptionId = result[1];
+
+  //       if (status == "error") {
+  //         showToast("Error during subscription purchase. Please try again.");
+  //       } else if (status == "active") {
+  //         showToast("Subscription successfully purchased", isSuccess: true);
+  //         Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
+  //       } else if (status == "pending") {
+  //         showToast("Subscription under process please wait.", isSuccess: true);
+  //         print("Subscription under process please wait. $userSubscriptionId");
+  //         Navigator.pushReplacementNamed(
+  //             context, AppRoutes.uploadSubscriptionProve,
+  //             arguments: {'userSubscriptionId': userSubscriptionId});
+  //       }
+  //     } else {
+  //       showToast("Unexpected error. Please try again.");
+  //     }
+  //   } catch (e) {
+  //     showToast("Error during subscription purchase: ${e.toString()}");
+  //     print('Error during subscription purchase: ${e.toString()}');
+  //   } finally {
+  //     _setLoading(false);
+  //   }
+  // }
+
   Future<void> buySubscription({
     required String subscriptionId,
     required String subscriptionName,
@@ -114,6 +162,25 @@ class AuthProvider with ChangeNotifier {
     _setLoading(true);
 
     try {
+      /// FREE PLAN
+      if (subscriptionPrice == "0") {
+        await _authService.processSubscription(
+          subscriptionId: subscriptionId,
+          subscriptionName: subscriptionName,
+          subscriptionDuration: subscriptionDuration,
+          subscriptionPrice: subscriptionPrice,
+          
+        );
+
+        showToast("Free plan activated!", isSuccess: true);
+
+        Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
+
+        _setLoading(false);
+        return;
+      }
+
+      /// PAID PLAN
       List<String> result = await _authService.processSubscription(
         subscriptionId: subscriptionId,
         subscriptionName: subscriptionName,
@@ -125,24 +192,18 @@ class AuthProvider with ChangeNotifier {
         String status = result[0];
         String userSubscriptionId = result[1];
 
-        if (status == "error") {
-          showToast("Error during subscription purchase. Please try again.");
-        } else if (status == "active") {
-          showToast("Subscription successfully purchased", isSuccess: true);
+        if (status == "active") {
           Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
         } else if (status == "pending") {
-          showToast("Subscription under process please wait.", isSuccess: true);
-          print("Subscription under process please wait. $userSubscriptionId");
           Navigator.pushReplacementNamed(
-              context, AppRoutes.uploadSubscriptionProve,
-              arguments: {'userSubscriptionId': userSubscriptionId});
+            context,
+            AppRoutes.uploadSubscriptionProve,
+            arguments: {'userSubscriptionId': userSubscriptionId},
+          );
         }
-      } else {
-        showToast("Unexpected error. Please try again.");
       }
     } catch (e) {
       showToast("Error during subscription purchase: ${e.toString()}");
-      print('Error during subscription purchase: ${e.toString()}');
     } finally {
       _setLoading(false);
     }
@@ -211,14 +272,14 @@ class AuthProvider with ChangeNotifier {
       await prefs.setString('currentUser', jsonEncode(user.toJson()));
 
       if (user.role == 'admin') {
-        showToast("Login successful!", isSuccess: true);
+        // showToast("Login successful!", isSuccess: true);
         Navigator.pushReplacementNamed(context, AppRoutes.adminDashboard);
       } else {
         String subscriptionStatus =
             await _authService.checkSubscriptionStatus(user.uid!);
 
         if (subscriptionStatus.toLowerCase() == 'active') {
-          showToast("Login successful!", isSuccess: true);
+          // showToast("Login successful!", isSuccess: true);
           Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
         } else if (subscriptionStatus.toLowerCase() == 'pending') {
           showToast("Your subscription is pending. Please wait.");

@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -115,8 +114,8 @@ class SubscriptionDetailsModel extends StatelessWidget {
                     panEnabled: true,
                     minScale: 0.5,
                     maxScale: 4.0,
-                    child: Image.file(
-                      File(receiptPath),
+                    child: Image.network(
+                      receiptPath,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) =>
                           const Center(
@@ -140,8 +139,8 @@ class SubscriptionDetailsModel extends StatelessWidget {
             child: hasReceipt
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      File(receiptPath),
+                    child: Image.network(
+                      receiptPath,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           const Center(

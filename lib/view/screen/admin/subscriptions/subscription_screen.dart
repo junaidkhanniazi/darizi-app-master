@@ -5,6 +5,7 @@ import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
+import 'package:tailor_managment_system/view/screen/admin/widgets/subscription_shimmer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_admin_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_subscription_card.dart';
 
@@ -59,7 +60,7 @@ class SubscriptionScreenState extends State<SubscriptionScreen> {
               child: Consumer<AdminProvider>(
                 builder: (context, provider, child) {
                   if (provider.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const SubscriptionShimmer();
                   }
                   if (provider.subscription == null) {
                     return const Center(

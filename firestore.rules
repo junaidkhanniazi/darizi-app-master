@@ -1,0 +1,102 @@
+rules_version = '2';
+
+// Security rules for Assan Tailor (tailor-management-system).
+// Model: each shop-owner ("client" role) owns their own `clients` docs (and the
+// orders/measurements/invoices beneath them) keyed by a `userId` field equal to
+// their auth uid. A separate `admin` role manages subscription plans and users.
+//
+// Principles:
+//  - Deny by default (no top-level `match /{document=**}` allow).
+//  - Ownership is enforced server-side here, NOT just by client-side queries.
+//  - `role` cannot be self-assigned to admin from the client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ---- users ----
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      // On create, a user may only create their OWN doc and may NOT set role to admin.
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && (!('role' in request.resource.data) || request.resource.data.role == 'client')
+        && !('password' in request.resource.data);
+
+      // On update, owners (or admins) may edit; non-admins cannot change their own role.
+      allow update: if isSignedIn()
+        && (request.auth.uid == uid || isAdmin())
+        && !('password' in request.resource.data)
+        && (isAdmin() || request.resource.data.role == resource.data.role);
+
+      allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // ---- clients (each owned by a shop-owner via userId) ----
+    function ownsClient(clientId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/clients/$(clientId))
+        && get(/databases/$(database)/documents/clients/$(clientId)).data.userId == request.auth.uid;
+    }
+
+    match /clients/{clientId} {
+      allow read: if ownsClient(clientId) || isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if (isSignedIn() && resource.data.userId == request.auth.uid
+                        && request.resource.data.userId == request.auth.uid) || isAdmin();
+      allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+
+      // orders / measurements / invoices live under the owning client.
+      match /{sub=**} {
+        allow read, write: if ownsClient(clientId) || isAdmin();
+      }
+    }
+
+    // ---- top-level invoices (legacy): gated to the owning shop or admin ----
+    match /invoices/{invoiceId} {
+      allow read, write: if isSignedIn()
+        && (isAdmin()
+            || (resource != null && resource.data.userId == request.auth.uid)
+            || (request.resource != null && request.resource.data.userId == request.auth.uid));
+    }
+
+    // ---- subscription plans (admin-managed, readable by any signed-in user) ----
+    match /subscriptions/{planId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---- a user's own subscription state ----
+    match /user_subscriptions/{id} {
+      allow read: if isSignedIn()
+        && (isAdmin() || resource.data.user_id == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.user_id == request.auth.uid;
+      allow update: if isAdmin()
+        || (isSignedIn() && resource.data.user_id == request.auth.uid
+            && request.resource.data.user_id == request.auth.uid);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.user_id == request.auth.uid);
+    }
+
+    match /subscription_history/{id} {
+      allow read: if isSignedIn()
+        && (isAdmin() || resource.data.user_id == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.user_id == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (isSignedIn() && resource.data.user_id == request.auth.uid);
+    }
+
+    // ---- admin-only backups ----
+    match /backups/{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

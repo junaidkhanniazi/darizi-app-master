@@ -23,6 +23,7 @@ import 'package:tailor_managment_system/view/screen/customer/historyorders_scree
 import 'package:tailor_managment_system/view/screen/dashboard/dashboard_screen.dart';
 import 'package:tailor_managment_system/view/screen/invoice/invoice_list_screen.dart';
 import 'package:tailor_managment_system/view/screen/invoice/invoice_screen.dart';
+import 'package:tailor_managment_system/view/screen/measurement/all_measurements_screen.dart';
 import 'package:tailor_managment_system/view/screen/notification/notification_screen.dart';
 import 'package:tailor_managment_system/view/screen/profile/personal_profile_screen.dart';
 import 'package:tailor_managment_system/view/screen/profile/profile_screen.dart';
@@ -65,6 +66,7 @@ class AppRoutes {
   static const String addNewSubscription = '/add-new-subscription';
   static const String editSubscription = '/edit-Subscription';
   static const String subscriptonRequestScreen = '/subscripton-request-screen';
+  static const String allMeasurements = '/allMeasurements';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -125,12 +127,18 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const InvoiceListScreen());
       case changepasswordscreen:
         return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
-      // case customerdetailscreen:
-      //   return MaterialPageRoute(builder: (_) => const CustomerDetailScreen());
+ 
       case clientmeasurement:
-        return MaterialPageRoute(builder: (_) => const MeasurementScreen());
+        final args = settings.arguments as Map<String, dynamic>?;
 
-      /// **Dynamic Routes (Client ID Pass Karne Wale)**
+        return MaterialPageRoute(
+          builder: (_) => MeasurementScreen(
+            clothingType: args?["clothingType"],
+            gender: args?["gender"] ?? "Men",
+          ),
+        );
+
+      // Dynamic Routes
       case editcustomerdetail:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
@@ -163,6 +171,14 @@ class AppRoutes {
         return MaterialPageRoute(
             builder: (_) =>
                 EditSubscriptionScreen(subscription: args['subscription']));
+
+      case allMeasurements:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (_) => AllMeasurementsScreen(
+            clientId: args['clientId'],
+          ),
+        );
 
       default:
         return MaterialPageRoute(
