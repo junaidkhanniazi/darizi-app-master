@@ -10,6 +10,7 @@ import 'package:tailor_managment_system/view%20model/provider/admin_provider.dar
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/locale_provider.dart';
+import 'package:tailor_managment_system/view%20model/provider/onboarding_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/user_subscription_provider.dart';
 
@@ -25,23 +26,35 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Load the saved language before the first frame so the app starts in the
-  // user's chosen locale (and the correct text direction).
+  // Load saved locale and onboarding state before the first frame.
   final localeProvider = LocaleProvider();
   await localeProvider.loadSavedLocale();
 
-  runApp(MyApp(localeProvider: localeProvider));
+  final onboardingProvider = OnboardingProvider();
+  await onboardingProvider.loadState();
+
+  runApp(MyApp(
+    localeProvider: localeProvider,
+    onboardingProvider: onboardingProvider,
+  ));
 }
 
 class MyApp extends StatelessWidget {
   final LocaleProvider localeProvider;
-  const MyApp({super.key, required this.localeProvider});
+  final OnboardingProvider onboardingProvider;
+
+  const MyApp({
+    super.key,
+    required this.localeProvider,
+    required this.onboardingProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: localeProvider),
+        ChangeNotifierProvider.value(value: onboardingProvider),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => UserSubscriptionProvider()),
         ChangeNotifierProvider(create: (_) => ClientProvider()),

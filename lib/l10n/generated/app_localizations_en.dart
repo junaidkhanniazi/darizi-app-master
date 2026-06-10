@@ -75,6 +75,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get splashTagline => 'Your Tailoring Business, Simplified';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingGetStarted => 'Get Started';
+
+  @override
+  String get onboardingTitle1 => 'Manage Tailoring Orders Easily';
+
+  @override
+  String get onboardingDesc1 =>
+      'Create, track and manage customer orders from a single dashboard.';
+
+  @override
+  String get onboardingTitle2 => 'Store Customer Measurements';
+
+  @override
+  String get onboardingDesc2 =>
+      'Keep customer profiles, measurements and order history organized.';
+
+  @override
+  String get onboardingTitle3 => 'Track Payments & Deliveries';
+
+  @override
+  String get onboardingDesc3 =>
+      'Monitor pending payments and delivery schedules with ease.';
+
+  @override
+  String get selectLanguageTitle => 'Select Your Language';
+
+  @override
+  String get selectLanguageSubtitle =>
+      'Choose your preferred language. You can change this later in settings.';
+
+  @override
   String get loginTitle => 'Log in to your Account';
 
   @override
@@ -846,4 +883,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateRangeLabel(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get allOrdersTitle => 'All Orders';
+
+  @override
+  String get tabPending => 'Pending';
+
+  @override
+  String get tabInProgress => 'In Progress';
+
+  @override
+  String get tabReadyForDelivery => 'Ready';
+
+  @override
+  String get tabTodayDeliveries => 'Today\'s';
+
+  @override
+  String get kpiTotalOrders => 'Total Orders';
+
+  @override
+  String get kpiPendingOrders => 'Pending';
+
+  @override
+  String get kpiInProgress => 'In Progress';
+
+  @override
+  String get kpiCompleted => 'Completed';
+
+  @override
+  String get kpiTodayDeliveries => 'Today\'s Deliveries';
+
+  @override
+  String get sortNewestFirst => 'Newest First';
+
+  @override
+  String get sortOldestFirst => 'Oldest First';
+
+  @override
+  String get sortByDeliveryDate => 'Delivery Date';
+
+  @override
+  String get sortByCustomerName => 'Customer Name';
+
+  @override
+  String get filterTitle => 'Filters';
+
+  @override
+  String get filterDateRange => 'Date Range';
+
+  @override
+  String get filterCustomerName => 'Customer Name';
+
+  @override
+  String get filterPhoneNumber => 'Phone Number';
+
+  @override
+  String get filterOrderNumber => 'Order Number';
+
+  @override
+  String get filterOrderStatus => 'Order Status';
+
+  @override
+  String get filterDeliveryDate => 'Delivery Date';
+
+  @override
+  String get filterPaymentStatus => 'Payment Status';
+
+  @override
+  String get filterApply => 'Apply Filters';
+
+  @override
+  String get filterClear => 'Clear All';
+
+  @override
+  String get paymentStatusPaid => 'Paid';
+
+  @override
+  String get paymentStatusPartial => 'Partial';
+
+  @override
+  String get paymentStatusDue => 'Due';
+
+  @override
+  String get sortLabel => 'Sort';
+
+  @override
+  String get statusInProgress => 'In Progress';
+
+  @override
+  String get statusReadyForDelivery => 'Ready for Delivery';
+
+  @override
+  String get viewAllOrders => 'View All Orders';
+
+  @override
+  String get searchHint => 'Search by name, phone or order#';
+
+  @override
+  String get noOrdersFound => 'No orders match your filters';
 }

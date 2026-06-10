@@ -230,6 +230,72 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Tailoring Business, Simplified'**
+  String get splashTagline;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Tailoring Orders Easily'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingDesc1.
+  ///
+  /// In en, this message translates to:
+  /// **'Create, track and manage customer orders from a single dashboard.'**
+  String get onboardingDesc1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Store Customer Measurements'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingDesc2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep customer profiles, measurements and order history organized.'**
+  String get onboardingDesc2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Payments & Deliveries'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingDesc3.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor pending payments and delivery schedules with ease.'**
+  String get onboardingDesc3;
+
+  /// No description provided for @selectLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Your Language'**
+  String get selectLanguageTitle;
+
+  /// No description provided for @selectLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your preferred language. You can change this later in settings.'**
+  String get selectLanguageSubtitle;
+
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
@@ -1705,6 +1771,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} – {to}'**
   String dateRangeLabel(String from, String to);
+
+  /// No description provided for @allOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Orders'**
+  String get allOrdersTitle;
+
+  /// No description provided for @tabPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get tabPending;
+
+  /// No description provided for @tabInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get tabInProgress;
+
+  /// No description provided for @tabReadyForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get tabReadyForDelivery;
+
+  /// No description provided for @tabTodayDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s'**
+  String get tabTodayDeliveries;
+
+  /// No description provided for @kpiTotalOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Orders'**
+  String get kpiTotalOrders;
+
+  /// No description provided for @kpiPendingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get kpiPendingOrders;
+
+  /// No description provided for @kpiInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get kpiInProgress;
+
+  /// No description provided for @kpiCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get kpiCompleted;
+
+  /// No description provided for @kpiTodayDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Deliveries'**
+  String get kpiTodayDeliveries;
+
+  /// No description provided for @sortNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest First'**
+  String get sortNewestFirst;
+
+  /// No description provided for @sortOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest First'**
+  String get sortOldestFirst;
+
+  /// No description provided for @sortByDeliveryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Date'**
+  String get sortByDeliveryDate;
+
+  /// No description provided for @sortByCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name'**
+  String get sortByCustomerName;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filterTitle;
+
+  /// No description provided for @filterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get filterDateRange;
+
+  /// No description provided for @filterCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name'**
+  String get filterCustomerName;
+
+  /// No description provided for @filterPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get filterPhoneNumber;
+
+  /// No description provided for @filterOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Number'**
+  String get filterOrderNumber;
+
+  /// No description provided for @filterOrderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Status'**
+  String get filterOrderStatus;
+
+  /// No description provided for @filterDeliveryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Date'**
+  String get filterDeliveryDate;
+
+  /// No description provided for @filterPaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get filterPaymentStatus;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get filterApply;
+
+  /// No description provided for @filterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get filterClear;
+
+  /// No description provided for @paymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentStatusPaid;
+
+  /// No description provided for @paymentStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get paymentStatusPartial;
+
+  /// No description provided for @paymentStatusDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get paymentStatusDue;
+
+  /// No description provided for @sortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortLabel;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get statusInProgress;
+
+  /// No description provided for @statusReadyForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for Delivery'**
+  String get statusReadyForDelivery;
+
+  /// No description provided for @viewAllOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'View All Orders'**
+  String get viewAllOrders;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, phone or order#'**
+  String get searchHint;
+
+  /// No description provided for @noOrdersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match your filters'**
+  String get noOrdersFound;
 }
 
 class _AppLocalizationsDelegate

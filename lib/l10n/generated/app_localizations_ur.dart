@@ -75,6 +75,43 @@ class AppLocalizationsUr extends AppLocalizations {
   String get settings => 'ترتیبات';
 
   @override
+  String get splashTagline => 'آپ کا درزی کاروبار، آسان بنائیں';
+
+  @override
+  String get onboardingSkip => 'چھوڑیں';
+
+  @override
+  String get onboardingGetStarted => 'شروع کریں';
+
+  @override
+  String get onboardingTitle1 => 'درزی آرڈر آسانی سے منظم کریں';
+
+  @override
+  String get onboardingDesc1 =>
+      'ایک ڈیش بورڈ سے گاہکوں کے آرڈر بنائیں، ٹریک کریں اور منظم کریں۔';
+
+  @override
+  String get onboardingTitle2 => 'گاہک کی پیمائش محفوظ کریں';
+
+  @override
+  String get onboardingDesc2 =>
+      'گاہکوں کی پروفائل، پیمائش اور آرڈر کی تاریخ منظم رکھیں۔';
+
+  @override
+  String get onboardingTitle3 => 'ادائیگیاں اور ڈیلیوری ٹریک کریں';
+
+  @override
+  String get onboardingDesc3 =>
+      'زیر التواء ادائیگیاں اور ڈیلیوری کے شیڈول آسانی سے دیکھیں۔';
+
+  @override
+  String get selectLanguageTitle => 'اپنی زبان منتخب کریں';
+
+  @override
+  String get selectLanguageSubtitle =>
+      'اپنی پسندیدہ زبان چنیں۔ آپ اسے بعد میں ترتیبات میں تبدیل کر سکتے ہیں۔';
+
+  @override
   String get loginTitle => 'اپنے اکاؤنٹ میں لاگ اِن کریں';
 
   @override
@@ -847,4 +884,103 @@ class AppLocalizationsUr extends AppLocalizations {
   String dateRangeLabel(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get allOrdersTitle => 'تمام آرڈرز';
+
+  @override
+  String get tabPending => 'زیرِ التوا';
+
+  @override
+  String get tabInProgress => 'جاری';
+
+  @override
+  String get tabReadyForDelivery => 'تیار';
+
+  @override
+  String get tabTodayDeliveries => 'آج';
+
+  @override
+  String get kpiTotalOrders => 'کل آرڈرز';
+
+  @override
+  String get kpiPendingOrders => 'زیرِ التوا';
+
+  @override
+  String get kpiInProgress => 'جاری';
+
+  @override
+  String get kpiCompleted => 'مکمل';
+
+  @override
+  String get kpiTodayDeliveries => 'آج کی ترسیل';
+
+  @override
+  String get sortNewestFirst => 'نیا پہلے';
+
+  @override
+  String get sortOldestFirst => 'پرانا پہلے';
+
+  @override
+  String get sortByDeliveryDate => 'ترسیل کی تاریخ';
+
+  @override
+  String get sortByCustomerName => 'گاہک کا نام';
+
+  @override
+  String get filterTitle => 'فلٹر';
+
+  @override
+  String get filterDateRange => 'تاریخ کی حد';
+
+  @override
+  String get filterCustomerName => 'گاہک کا نام';
+
+  @override
+  String get filterPhoneNumber => 'فون نمبر';
+
+  @override
+  String get filterOrderNumber => 'آرڈر نمبر';
+
+  @override
+  String get filterOrderStatus => 'آرڈر کی حیثیت';
+
+  @override
+  String get filterDeliveryDate => 'ترسیل کی تاریخ';
+
+  @override
+  String get filterPaymentStatus => 'ادائیگی کی حیثیت';
+
+  @override
+  String get filterApply => 'فلٹر لگائیں';
+
+  @override
+  String get filterClear => 'سب صاف کریں';
+
+  @override
+  String get paymentStatusPaid => 'ادا شدہ';
+
+  @override
+  String get paymentStatusPartial => 'جزوی';
+
+  @override
+  String get paymentStatusDue => 'واجب الادا';
+
+  @override
+  String get sortLabel => 'ترتیب';
+
+  @override
+  String get statusInProgress => 'جاری ہے';
+
+  @override
+  String get statusReadyForDelivery => 'ترسیل کے لیے تیار';
+
+  @override
+  String get viewAllOrders => 'تمام آرڈرز دیکھیں';
+
+  @override
+  String get searchHint => 'نام، فون یا آرڈر# سے تلاش کریں';
+
+  @override
+  String get noOrdersFound => 'آپ کے فلٹر سے کوئی آرڈر نہیں ملا';
 }

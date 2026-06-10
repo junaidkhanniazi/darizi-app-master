@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tailor_managment_system/view/screen/about/about.dart';
+import 'package:tailor_managment_system/view/screen/orders/all_orders_screen.dart';
 import 'package:tailor_managment_system/view/screen/admin/dashboard/admin_dashboard_screen.dart';
 import 'package:tailor_managment_system/view/screen/admin/subscription_requests/subscripton_request_screen.dart';
 import 'package:tailor_managment_system/view/screen/admin/subscriptions/add_new_subscription.dart';
@@ -25,8 +26,10 @@ import 'package:tailor_managment_system/view/screen/dashboard/analytics_screen.d
 import 'package:tailor_managment_system/view/screen/dashboard/dashboard_screen.dart';
 import 'package:tailor_managment_system/view/screen/invoice/invoice_list_screen.dart';
 import 'package:tailor_managment_system/view/screen/invoice/invoice_screen.dart';
+import 'package:tailor_managment_system/view/screen/language_selection/language_selection_screen.dart';
 import 'package:tailor_managment_system/view/screen/measurement/all_measurements_screen.dart';
 import 'package:tailor_managment_system/view/screen/notification/notification_screen.dart';
+import 'package:tailor_managment_system/view/screen/onboarding/onboarding_screen.dart';
 import 'package:tailor_managment_system/view/screen/profile/personal_profile_screen.dart';
 import 'package:tailor_managment_system/view/screen/profile/profile_screen.dart';
 import 'package:tailor_managment_system/view/screen/receipts/receipts_screen.dart';
@@ -35,6 +38,8 @@ import 'package:tailor_managment_system/view/screen/subscriptions/customer_subsc
 
 class AppRoutes {
   static const String splash = '/';
+  static const String onboarding = '/onboarding';
+  static const String languageSelection = '/language-selection';
   static const String login = '/login';
   static const String signup = '/signup';
   static const String subscriptionPlans = '/subscription-plans';
@@ -61,6 +66,7 @@ class AppRoutes {
       '/customer-subscription-screen';
   static const String changepasswordscreen = '/changepasswordscreen';
   static const String ownerAnalytics = '/owner-analytics';
+  static const String allOrders = '/all-orders';
 
   //  **Admin Routes**
   static const String adminDashboard = '/admin-dashboard';
@@ -76,6 +82,11 @@ class AppRoutes {
     switch (settings.name) {
       case splash:
         return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case onboarding:
+        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
+      case languageSelection:
+        return MaterialPageRoute(
+            builder: (_) => const LanguageSelectionScreen());
       case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case signup:
@@ -103,7 +114,7 @@ class AppRoutes {
         final args = settings.arguments as Map<String, dynamic>?;
         return MaterialPageRoute(
           builder: (_) => NewClientScreen(
-            clientId: args?['clientId']?.toString(), // Ensure string conversion
+            clientId: args?['clientId']?.toString(),
           ),
         );
       case profilescreen:
@@ -121,7 +132,6 @@ class AppRoutes {
         return MaterialPageRoute(
           builder: (_) => InvoiceScreen(clientId: args['clientId']),
         );
-
       case customerSubscriptionScreen:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
@@ -133,34 +143,30 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
       case ownerAnalytics:
         return MaterialPageRoute(builder: (_) => const OwnerAnalyticsScreen());
- 
+      case allOrders:
+        return MaterialPageRoute(builder: (_) => const AllOrdersScreen());
       case clientmeasurement:
         final args = settings.arguments as Map<String, dynamic>?;
-
         return MaterialPageRoute(
           builder: (_) => MeasurementScreen(
             clothingType: args?["clothingType"],
             gender: args?["gender"] ?? "Men",
           ),
         );
-
-      // Dynamic Routes
       case editcustomerdetail:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
             builder: (_) => EditDetailScreen(customerId: args['customerId']));
-
       case customerdetailscreen:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
             builder: (_) => CustomerDetailScreen(clientId: args['clientId']));
-
       case customerorderhistoryscreen:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
             builder: (_) => HistoryOrdersScreen(clientId: args['clientId']));
 
-      //Admin Routes
+      // Admin Routes
       case adminDashboard:
         return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
       case userDetails:
@@ -177,7 +183,6 @@ class AppRoutes {
         return MaterialPageRoute(
             builder: (_) =>
                 EditSubscriptionScreen(subscription: args['subscription']));
-
       case allMeasurements:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
@@ -185,7 +190,6 @@ class AppRoutes {
             clientId: args['clientId'],
           ),
         );
-
       case adminClientProfile:
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(

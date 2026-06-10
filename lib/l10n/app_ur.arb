@@ -1,7 +1,6 @@
 {
   "@@locale": "ur",
   "appTitle": "ٹیلر بُک",
-
   "commonSave": "محفوظ کریں",
   "commonCancel": "منسوخ کریں",
   "commonDelete": "حذف کریں",
@@ -19,12 +18,21 @@
   "commonLoading": "لوڈ ہو رہا ہے...",
   "commonNA": "دستیاب نہیں",
   "clientNotFound": "گاہک نہیں ملا",
-
   "language": "زبان",
   "languageEnglish": "English",
   "languageUrdu": "اردو",
   "settings": "ترتیبات",
-
+  "splashTagline": "آپ کا درزی کاروبار، آسان بنائیں",
+  "onboardingSkip": "چھوڑیں",
+  "onboardingGetStarted": "شروع کریں",
+  "onboardingTitle1": "درزی آرڈر آسانی سے منظم کریں",
+  "onboardingDesc1": "ایک ڈیش بورڈ سے گاہکوں کے آرڈر بنائیں، ٹریک کریں اور منظم کریں۔",
+  "onboardingTitle2": "گاہک کی پیمائش محفوظ کریں",
+  "onboardingDesc2": "گاہکوں کی پروفائل، پیمائش اور آرڈر کی تاریخ منظم رکھیں۔",
+  "onboardingTitle3": "ادائیگیاں اور ڈیلیوری ٹریک کریں",
+  "onboardingDesc3": "زیر التواء ادائیگیاں اور ڈیلیوری کے شیڈول آسانی سے دیکھیں۔",
+  "selectLanguageTitle": "اپنی زبان منتخب کریں",
+  "selectLanguageSubtitle": "اپنی پسندیدہ زبان چنیں۔ آپ اسے بعد میں ترتیبات میں تبدیل کر سکتے ہیں۔",
   "loginTitle": "اپنے اکاؤنٹ میں لاگ اِن کریں",
   "loginSubtitle": "خوش آمدید، براہِ کرم اپنی تفصیلات درج کریں۔",
   "emailLabel": "ای میل ایڈریس",
@@ -37,7 +45,6 @@
   "loggingIn": "لاگ اِن ہو رہا ہے...",
   "noAccount": "اکاؤنٹ نہیں ہے؟ ",
   "signupLink": "سائن اپ",
-
   "signupTitle": "اپنا اکاؤنٹ بنائیں",
   "signupSubtitle": "شروع کرنے کے لیے اپنی تفصیلات درج کریں۔",
   "shopNameLabel": "دکان کا نام",
@@ -50,7 +57,6 @@
   "signupButton": "سائن اپ",
   "haveAccount": "پہلے سے اکاؤنٹ ہے؟ ",
   "loginLink": "لاگ اِن",
-
   "forgotPasswordTitle": "پاس ورڈ بھول گئے",
   "forgotPasswordSubtitle": "پاس ورڈ ری سیٹ کوڈ حاصل کرنے کے لیے اپنے اکاؤنٹ سے منسلک ای میل ایڈریس درج کریں۔",
   "resetPasswordButton": "جمع کرائیں",
@@ -84,7 +90,6 @@
   "noClients": "کوئی گاہک دستیاب نہیں۔",
   "noInvoices": "کوئی انوائس نہیں ملی",
   "searchInvoices": "انوائسز تلاش کریں...",
-
   "errEnterValidEmail": "درست ای میل ایڈریس درج کریں۔",
   "errPasswordRequired": "پاس ورڈ لازمی ہے۔",
   "errPasswordMinLength": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔",
@@ -98,7 +103,6 @@
   "errEmailNotVerified": "آپ کا ای میل ابھی تصدیق شدہ نہیں ہے۔ ایک نیا تصدیقی لنک آپ کے اِن باکس میں بھیج دیا گیا ہے۔",
   "toastSubscriptionPending": "آپ کی سبسکرپشن زیرِ التواء ہے۔ براہِ کرم انتظار کریں۔",
   "toastSubscriptionExpired": "آپ کی سبسکرپشن ختم ہو چکی ہے۔ براہِ کرم اپنا پلان تجدید کریں۔",
-
   "navOrders": "آرڈرز",
   "navProfile": "پروفائل",
   "navInvoice": "انوائس",
@@ -108,7 +112,6 @@
   "navNotifications": "اطلاعات",
   "navChangePassword": "پاس ورڈ تبدیل کریں",
   "navLogout": "لاگ آؤٹ",
-
   "tabActive": "فعال",
   "tabPastDue": "زائد المیعاد",
   "tabUpcoming": "آئندہ",
@@ -117,9 +120,15 @@
   "searchOrders": "آرڈرز تلاش کریں...",
   "noOrders": "کوئی آرڈر نہیں ملا",
   "dueOnDate": "ڈلیوری: {date}",
+  "@dueOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "noNotifications": "ابھی کوئی اطلاع نہیں",
   "allCaughtUp": "آپ مکمل طور پر اپ ڈیٹ ہیں۔",
-
   "profileTitle": "پروفائل",
   "personalProfile": "ذاتی پروفائل",
   "profileInformation": "پروفائل کی معلومات",
@@ -130,7 +139,6 @@
   "selectProfileImage": "پروفائل تصویر منتخب کریں",
   "chooseFromGallery": "گیلری سے منتخب کریں",
   "takePhoto": "تصویر کھینچیں",
-
   "customersTitle": "گاہک",
   "noCustomers": "کوئی گاہک نہیں ملا",
   "searchCustomers": "گاہک تلاش کریں...",
@@ -152,10 +160,16 @@
   "genderMen": "مرد",
   "genderWomen": "خواتین",
   "genderKids": "بچے",
-
   "measurementsTitle": "ناپ",
   "noMeasurements": "کوئی ناپ نہیں ملا",
   "measurementCount": "{count, plural, one{1 ناپ} other{{count} ناپ}}",
+  "@measurementCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "orderHistory": "آرڈر کی تاریخ",
   "addMeasurement": "ناپ شامل کریں",
   "deliveryDetails": "ڈلیوری کی تفصیلات",
@@ -187,14 +201,37 @@
   "toastOrderSaved": "آرڈر کامیابی سے محفوظ ہو گیا!",
   "customerLimitTitle": "گاہکوں کی حد مکمل ہو گئی",
   "customerLimitBody": "آپ کا {plan} پلان زیادہ سے زیادہ {limit} گاہکوں کی اجازت دیتا ہے۔ مزید شامل کرنے کے لیے اپنا پلان اپ گریڈ کریں۔",
+  "@customerLimitBody": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "upgrade": "اپ گریڈ کریں",
-
   "invoiceTitle": "انوائس",
   "shareInvoice": "انوائس شیئر کریں",
   "shareOnWhatsApp": "واٹس ایپ پر شیئر کریں",
   "billTo": "بل بنام",
   "invoiceDate": "تاریخ: {date}",
+  "@invoiceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "balanceAmount": "بقایا: {amount}",
+  "@balanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "invDescription": "تفصیل",
   "invTotalPrice": "کل قیمت",
   "invAdvPaid": "ادا شدہ پیشگی",
@@ -213,7 +250,6 @@
   "statusLabel": "حالت",
   "receiptsTitle": "رسیدیں",
   "dueOnReceipt": "واجب الادا: وصولی پر",
-
   "subscriptionsTitle": "سبسکرپشنز",
   "tabCurrent": "موجودہ",
   "tabHistory": "تاریخ",
@@ -223,6 +259,16 @@
   "unknownShop": "نامعلوم دکان",
   "noPlan": "کوئی پلان نہیں",
   "fromToDates": "از: {from}    تا: {to}",
+  "@fromToDates": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "choosePlan": "پلان منتخب کریں",
   "selectPlanSignup": "سائن اپ کے لیے پلان منتخب کریں",
   "freeUpper": "مفت",
@@ -240,7 +286,6 @@
   "noReceiptAvailable": "کوئی رسید دستیاب نہیں",
   "tapToPreview": "تصویر دیکھنے کے لیے اس پر ٹیپ کریں",
   "receiptProof": "رسید کا ثبوت",
-
   "statusReceived": "موصول",
   "statusStitching": "سلائی جاری",
   "statusReady": "تیار",
@@ -254,7 +299,6 @@
   "statusApproved": "منظور شدہ",
   "statusRejected": "مسترد",
   "statusCancelled": "منسوخ",
-
   "adminDashboard": "ایڈمن ڈیش بورڈ",
   "totalUsers": "کل صارفین",
   "totalOrders": "کل آرڈرز",
@@ -265,13 +309,11 @@
   "approve": "منظور کریں",
   "deny": "مسترد کریں",
   "view": "دیکھیں",
-
   "searchNameOrPhone": "نام یا فون نمبر تلاش کریں...",
   "filterByDate": "تاریخ کے لحاظ سے فلٹر کریں",
   "clearFilters": "صاف کریں",
   "nothingToExport": "ایکسپورٹ کرنے کے لیے کچھ نہیں",
   "exportLabel": "ایکسپورٹ",
-
   "analyticsTitle": "تجزیات",
   "revenueTotal": "کل آمدنی",
   "amountCollected": "وصول شدہ",
@@ -284,6 +326,48 @@
   "topItems": "نمایاں اشیاء",
   "notEnoughData": "ابھی کافی ڈیٹا نہیں",
   "allTime": "تمام وقت",
-
-  "dateRangeLabel": "{from} – {to}"
+  "dateRangeLabel": "{from} – {to}",
+  "@dateRangeLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "allOrdersTitle": "تمام آرڈرز",
+  "tabPending": "زیرِ التوا",
+  "tabInProgress": "جاری",
+  "tabReadyForDelivery": "تیار",
+  "tabTodayDeliveries": "آج",
+  "kpiTotalOrders": "کل آرڈرز",
+  "kpiPendingOrders": "زیرِ التوا",
+  "kpiInProgress": "جاری",
+  "kpiCompleted": "مکمل",
+  "kpiTodayDeliveries": "آج کی ترسیل",
+  "sortNewestFirst": "نیا پہلے",
+  "sortOldestFirst": "پرانا پہلے",
+  "sortByDeliveryDate": "ترسیل کی تاریخ",
+  "sortByCustomerName": "گاہک کا نام",
+  "filterTitle": "فلٹر",
+  "filterDateRange": "تاریخ کی حد",
+  "filterCustomerName": "گاہک کا نام",
+  "filterPhoneNumber": "فون نمبر",
+  "filterOrderNumber": "آرڈر نمبر",
+  "filterOrderStatus": "آرڈر کی حیثیت",
+  "filterDeliveryDate": "ترسیل کی تاریخ",
+  "filterPaymentStatus": "ادائیگی کی حیثیت",
+  "filterApply": "فلٹر لگائیں",
+  "filterClear": "سب صاف کریں",
+  "paymentStatusPaid": "ادا شدہ",
+  "paymentStatusPartial": "جزوی",
+  "paymentStatusDue": "واجب الادا",
+  "sortLabel": "ترتیب",
+  "statusInProgress": "جاری ہے",
+  "statusReadyForDelivery": "ترسیل کے لیے تیار",
+  "viewAllOrders": "تمام آرڈرز دیکھیں",
+  "searchHint": "نام، فون یا آرڈر# سے تلاش کریں",
+  "noOrdersFound": "آپ کے فلٹر سے کوئی آرڈر نہیں ملا"
 }

@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "TailorBook",
-
   "commonSave": "Save",
   "commonCancel": "Cancel",
   "commonDelete": "Delete",
@@ -19,12 +18,21 @@
   "commonLoading": "Loading...",
   "commonNA": "N/A",
   "clientNotFound": "Client not found",
-
   "language": "Language",
   "languageEnglish": "English",
   "languageUrdu": "اردو",
   "settings": "Settings",
-
+  "splashTagline": "Your Tailoring Business, Simplified",
+  "onboardingSkip": "Skip",
+  "onboardingGetStarted": "Get Started",
+  "onboardingTitle1": "Manage Tailoring Orders Easily",
+  "onboardingDesc1": "Create, track and manage customer orders from a single dashboard.",
+  "onboardingTitle2": "Store Customer Measurements",
+  "onboardingDesc2": "Keep customer profiles, measurements and order history organized.",
+  "onboardingTitle3": "Track Payments & Deliveries",
+  "onboardingDesc3": "Monitor pending payments and delivery schedules with ease.",
+  "selectLanguageTitle": "Select Your Language",
+  "selectLanguageSubtitle": "Choose your preferred language. You can change this later in settings.",
   "loginTitle": "Log in to your Account",
   "loginSubtitle": "Welcome back, please enter your details.",
   "emailLabel": "Email Address",
@@ -37,7 +45,6 @@
   "loggingIn": "Logging in...",
   "noAccount": "Don't have an account? ",
   "signupLink": "Signup",
-
   "signupTitle": "Create your Account",
   "signupSubtitle": "Please enter your details to get started.",
   "shopNameLabel": "Shop Name",
@@ -50,7 +57,6 @@
   "signupButton": "Sign up",
   "haveAccount": "Already have an account? ",
   "loginLink": "Login",
-
   "forgotPasswordTitle": "Forgot Password",
   "forgotPasswordSubtitle": "Enter the email address associated with your account to receive a password reset code.",
   "resetPasswordButton": "Submit",
@@ -84,7 +90,6 @@
   "noClients": "No clients available.",
   "noInvoices": "No invoices found",
   "searchInvoices": "Search Invoices...",
-
   "errEnterValidEmail": "Enter a valid email address.",
   "errPasswordRequired": "Password is required.",
   "errPasswordMinLength": "Password must be at least 8 characters long.",
@@ -98,7 +103,6 @@
   "errEmailNotVerified": "Your email is not verified yet. A new verification link has been sent to your inbox.",
   "toastSubscriptionPending": "Your subscription is pending. Please wait.",
   "toastSubscriptionExpired": "Your subscription is expired. Please renew your plan.",
-
   "navOrders": "Orders",
   "navProfile": "Profile",
   "navInvoice": "Invoice",
@@ -108,7 +112,6 @@
   "navNotifications": "Notifications",
   "navChangePassword": "Change Password",
   "navLogout": "Logout",
-
   "tabActive": "Active",
   "tabPastDue": "Past Due",
   "tabUpcoming": "Upcoming",
@@ -119,12 +122,13 @@
   "dueOnDate": "Due On {date}",
   "@dueOnDate": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "noNotifications": "No notifications yet",
   "allCaughtUp": "You're all caught up.",
-
   "profileTitle": "Profile",
   "personalProfile": "Personal Profile",
   "profileInformation": "Profile Information",
@@ -135,7 +139,6 @@
   "selectProfileImage": "Select Profile Image",
   "chooseFromGallery": "Choose from Gallery",
   "takePhoto": "Take a Photo",
-
   "customersTitle": "Customers",
   "noCustomers": "No customers found",
   "searchCustomers": "Search Customers...",
@@ -157,12 +160,15 @@
   "genderMen": "Men",
   "genderWomen": "Women",
   "genderKids": "Kids",
-
   "measurementsTitle": "Measurements",
   "noMeasurements": "No measurements found",
   "measurementCount": "{count, plural, =1{1 measurement} other{{count} measurements}}",
   "@measurementCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "orderHistory": "Order History",
   "addMeasurement": "Add Measurement",
@@ -197,23 +203,34 @@
   "customerLimitBody": "Your {plan} plan allows up to {limit} customers. Upgrade your plan to add more.",
   "@customerLimitBody": {
     "placeholders": {
-      "plan": { "type": "String" },
-      "limit": { "type": "int" }
+      "plan": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "int"
+      }
     }
   },
   "upgrade": "Upgrade",
-
   "invoiceTitle": "Invoice",
   "shareInvoice": "Share Invoice",
   "shareOnWhatsApp": "Share on WhatsApp",
   "billTo": "Bill To",
   "invoiceDate": "Date: {date}",
   "@invoiceDate": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "balanceAmount": "Balance: {amount}",
   "@balanceAmount": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "invDescription": "Description",
   "invTotalPrice": "Total Price",
@@ -233,7 +250,6 @@
   "statusLabel": "Status",
   "receiptsTitle": "Receipts",
   "dueOnReceipt": "Due: On Receipt",
-
   "subscriptionsTitle": "Subscriptions",
   "tabCurrent": "Current",
   "tabHistory": "History",
@@ -245,8 +261,12 @@
   "fromToDates": "From: {from}    To: {to}",
   "@fromToDates": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
     }
   },
   "choosePlan": "Choose a Plan",
@@ -266,7 +286,6 @@
   "noReceiptAvailable": "No Receipt Available",
   "tapToPreview": "Tap on the image to preview",
   "receiptProof": "Receipt Proof",
-
   "statusReceived": "Received",
   "statusStitching": "Stitching",
   "statusReady": "Ready",
@@ -280,7 +299,6 @@
   "statusApproved": "Approved",
   "statusRejected": "Rejected",
   "statusCancelled": "Cancelled",
-
   "adminDashboard": "Admin Dashboard",
   "totalUsers": "Total Users",
   "totalOrders": "Total Orders",
@@ -291,13 +309,11 @@
   "approve": "Approve",
   "deny": "Deny",
   "view": "View",
-
   "searchNameOrPhone": "Search name or phone...",
   "filterByDate": "Filter by date",
   "clearFilters": "Clear",
   "nothingToExport": "Nothing to export",
   "exportLabel": "Export",
-
   "analyticsTitle": "Analytics",
   "revenueTotal": "Total Revenue",
   "amountCollected": "Collected",
@@ -310,12 +326,48 @@
   "topItems": "Top items",
   "notEnoughData": "Not enough data yet",
   "allTime": "All time",
-
   "dateRangeLabel": "{from} – {to}",
   "@dateRangeLabel": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "allOrdersTitle": "All Orders",
+  "tabPending": "Pending",
+  "tabInProgress": "In Progress",
+  "tabReadyForDelivery": "Ready",
+  "tabTodayDeliveries": "Today's",
+  "kpiTotalOrders": "Total Orders",
+  "kpiPendingOrders": "Pending",
+  "kpiInProgress": "In Progress",
+  "kpiCompleted": "Completed",
+  "kpiTodayDeliveries": "Today's Deliveries",
+  "sortNewestFirst": "Newest First",
+  "sortOldestFirst": "Oldest First",
+  "sortByDeliveryDate": "Delivery Date",
+  "sortByCustomerName": "Customer Name",
+  "filterTitle": "Filters",
+  "filterDateRange": "Date Range",
+  "filterCustomerName": "Customer Name",
+  "filterPhoneNumber": "Phone Number",
+  "filterOrderNumber": "Order Number",
+  "filterOrderStatus": "Order Status",
+  "filterDeliveryDate": "Delivery Date",
+  "filterPaymentStatus": "Payment Status",
+  "filterApply": "Apply Filters",
+  "filterClear": "Clear All",
+  "paymentStatusPaid": "Paid",
+  "paymentStatusPartial": "Partial",
+  "paymentStatusDue": "Due",
+  "sortLabel": "Sort",
+  "statusInProgress": "In Progress",
+  "statusReadyForDelivery": "Ready for Delivery",
+  "viewAllOrders": "View All Orders",
+  "searchHint": "Search by name, phone or order#",
+  "noOrdersFound": "No orders match your filters"
 }
