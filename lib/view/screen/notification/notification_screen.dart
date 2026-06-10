@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
@@ -19,7 +19,7 @@ class NotificationScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.backgroundColor,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -34,7 +34,7 @@ class NotificationScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(IconlyLight.notification,
+            const HugeIcon(icon: HugeIcons.strokeRoundedNotification03,
                 size: 72, color: AppColors.subtitleColor),
             const SizedBox(height: 16),
             Text(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
@@ -38,7 +38,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -85,7 +85,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      icon: const Icon(IconlyLight.chat),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedBubbleChat),
                       label: Text(l.shareOnWhatsApp),
                       onPressed: () {
                         Provider.of<ClientProvider>(context, listen: false)

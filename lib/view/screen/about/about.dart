@@ -143,7 +143,7 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
@@ -166,7 +166,7 @@ class AboutScreen extends StatelessWidget {
         backgroundColor: AppColors.primaryColor.withOpacity(0.3),
         elevation: 0,
          leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
@@ -276,7 +276,7 @@ class AboutScreen extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () =>
                             _launchURL("tel:$phoneNumber"),
-                        icon: const Icon(IconlyLight.call, color: Colors.white),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.white),
                         label: Text(l.call),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryColor,
@@ -291,7 +291,7 @@ class AboutScreen extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () => _launchURL(
                             "https://wa.me/${phoneNumber.replaceAll('+', '')}"),
-                        icon: const Icon(IconlyLight.chat, color: Colors.white),
+                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedBubbleChat, color: Colors.white),
                         label: Text(l.whatsapp),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,

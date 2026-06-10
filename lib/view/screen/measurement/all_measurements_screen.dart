@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
@@ -55,7 +55,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: ()=>Navigator.pop(context),
         ),
       ),
@@ -65,8 +65,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         ),
-        child: const Icon(
-          IconlyLight.plus,
+        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01,
           color: Colors.white,
           size: 30,
         ),
@@ -89,7 +88,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : measurements.isEmpty
           ? EmptyState(
-              icon: IconlyLight.chart,
+              icon: HugeIcons.strokeRoundedAnalytics01,
               message: AppLocalizations.of(context).noMeasurements,
             )
           : ListView.builder(
@@ -133,7 +132,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
                   children: [
 
                     IconButton(
-                      icon: const Icon(IconlyLight.edit,color: AppColors.primaryColor),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedEdit02,color: AppColors.primaryColor),
                       onPressed: () async {
 
                         await Navigator.push(
@@ -151,7 +150,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
                     ),
 
                     IconButton(
-                      icon: const Icon(IconlyLight.delete,color: Colors.red),
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02,color: Colors.red),
                       onPressed: () async {
 
                         await Provider.of<ClientProvider>(context,listen:false)

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
@@ -279,7 +279,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -297,7 +297,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             _buildSectionTitle(l.deliveryDetails),
             const SizedBox(height: 8),
             CustomTextField(
-              prefixIcon: const Icon(IconlyLight.calendar),
+              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03),
               label: l.deliveryDateLabel,
               hint: l.setDate,
               controller: deliveryDateController,
@@ -308,7 +308,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             ),
             const SizedBox(height: 12),
             CustomTextField(
-              prefixIcon: const Icon(IconlyLight.calendar),
+              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03),
               label: l.remindDateLabel,
               hint: l.setDate,
               controller: remindDateController,

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart'; // Add provider import
@@ -124,8 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: const CircleAvatar(
                           radius: 14,
                           backgroundColor: AppColors.primaryColor,
-                          child: Icon(
-                            IconlyLight.edit,
+                          child: HugeIcon(icon: HugeIcons.strokeRoundedEdit02,
                             size: 14,
                             color: Colors.white,
                           ),
@@ -146,7 +145,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildProfileOption(
                   context,
                   label: l.profileInformation,
-                  icon: IconlyLight.profile,
+                  icon: HugeIcons.strokeRoundedUser,
                   onTap: () {
                     Navigator.pushNamed(
                         context, AppRoutes.personalprofilescreen);
@@ -155,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildProfileOption(
                   context,
                   label: l.language,
-                  icon: Icons.language,
+                  icon: HugeIcons.strokeRoundedTranslate,
                   trailingText: context.watch<LocaleProvider>().isUrdu
                       ? l.languageUrdu
                       : l.languageEnglish,
@@ -164,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildProfileOption(
                   context,
                   label: l.navAbout,
-                  icon: IconlyLight.info_circle,
+                  icon: HugeIcons.strokeRoundedInformationCircle,
                   onTap: () {
                     Navigator.pushNamed(context, AppRoutes.aboutscreen);
                   },
@@ -172,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildProfileOption(
                   context,
                   label: l.navChangePassword,
-                  icon: IconlyLight.lock,
+                  icon: HugeIcons.strokeRoundedLockPassword,
                   onTap: () {
                     Navigator.pushNamed(
                         context, AppRoutes.changepasswordscreen);
@@ -186,7 +185,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildProfileOption(
                   context,
                   label: l.navLogout,
-                  icon: IconlyLight.logout,
+                  icon: HugeIcons.strokeRoundedLogout01,
                   onTap: () async {
                     await authProvider
                         .logout(context); // ✅ Calls Logout Function
@@ -196,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildProfileOption(
                   context,
                   label: l.deleteAccount,
-                  icon: IconlyLight.delete,
+                  icon: HugeIcons.strokeRoundedDelete02,
                   onTap: () {
                     _showDeleteAccountDialog(context);
                   },
@@ -214,7 +213,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: AppColors.primaryColor,
         elevation: 6.0,
         shape: const CircleBorder(),
-        child: const Icon(IconlyLight.plus, color: Colors.white),
+        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomNavBar(
@@ -231,14 +230,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildProfileOption(
     BuildContext context, {
     required String label,
-    required IconData icon,
+    required HugeIconData icon,
     VoidCallback? onTap,
     bool isLogout = false,
     String? trailingText,
   }) {
     return ListTile(
-      leading: Icon(
-        icon,
+      leading: HugeIcon(icon: icon,
         color: isLogout ? Colors.red : AppColors.primaryColor,
         size: 24,
       ),
@@ -262,10 +260,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 const SizedBox(width: 6),
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? IconlyLight.arrow_left_2
-                      : IconlyLight.arrow_right_2,
+                HugeIcon(icon: Directionality.of(context) == TextDirection.rtl
+                      ? HugeIcons.strokeRoundedArrowLeft01
+                      : HugeIcons.strokeRoundedArrowRight01,
                   size: 18,
                   color: AppColors.subtitleColor,
                 ),
@@ -288,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ListTile(
               title: Text(l.languageEnglish),
               trailing: !localeProvider.isUrdu
-                  ? const Icon(IconlyLight.tick_square,
+                  ? const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkSquare02,
                       color: AppColors.primaryColor)
                   : null,
               onTap: () {
@@ -299,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ListTile(
               title: Text(l.languageUrdu),
               trailing: localeProvider.isUrdu
-                  ? const Icon(IconlyLight.tick_square,
+                  ? const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkSquare02,
                       color: AppColors.primaryColor)
                   : null,
               onTap: () {
@@ -324,7 +321,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(IconlyLight.image),
+                leading: const HugeIcon(icon: HugeIcons.strokeRoundedImage01),
                 title: Text(l.chooseFromGallery),
                 onTap: () {
                   _pickAndSaveImage();
@@ -332,7 +329,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(IconlyLight.camera),
+                leading: const HugeIcon(icon: HugeIcons.strokeRoundedCamera01),
                 title: Text(l.takePhoto),
                 onTap: () {
                   _pickAndSaveImage();

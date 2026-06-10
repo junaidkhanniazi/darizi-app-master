@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
@@ -73,7 +73,7 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
               ? EmptyState(
-                  icon: IconlyLight.bag,
+                  icon: HugeIcons.strokeRoundedShoppingBag01,
                   message: AppLocalizations.of(context).noOrders,
                 )
               : ListView.builder(
@@ -106,8 +106,7 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         ),
-        child: const Icon(
-          IconlyLight.plus,
+        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01,
           color: Colors.white,
           size: 30,
         ),

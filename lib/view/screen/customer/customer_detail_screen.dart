@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
@@ -47,7 +47,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -84,8 +84,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                                 radius: 30,
                                 backgroundColor:
                                     AppColors.primaryColor.withOpacity(0.5),
-                                child: const Icon(
-                                  IconlyLight.profile,
+                                child: const HugeIcon(icon: HugeIcons.strokeRoundedUser,
                                   size: 30,
                                   color: Colors.white,
                                 ),
@@ -102,7 +101,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                             ],
                           ),
                           IconButton(
-                            icon: const Icon(IconlyLight.call,
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCall,
                                 color: AppColors.primaryColor),
                             onPressed: () {
                               print('Under Development');
@@ -135,7 +134,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                         children: [
                           /// EDIT CLIENT
                           _buildActionButton(
-                            icon: IconlyLight.edit,
+                            icon: HugeIcons.strokeRoundedEdit02,
                             label: l.commonEdit,
                             onTap: () {
                               Navigator.push(
@@ -151,7 +150,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
                           /// MEASUREMENTS
                           _buildActionButton(
-                            icon: IconlyLight.chart,
+                            icon: HugeIcons.strokeRoundedAnalytics01,
                             label: l.measurementsTitle,
                             onTap: () {
                               Navigator.pushNamed(
@@ -164,7 +163,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
                           /// HISTORY
                           _buildActionButton(
-                            icon: IconlyLight.time_circle,
+                            icon: HugeIcons.strokeRoundedTime04,
                             label: l.tabHistory,
                             onTap: () {
                               Navigator.push(
@@ -187,7 +186,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   }
 
 Widget _buildActionButton({
-  required IconData icon,
+  required HugeIconData icon,
   required String label,
   required VoidCallback onTap,
 }) {
@@ -203,8 +202,7 @@ Widget _buildActionButton({
       ),
       child: Column(
         children: [
-          Icon(
-            icon,
+          HugeIcon(icon: icon,
             color: AppColors.primaryColor,
             size: 26,
           ),

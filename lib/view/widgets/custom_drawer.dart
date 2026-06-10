@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
@@ -116,7 +116,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
-                      icon: IconlyLight.ticket_star,
+                      icon: HugeIcons.strokeRoundedTicketStar,
                       label: l.navSubscriptions,
                       onTap: () {
                         Navigator.pushNamed(
@@ -127,21 +127,21 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: IconlyLight.notification,
+                      icon: HugeIcons.strokeRoundedNotification03,
                       label: l.navNotifications,
                       onTap: () {
                         Navigator.pushNamed(context, AppRoutes.notifications);
                       },
                     ),
                     _buildMenuItem(
-                      icon: IconlyLight.info_circle,
+                      icon: HugeIcons.strokeRoundedInformationCircle,
                       label: l.navAbout,
                       onTap: () {
                         Navigator.pushNamed(context, AppRoutes.aboutscreen);
                       },
                     ),
                     _buildMenuItem(
-                      icon: IconlyLight.lock,
+                      icon: HugeIcons.strokeRoundedLockPassword,
                       label: l.navChangePassword,
                       onTap: () {
                         Navigator.pushNamed(
@@ -173,8 +173,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        IconlyLight.logout,
+                      const HugeIcon(icon: HugeIcons.strokeRoundedLogout01,
                         size: 20,
                         color: Color(0xFFFFFFFF),
                       ),
@@ -195,13 +194,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
   }
 
   Widget _buildMenuItem({
-    required IconData icon,
+    required HugeIconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(
-        icon,
+      leading: HugeIcon(icon: icon,
         color: AppColors.primaryColor,
       ),
       title: Text(

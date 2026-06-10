@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
@@ -84,7 +84,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(l.analyticsTitle,
@@ -93,7 +93,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
         actions: [
           IconButton(
             tooltip: l.filterByDate,
-            icon: Icon(IconlyLight.filter,
+            icon: HugeIcon(icon: HugeIcons.strokeRoundedFilter,
                 color:
                     _range != null ? AppColors.primaryColor : AppColors.textColor),
             onPressed: _pickRange,
@@ -124,7 +124,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: InputChip(
-                  avatar: const Icon(IconlyLight.calendar, size: 18),
+                  avatar: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 18),
                   label: Text(_range == null
                       ? l.allTime
                       : l.dateRangeLabel(
@@ -148,17 +148,17 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                 crossAxisSpacing: AppDimens.gap12,
                 childAspectRatio: 1.7,
                 children: [
-                  _kpi(l.revenueTotal, _money(revenue), IconlyLight.wallet,
+                  _kpi(l.revenueTotal, _money(revenue), HugeIcons.strokeRoundedWallet01,
                       AppColors.primaryColor),
                   _kpi(l.amountCollected, _money(collected),
-                      IconlyLight.download, AppColors.successColor),
+                      HugeIcons.strokeRoundedDownload04, AppColors.successColor),
                   _kpi(l.amountOutstanding, _money(outstanding),
-                      IconlyLight.danger, const Color(0xFFEF4444)),
-                  _kpi(l.totalOrders, '${orders.length}', IconlyLight.bag,
+                      HugeIcons.strokeRoundedAlert02, const Color(0xFFEF4444)),
+                  _kpi(l.totalOrders, '${orders.length}', HugeIcons.strokeRoundedShoppingBag01,
                       const Color(0xFF2196F3)),
-                  _kpi(l.completedLabel, '$completed', IconlyLight.tick_square,
+                  _kpi(l.completedLabel, '$completed', HugeIcons.strokeRoundedCheckmarkSquare02,
                       AppColors.successColor),
-                  _kpi(l.avgOrderValue, _money(avg), IconlyLight.chart,
+                  _kpi(l.avgOrderValue, _money(avg), HugeIcons.strokeRoundedAnalytics01,
                       AppColors.primaryColor),
                 ],
               ),
@@ -179,7 +179,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
 
   // --- building blocks -----------------------------------------------------
 
-  Widget _kpi(String label, String value, IconData icon, Color color) {
+  Widget _kpi(String label, String value, HugeIconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(AppDimens.gap16),
       decoration: BoxDecoration(
@@ -197,7 +197,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
               color: color.withOpacity(0.12),
               borderRadius: BorderRadius.circular(AppDimens.radiusInput),
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: HugeIcon(icon: icon, color: color, size: 20),
           ),
           Text(value,
               maxLines: 1,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
@@ -113,7 +113,7 @@ class CustomerSubscriptionScreenState
       List<UserSubscriptionModel> subscriptions, String option) {
     return subscriptions.isEmpty
         ? EmptyState(
-            icon: IconlyLight.ticket_star,
+            icon: HugeIcons.strokeRoundedTicketStar,
             message: AppLocalizations.of(context).noSubscriptions,
           )
         : ListView.builder(
@@ -133,7 +133,7 @@ class CustomerSubscriptionScreenState
       List<SubscriptionModel> subscriptionsList, String? currentPlanName) {
     if (subscriptionsList.isEmpty) {
       return EmptyState(
-        icon: IconlyLight.ticket_star,
+        icon: HugeIcons.strokeRoundedTicketStar,
         message: AppLocalizations.of(context).noPlansAvailable,
       );
     }
@@ -274,8 +274,7 @@ class CustomerSubscriptionScreenState
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          const Icon(
-            IconlyLight.tick_square,
+          const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkSquare02,
             color: Color(0xFF00B856),
             size: 18,
           ),

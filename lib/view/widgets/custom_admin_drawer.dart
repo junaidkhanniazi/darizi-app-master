@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
@@ -69,7 +69,7 @@ class CustomAdminDrawer extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
-                      icon: IconlyLight.category,
+                      icon: HugeIcons.strokeRoundedGridView,
                       label: 'Dashboard',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -78,7 +78,7 @@ class CustomAdminDrawer extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: IconlyLight.profile,
+                      icon: HugeIcons.strokeRoundedUser,
                       label: 'Clients',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -86,7 +86,7 @@ class CustomAdminDrawer extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: IconlyLight.ticket,
+                      icon: HugeIcons.strokeRoundedTicket01,
                       label: 'Subscripton',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -94,7 +94,7 @@ class CustomAdminDrawer extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: Icons.subscriptions_rounded,
+                      icon: HugeIcons.strokeRoundedTicketStar,
                       label: 'Subscripton Requests',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -126,8 +126,7 @@ class CustomAdminDrawer extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        IconlyLight.logout,
+                      const HugeIcon(icon: HugeIcons.strokeRoundedLogout01,
                         size: 20,
                         color: Color(0xFFFFFFFF),
                       ),
@@ -148,13 +147,12 @@ class CustomAdminDrawer extends StatelessWidget {
   }
 
   Widget _buildMenuItem({
-    required IconData icon,
+    required HugeIconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(
-        icon,
+      leading: HugeIcon(icon: icon,
         color: AppColors.primaryColor,
       ),
       title: Text(

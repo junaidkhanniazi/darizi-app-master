@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
@@ -52,7 +52,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
         leading: Builder(
           builder: (context) => IconButton(
             icon:
-                const Icon(IconlyLight.category, color: AppColors.textColor),
+                const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: AppColors.textColor),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
@@ -67,7 +67,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
         actions: [
           if (!isSearching) // ✅ Show search icon when NOT searching
             IconButton(
-              icon: const Icon(IconlyLight.search, color: AppColors.textColor),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: AppColors.textColor),
               onPressed: () {
                 setState(() {
                   isSearching = true;
@@ -91,7 +91,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
 
           if (filteredClients.isEmpty) {
             return EmptyState(
-              icon: IconlyLight.user_1,
+              icon: HugeIcons.strokeRoundedUser,
               message: AppLocalizations.of(context).noCustomers,
             );
           }
@@ -127,7 +127,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
         backgroundColor: AppColors.primaryColor,
         elevation: 6.0,
         shape: const CircleBorder(),
-        child: const Icon(IconlyLight.plus, color: Colors.white),
+        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomNavBar(
@@ -148,9 +148,9 @@ class _CustomerScreenState extends State<CustomerScreen> {
       autofocus: true,
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context).searchNameOrPhone,
-        prefixIcon: const Icon(IconlyLight.search, color: Colors.grey),
+        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const Icon(IconlyLight.close_square, color: Colors.grey),
+          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();

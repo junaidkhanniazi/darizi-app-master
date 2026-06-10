@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 
 class CustomTextField extends StatefulWidget {
@@ -93,8 +93,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
               prefixIcon: widget.prefixIcon,
               suffixIcon: widget.isPassword
                   ? IconButton(
-                      icon: Icon(
-                        _obscureText ? IconlyLight.hide : IconlyLight.show,
+                      icon: HugeIcon(icon: _obscureText ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
                         color: Colors.grey,
                       ),
                       onPressed: () {

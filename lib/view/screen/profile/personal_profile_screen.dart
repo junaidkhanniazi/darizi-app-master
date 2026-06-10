@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
@@ -97,7 +97,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
         backgroundColor: AppTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -125,7 +125,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               controller: shopNameController,
               label: l.shopNameLabel,
               hint: l.shopNameHint,
-              prefixIcon: const Icon(IconlyLight.profile),
+              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedUser),
             ),
             const SizedBox(height: 16),
 
@@ -134,7 +134,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               controller: shopAddressController,
               label: l.shopAddressLabel,
               hint: l.shopAddressHint,
-              prefixIcon: const Icon(IconlyLight.location),
+              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01),
             ),
             const SizedBox(height: 16),
 
@@ -143,7 +143,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               controller: emailController,
               label: l.emailLabel,
               hint: l.emailHint,
-              prefixIcon: const Icon(IconlyLight.message),
+              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedMail01),
             ),
             const SizedBox(height: 24),
 

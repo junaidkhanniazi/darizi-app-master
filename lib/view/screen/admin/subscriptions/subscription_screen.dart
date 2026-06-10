@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
@@ -91,8 +91,7 @@ class SubscriptionScreenState extends State<SubscriptionScreen> {
         backgroundColor: AppColors.primaryColor,
         elevation: 6.0,
         shape: const CircleBorder(),
-        child: const Icon(
-          IconlyBold.plus,
+        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01,
           color: Colors.white,
         ),
       ),

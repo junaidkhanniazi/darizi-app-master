@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 
@@ -32,7 +32,7 @@ class AdminBottomNavBar extends StatelessWidget {
                   _onItemTapped(context, 0);
                 },
                 child: _buildNavItem(
-                  icon: IconlyLight.home,
+                  icon: HugeIcons.strokeRoundedHome01,
                   label: 'Home',
                   isSelected: currentIndex == 0,
                 ),
@@ -46,7 +46,7 @@ class AdminBottomNavBar extends StatelessWidget {
                   _onItemTapped(context, 1);
                 },
                 child: _buildNavItem(
-                  icon: IconlyLight.profile,
+                  icon: HugeIcons.strokeRoundedUser,
                   label: 'Profile',
                   isSelected: currentIndex == 1,
                 ),
@@ -70,7 +70,7 @@ class AdminBottomNavBar extends StatelessWidget {
   }
 
   Widget _buildNavItem({
-    required IconData icon,
+    required HugeIconData icon,
     required String label,
     required bool isSelected,
   }) {
@@ -78,8 +78,7 @@ class AdminBottomNavBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          icon,
+        HugeIcon(icon: icon,
           color: isSelected ? AppColors.primaryColor : AppColors.subtitleColor,
         ),
         const SizedBox(height: 4),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
@@ -71,7 +71,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -188,10 +188,10 @@ class _NewClientScreenState extends State<NewClientScreen> {
               },
               child: Row(
                 children: [
-                  Icon(
-                    selectedGender == gender
-                        ? IconlyBold.tick_square
-                        : IconlyLight.tick_square,
+                  HugeIcon(
+                    icon: selectedGender == gender
+                        ? HugeIcons.strokeRoundedCheckmarkSquare02
+                        : HugeIcons.strokeRoundedSquare01,
                     color: selectedGender == gender
                         ? AppColors.primaryColor
                         : AppColors.subtitleColor,

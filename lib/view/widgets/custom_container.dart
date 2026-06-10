@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
@@ -82,7 +82,7 @@ class CustomContainer extends StatelessWidget {
           if (onWhatsApp != null)
             IconButton(
               tooltip: AppLocalizations.of(context).shareOnWhatsApp,
-              icon: const Icon(IconlyLight.chat, color: Color(0xFF25D366)),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedBubbleChat, color: Color(0xFF25D366)),
               onPressed: onWhatsApp,
             ),
           CustomOvalButton(

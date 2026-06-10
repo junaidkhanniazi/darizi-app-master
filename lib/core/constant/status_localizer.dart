@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
-
 /// Maps a STORED status value (always English in Firestore) to its localized
 /// display label. Stored values and Firestore queries stay English; only the
 /// text shown to the user is translated.

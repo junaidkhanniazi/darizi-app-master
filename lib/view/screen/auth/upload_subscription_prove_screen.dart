@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
@@ -96,7 +96,7 @@ class _UploadSubscriptionProveScreen
                       ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(IconlyLight.image,
+                            const HugeIcon(icon: HugeIcons.strokeRoundedImage01,
                                 size: 50, color: AppColors.subtitleColor),
                             const SizedBox(height: 8),
                             Text(l.selectFile,
@@ -134,8 +134,7 @@ class _UploadSubscriptionProveScreen
               // Capture Image Button
               ElevatedButton.icon(
                 onPressed: () => _pickImage(ImageSource.camera),
-                icon: const Icon(
-                  IconlyLight.camera,
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCamera01,
                   color: AppColors.primaryColor,
                 ),
                 label: Text(l.openCamera),

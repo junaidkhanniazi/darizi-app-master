@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
@@ -42,8 +42,7 @@ class OrderDetailsModel extends StatelessWidget {
                   color: AppColors.primaryColor.withOpacity(0.4),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  IconlyLight.profile,
+                child: const HugeIcon(icon: HugeIcons.strokeRoundedUser,
                   size: 32,
                   color: Colors.white,
                 ),

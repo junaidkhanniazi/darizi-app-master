@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -154,7 +154,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         leading: Builder(
           builder: (context) => IconButton(
             icon:
-                const Icon(IconlyLight.category, color: AppColors.textColor),
+                const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: AppColors.textColor),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
@@ -169,12 +169,12 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         actions: [
           if (!isSearching)
             IconButton(
-              icon: const Icon(IconlyLight.search, color: AppColors.textColor),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: AppColors.textColor),
               onPressed: () => setState(() => isSearching = true),
             ),
           IconButton(
             tooltip: l.filterByDate,
-            icon: Icon(IconlyLight.filter,
+            icon: HugeIcon(icon: HugeIcons.strokeRoundedFilter,
                 color: _range != null
                     ? AppColors.primaryColor
                     : AppColors.textColor),
@@ -182,7 +182,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
           ),
           IconButton(
             tooltip: l.exportLabel,
-            icon: const Icon(IconlyLight.download, color: AppColors.textColor),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedDownload04, color: AppColors.textColor),
             onPressed: _exportCsv,
           ),
         ],
@@ -197,7 +197,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: InputChip(
-                  avatar: const Icon(IconlyLight.calendar, size: 18),
+                  avatar: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 18),
                   label: Text(l.dateRangeLabel(
                       fmt.format(_range!.start), fmt.format(_range!.end))),
                   onDeleted: () => setState(() => _range = null),
@@ -216,7 +216,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                   return Center(child: Text('Error: ${snapshot.error}'));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return EmptyState(
-                    icon: IconlyLight.document,
+                    icon: HugeIcons.strokeRoundedInvoice01,
                     message: l.noClients,
                   );
                 }
@@ -226,7 +226,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
 
                 if (filtered.isEmpty) {
                   return EmptyState(
-                    icon: IconlyLight.document,
+                    icon: HugeIcons.strokeRoundedInvoice01,
                     message: l.noInvoices,
                   );
                 }
@@ -276,7 +276,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         backgroundColor: AppColors.primaryColor,
         elevation: 6.0,
         shape: const CircleBorder(),
-        child: const Icon(IconlyLight.plus, color: Colors.white),
+        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomNavBar(
@@ -292,9 +292,9 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
       autofocus: true,
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context).searchNameOrPhone,
-        prefixIcon: const Icon(IconlyLight.search, color: Colors.grey),
+        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const Icon(IconlyLight.close_square, color: Colors.grey),
+          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();

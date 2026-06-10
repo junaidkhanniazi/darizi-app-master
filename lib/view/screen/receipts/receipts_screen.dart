@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
@@ -24,7 +24,7 @@ class ReceiptScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -43,7 +43,7 @@ class ReceiptScreen extends StatelessWidget {
 
           if (orders.isEmpty) {
             return EmptyState(
-              icon: IconlyLight.document,
+              icon: HugeIcons.strokeRoundedInvoice01,
               message: AppLocalizations.of(context).noInvoices,
             );
           }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
@@ -44,7 +44,7 @@ class _UserDetailsState extends State<UserDetails> {
         elevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
-            icon: const Icon(IconlyLight.category, color: AppColors.textColor),
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: AppColors.textColor),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
@@ -59,7 +59,7 @@ class _UserDetailsState extends State<UserDetails> {
         actions: [
           if (!isSearching) // ✅ Show search icon when NOT searching
             IconButton(
-              icon: const Icon(IconlyLight.search, color: AppColors.textColor),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: AppColors.textColor),
               onPressed: () {
                 setState(() {
                   isSearching = true;
@@ -82,7 +82,7 @@ class _UserDetailsState extends State<UserDetails> {
 
           if (filteredClients.isEmpty) {
             return const EmptyState(
-              icon: IconlyLight.user_1,
+              icon: HugeIcons.strokeRoundedUser,
               message: "No clients found",
             );
           }
@@ -93,7 +93,7 @@ class _UserDetailsState extends State<UserDetails> {
             itemBuilder: (context, index) {
               return CustomClientCard(
                 client: filteredClients[index],
-                icon: const Icon(IconlyLight.delete),
+                icon: HugeIcons.strokeRoundedDelete02,
                 onTap: () => Navigator.pushNamed(
                   context,
                   AppRoutes.adminClientProfile,
@@ -114,9 +114,9 @@ class _UserDetailsState extends State<UserDetails> {
       autofocus: true,
       decoration: InputDecoration(
         hintText: "Search name or email...",
-        prefixIcon: const Icon(IconlyLight.search, color: Colors.grey),
+        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const Icon(IconlyLight.close_square, color: Colors.grey),
+          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();

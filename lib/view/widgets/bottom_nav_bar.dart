@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
@@ -31,14 +31,14 @@ class CustomNavBar extends StatelessWidget {
         height: 64,
         child: Row(
           children: [
-            _navItem(context, index: 0, icon: IconlyLight.bag, label: l.navOrders),
+            _navItem(context, index: 0, icon: HugeIcons.strokeRoundedShoppingBag01, label: l.navOrders),
             _navItem(context,
-                index: 1, icon: IconlyLight.user_1, label: l.navCustomers),
+                index: 1, icon: HugeIcons.strokeRoundedUser, label: l.navCustomers),
             const SizedBox(width: 48), // notch for the center FAB
             _navItem(context,
-                index: 2, icon: IconlyLight.document, label: l.navInvoice),
+                index: 2, icon: HugeIcons.strokeRoundedInvoice01, label: l.navInvoice),
             _navItem(context,
-                index: 3, icon: IconlyLight.profile, label: l.navProfile),
+                index: 3, icon: HugeIcons.strokeRoundedUser, label: l.navProfile),
           ],
         ),
       ),
@@ -66,7 +66,7 @@ class CustomNavBar extends StatelessWidget {
   Widget _navItem(
     BuildContext context, {
     required int index,
-    required IconData icon,
+    required HugeIconData icon,
     required String label,
   }) {
     final bool isSelected = currentIndex == index;
@@ -93,7 +93,7 @@ class CustomNavBar extends StatelessWidget {
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppDimens.radiusPill),
               ),
-              child: Icon(icon, size: 22, color: color),
+              child: HugeIcon(icon: icon, size: 22, color: color),
             ),
             const SizedBox(height: 2),
             Text(

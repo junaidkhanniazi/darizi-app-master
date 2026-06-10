@@ -1,5 +1,5 @@
 // import 'package:flutter/material.dart';
-// import 'package:iconly/iconly.dart';
+// import 'package:tailor_managment_system/core/constant/app_icons.dart';
 // import 'package:provider/provider.dart';
 // import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 // import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
@@ -113,13 +113,13 @@
 //                             fontWeight: FontWeight.bold, fontSize: 16)),
 //                     const SizedBox(height: 8),
 //                     _buildTextField(
-//                         'Name', nameController, IconlyLight.profile),
+//                         'Name', nameController, HugeIcons.strokeRoundedUser),
 //                     const SizedBox(height: 8),
 //                     _buildTextField(
-//                         'Phone Number', phoneController, IconlyLight.call),
+//                         'Phone Number', phoneController, HugeIcons.strokeRoundedCall),
 //                     const SizedBox(height: 8),
 //                     _buildTextField(
-//                         'Address', addressController, IconlyLight.location),
+//                         'Address', addressController, HugeIcons.strokeRoundedLocation01),
 //                     const Divider(),
 //                     const SizedBox(height: 16),
 
@@ -261,7 +261,7 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
@@ -334,7 +334,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
 
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
+          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -357,7 +357,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
                       label: l.customerNameLabel,
                       hint: l.customerNameHint,
                       controller: nameController,
-                      prefixIcon: const Icon(IconlyLight.profile,
+                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedUser,
                           color: AppColors.primaryColor),
                     ),
                     const SizedBox(height: AppDimens.gap16),
@@ -366,7 +366,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
                       hint: l.phoneNumberHint,
                       controller: phoneController,
                       keyboardType: TextInputType.phone,
-                      prefixIcon: const Icon(IconlyLight.call,
+                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall,
                           color: AppColors.primaryColor),
                     ),
                     const SizedBox(height: AppDimens.gap16),
@@ -374,7 +374,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
                       label: l.addressLabel,
                       hint: l.addressHint,
                       controller: addressController,
-                      prefixIcon: const Icon(IconlyLight.location,
+                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
                           color: AppColors.primaryColor),
                     ),
                     const SizedBox(height: AppDimens.gap24),

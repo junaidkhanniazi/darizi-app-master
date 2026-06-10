@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart'; // <-- Import Provider
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
@@ -11,7 +11,7 @@ import 'package:tailor_managment_system/view%20model/provider/admin_provider.dar
 
 class CustomClientCard extends StatelessWidget {
   final Client client;
-  final Icon? icon;
+  final HugeIconData? icon;
   final VoidCallback? onTap;
 
   const CustomClientCard({
@@ -82,10 +82,9 @@ class CustomClientCard extends StatelessWidget {
           if (onTap != null)
             Padding(
               padding: const EdgeInsets.only(left: 6, right: 6),
-              child: Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? IconlyLight.arrow_left_2
-                    : IconlyLight.arrow_right_2,
+              child: HugeIcon(icon: Directionality.of(context) == TextDirection.rtl
+                    ? HugeIcons.strokeRoundedArrowLeft01
+                    : HugeIcons.strokeRoundedArrowRight01,
                 size: 18,
                 color: AppColors.subtitleColor,
               ),
@@ -106,8 +105,7 @@ class CustomClientCard extends StatelessWidget {
                             shape: BoxShape.circle,
                             color: const Color(0xFFEB3333).withOpacity(0.7),
                           ),
-                          child: Icon(
-                            icon!.icon,
+                          child: HugeIcon(icon: icon!,
                             color: Colors.white,
                           ),
                         ),

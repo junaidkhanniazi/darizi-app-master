@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:iconly/iconly.dart';
+import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
@@ -40,7 +40,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(IconlyLight.arrow_left, color: AppColors.textColor),
+          icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Client Profile',
@@ -106,11 +106,11 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
                 Text(c.name,
                     style: AppTheme.headingStyle.copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
-                _line(IconlyLight.message, c.email),
+                _line(HugeIcons.strokeRoundedMail01, c.email),
                 if (c.shopAddress.trim().isNotEmpty &&
                     c.shopAddress.toUpperCase() != 'N/A') ...[
                   const SizedBox(height: 2),
-                  _line(IconlyLight.location, c.shopAddress),
+                  _line(HugeIcons.strokeRoundedLocation01, c.shopAddress),
                 ],
               ],
             ),
@@ -120,9 +120,9 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
     );
   }
 
-  Widget _line(IconData icon, String text) => Row(
+  Widget _line(HugeIconData icon, String text) => Row(
         children: [
-          Icon(icon, size: 14, color: AppColors.subtitleColor),
+          HugeIcon(icon: icon, size: 14, color: AppColors.subtitleColor),
           const SizedBox(width: 6),
           Expanded(
             child: Text(text,
@@ -146,7 +146,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
               color: AppColors.primaryColor.withOpacity(0.12),
               borderRadius: BorderRadius.circular(AppDimens.radiusInput),
             ),
-            child: const Icon(IconlyLight.ticket_star,
+            child: const HugeIcon(icon: HugeIcons.strokeRoundedTicketStar,
                 color: AppColors.primaryColor),
           ),
           const SizedBox(width: AppDimens.gap16),
@@ -187,11 +187,11 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
 
   Widget _kpiGrid(ClientProfileStats s) {
     final items = [
-      ['Customers', '${s.customers}', IconlyLight.user_1, AppColors.primaryColor],
-      ['Orders', '${s.orders}', IconlyLight.bag, const Color(0xFF2196F3)],
-      ['Revenue', _money(s.revenue), IconlyLight.wallet, AppColors.successColor],
-      ['Collected', _money(s.collected), IconlyLight.download, AppColors.primaryColor],
-      ['Outstanding', _money(s.outstanding), IconlyLight.danger, const Color(0xFFEF4444)],
+      ['Customers', '${s.customers}', HugeIcons.strokeRoundedUser, AppColors.primaryColor],
+      ['Orders', '${s.orders}', HugeIcons.strokeRoundedShoppingBag01, const Color(0xFF2196F3)],
+      ['Revenue', _money(s.revenue), HugeIcons.strokeRoundedWallet01, AppColors.successColor],
+      ['Collected', _money(s.collected), HugeIcons.strokeRoundedDownload04, AppColors.primaryColor],
+      ['Outstanding', _money(s.outstanding), HugeIcons.strokeRoundedAlert02, const Color(0xFFEF4444)],
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -207,7 +207,10 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(it[2] as IconData, color: it[3] as Color, size: 20),
+                HugeIcon(
+                    icon: it[2] as HugeIconData,
+                    color: it[3] as Color,
+                    size: 20),
                 Text(it[1] as String,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -288,7 +291,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    const Icon(IconlyLight.bag,
+                    const HugeIcon(icon: HugeIcons.strokeRoundedShoppingBag01,
                         size: 18, color: AppColors.primaryColor),
                     const SizedBox(width: AppDimens.gap12),
                     Expanded(
