@@ -1,9 +1,38 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
+import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/model/subscription_model.dart';
 import 'package:tailor_managment_system/model/user_model.dart';
 import 'package:tailor_managment_system/model/user_subscription_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
+
+/// Aggregated business stats for a single shop owner (admin client profile).
+class ClientProfileStats {
+  final int customers;
+  final int orders;
+  final double revenue;
+  final double collected;
+  final double outstanding;
+  final Map<String, int> statusCounts;
+  final List<OrderModel> recentOrders;
+  final String? currentPlanName;
+  final String? currentPlanPrice;
+  final String? currentStatus;
+
+  ClientProfileStats({
+    this.customers = 0,
+    this.orders = 0,
+    this.revenue = 0,
+    this.collected = 0,
+    this.outstanding = 0,
+    this.statusCounts = const {},
+    this.recentOrders = const [],
+    this.currentPlanName,
+    this.currentPlanPrice,
+    this.currentStatus,
+  });
+}
 
 class AdminServices {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -202,32 +231,47 @@ class AdminServices {
 
   Future<List<SubscriptionModel>> fetchSubscriptions({String? userId}) async {
     try {
-      // Fetch the user's subscriptions to check if they already have an active one
-      QuerySnapshot userSubscriptionSnapshot = await _firestore
-          .collection('user_subscriptions')
-          .where('user_id', isEqualTo: userId)
-          .get();
+      // Only consider a user's existing subscription when a real userId is
+      // given (signup flow). The Admin screen calls this with userId == null —
+      // it must NEVER strip the Free plan, and a `where('user_id', ==, null)`
+      // query would behave unexpectedly, so we skip it entirely.
+      bool hasActiveSubscription = false;
+      if (userId != null) {
+        final userSubscriptionSnapshot = await _firestore
+            .collection('user_subscriptions')
+            .where('user_id', isEqualTo: userId)
+            .get();
+        hasActiveSubscription = userSubscriptionSnapshot.docs.isNotEmpty;
+      }
 
-      // Check if the user has an active subscription
-      bool hasActiveSubscription = userSubscriptionSnapshot.docs.isNotEmpty;
-
-      // Fetch all available subscriptions
-      QuerySnapshot subscriptionSnapshot = await _firestore
-          .collection('subscriptions')
-          .orderBy('planPrice', descending: false) // Ascending order
-          .get();
+      // Plain get (server-first) instead of orderBy('planPrice'): a Firestore
+      // orderBy silently EXCLUDES any plan doc missing that field, so we read
+      // all docs and sort numerically in memory.
+      QuerySnapshot subscriptionSnapshot;
+      try {
+        subscriptionSnapshot = await _firestore
+            .collection('subscriptions')
+            .get(const GetOptions(source: Source.server));
+      } catch (_) {
+        subscriptionSnapshot =
+            await _firestore.collection('subscriptions').get();
+      }
 
       if (subscriptionSnapshot.docs.isEmpty) {
         print("📄 No subscriptions found.");
         return [];
       }
 
-      // Filter out the "free" plan if the user already has an active subscription
       List<SubscriptionModel> subscriptions = subscriptionSnapshot.docs
           .map((doc) => SubscriptionModel.fromMap(
               doc.data() as Map<String, dynamic>, doc.id))
           .toList();
 
+      // Numeric sort by price (planPrice is stored as a String).
+      subscriptions.sort((a, b) => (double.tryParse(a.planPrice) ?? 0)
+          .compareTo(double.tryParse(b.planPrice) ?? 0));
+
+      // Hide the Free plan only for a user who already has an active plan.
       if (hasActiveSubscription) {
         subscriptions.removeWhere(
             (subscription) => subscription.planName.toLowerCase() == 'free');
@@ -326,29 +370,113 @@ class AdminServices {
   Future<List<SubscriptionModel>> getSubscriptions() async {
     try {
       print("📢 Fetching subscriptions from Firestore...");
-      QuerySnapshot<Map<String, dynamic>> subscriptionSnapshot =
-          await _firestore
-              .collection('subscriptions')
-              .orderBy('planPrice', descending: false)
-              .get();
-
-      print("📢 Firestore query executed.");
+      QuerySnapshot<Map<String, dynamic>> subscriptionSnapshot;
+      try {
+        // Force a fresh read from the server so plan edits show up immediately
+        // (Firestore's offline cache can otherwise serve stale plans).
+        subscriptionSnapshot = await _firestore
+            .collection('subscriptions')
+            .get(const GetOptions(source: Source.server));
+      } catch (_) {
+        // Offline fallback: use the local cache.
+        subscriptionSnapshot =
+            await _firestore.collection('subscriptions').get();
+      }
 
       if (subscriptionSnapshot.docs.isEmpty) {
         print("⚠️ No subscriptions found in Firestore.");
         return [];
       }
 
-      List<SubscriptionModel> subscriptions =
-          subscriptionSnapshot.docs.map((doc) {
-        SubscriptionModel sub = SubscriptionModel.fromMap(doc.data(), doc.id);
-        return sub;
-      }).toList();
+      List<SubscriptionModel> subscriptions = subscriptionSnapshot.docs
+          .map((doc) => SubscriptionModel.fromMap(doc.data(), doc.id))
+          .toList();
+
+      // Sort by NUMERIC price — planPrice is a String, so a Firestore
+      // orderBy('planPrice') sorts "1000" before "500" lexicographically.
+      subscriptions.sort((a, b) => (double.tryParse(a.planPrice) ?? 0)
+          .compareTo(double.tryParse(b.planPrice) ?? 0));
 
       return subscriptions;
     } catch (e) {
       print("❌ Error fetching subscriptions: $e");
       return [];
+    }
+  }
+
+  /// Aggregate a shop owner's business stats for the admin client profile:
+  /// customer count, order count, revenue/collected/outstanding, status mix,
+  /// recent orders, and their current subscription.
+  Future<ClientProfileStats> fetchClientProfileStats(String userId) async {
+    try {
+      final clientsSnap = await _firestore
+          .collection('clients')
+          .where('userId', isEqualTo: userId)
+          .get();
+
+      int orderCount = 0;
+      double revenue = 0, collected = 0, outstanding = 0;
+      final Map<String, int> statusCounts = {};
+      final List<OrderModel> allOrders = [];
+
+      for (final c in clientsSnap.docs) {
+        final ordersSnap = await c.reference.collection('orders').get();
+        for (final od in ordersSnap.docs) {
+          final m = od.data();
+          orderCount++;
+          revenue += (m['totalAmount'] ?? 0).toDouble();
+          collected += (m['advancedAmount'] ?? 0).toDouble();
+          outstanding += (m['dueAmount'] ?? 0).toDouble();
+          final st = (m['status'] ?? 'Received').toString();
+          statusCounts[st] = (statusCounts[st] ?? 0) + 1;
+          allOrders.add(OrderModel.fromMap(m, od.id));
+        }
+      }
+
+      // Most recent orders first (dueDate is dd-MM-yyyy).
+      final df = DateFormat('dd-MM-yyyy');
+      DateTime parse(String s) {
+        try {
+          return df.parseStrict(s);
+        } catch (_) {
+          return DateTime(1900);
+        }
+      }
+
+      allOrders.sort((a, b) => parse(b.dueDate).compareTo(parse(a.dueDate)));
+
+      // Current subscription (prefer active, else most recent).
+      String? planName, planPrice, status;
+      final subsSnap = await _firestore
+          .collection('user_subscriptions')
+          .where('user_id', isEqualTo: userId)
+          .get();
+      if (subsSnap.docs.isNotEmpty) {
+        final docs = subsSnap.docs;
+        final active = docs.where(
+            (d) => (d.data()['subscription_status'] ?? '') == 'active');
+        final chosen = active.isNotEmpty ? active.first : docs.first;
+        final d = chosen.data();
+        planName = (d['plan_name'] ?? d['planName'])?.toString();
+        planPrice = (d['plan_price'] ?? d['planPrice'])?.toString();
+        status = d['subscription_status']?.toString();
+      }
+
+      return ClientProfileStats(
+        customers: clientsSnap.size,
+        orders: orderCount,
+        revenue: revenue,
+        collected: collected,
+        outstanding: outstanding,
+        statusCounts: statusCounts,
+        recentOrders: allOrders.take(6).toList(),
+        currentPlanName: planName,
+        currentPlanPrice: planPrice,
+        currentStatus: status,
+      );
+    } catch (e) {
+      print("❌ Error fetching client profile stats: $e");
+      return ClientProfileStats();
     }
   }
 
@@ -420,6 +548,48 @@ class AdminServices {
       return true;
     } catch (e) {
       print("❌ Error denying subscription: $e");
+      return false;
+    }
+  }
+
+  /// Admin sets ANY status on a subscription (active, inactive, pending,
+  /// expired, suspended, cancelled). Activating supersedes the user's other
+  /// active plan so exactly one stays active.
+  Future<bool> updateSubscriptionStatus(
+      String userSubscriptionId, String status) async {
+    try {
+      final ref =
+          _firestore.collection('user_subscriptions').doc(userSubscriptionId);
+      final snap = await ref.get();
+      if (!snap.exists) return false;
+
+      if (status == 'active') {
+        final userId = (snap.data() as Map<String, dynamic>)['user_id'];
+        final actives = await _firestore
+            .collection('user_subscriptions')
+            .where('user_id', isEqualTo: userId)
+            .where('subscription_status', isEqualTo: 'active')
+            .get();
+        final batch = _firestore.batch();
+        for (final d in actives.docs) {
+          if (d.id != userSubscriptionId) {
+            batch.update(d.reference, {'subscription_status': 'inactive'});
+          }
+        }
+        batch.update(ref, {
+          'subscription_status': 'active',
+          'payment_status': 'approved',
+        });
+        await batch.commit();
+      } else {
+        final Map<String, dynamic> data = {'subscription_status': status};
+        if (status == 'cancelled') data['payment_status'] = 'cancelled';
+        await ref.update(data);
+      }
+      print("✅ Subscription status set to '$status' for $userSubscriptionId");
+      return true;
+    } catch (e) {
+      print("❌ Error updating subscription status: $e");
       return false;
     }
   }

@@ -264,8 +264,13 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
+import 'package:tailor_managment_system/view/widgets/custom_button.dart';
+import 'package:tailor_managment_system/view/widgets/custom_text_field.dart';
 
 class EditDetailScreen extends StatefulWidget {
   final String customerId;
@@ -323,15 +328,17 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
 
     final client = clientProvider.client;
 
+    final l = AppLocalizations.of(context);
+
     return Scaffold(
 
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Edit Client Details',
+          AppLocalizations.of(context).editCustomer,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         backgroundColor: AppColors.backgroundColor,
@@ -341,127 +348,57 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
-
+                padding: const EdgeInsets.all(AppDimens.screenPadding),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-
-                    /// Client Details Title
-                    Text(
-                      'Client Details:',
-                      style: AppTheme.subtitleStyle.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                    CustomTextField(
+                      label: l.customerNameLabel,
+                      hint: l.customerNameHint,
+                      controller: nameController,
+                      prefixIcon: const Icon(IconlyLight.profile,
+                          color: AppColors.primaryColor),
                     ),
-
-                    const SizedBox(height: 8),
-
-                    /// Name Field
-                    _buildTextField(
-                      'Name',
-                      nameController,
-                      IconlyLight.profile,
+                    const SizedBox(height: AppDimens.gap16),
+                    CustomTextField(
+                      label: l.phoneNumberLabel,
+                      hint: l.phoneNumberHint,
+                      controller: phoneController,
+                      keyboardType: TextInputType.phone,
+                      prefixIcon: const Icon(IconlyLight.call,
+                          color: AppColors.primaryColor),
                     ),
-
-                    const SizedBox(height: 8),
-
-                    /// Phone Field
-                    _buildTextField(
-                      'Phone Number',
-                      phoneController,
-                      IconlyLight.call,
+                    const SizedBox(height: AppDimens.gap16),
+                    CustomTextField(
+                      label: l.addressLabel,
+                      hint: l.addressHint,
+                      controller: addressController,
+                      prefixIcon: const Icon(IconlyLight.location,
+                          color: AppColors.primaryColor),
                     ),
+                    const SizedBox(height: AppDimens.gap24),
+                    CustomButton(
+                      text: l.commonSave,
+                      onPressed: () {
+                        if (client == null) return;
 
-                    const SizedBox(height: 8),
+                        final updatedClient = client.copyWith(
+                          name: nameController.text.trim(),
+                          phone: phoneController.text.trim(),
+                          address: addressController.text.trim(),
+                        );
 
-                    /// Address Field
-                    _buildTextField(
-                      'Address',
-                      addressController,
-                      IconlyLight.location,
+                        clientProvider.updateClient(updatedClient);
+
+                        Navigator.pop(context);
+                      },
                     ),
-
-                    const SizedBox(height: 24),
-
-                    /// Save Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-
-                      child: ElevatedButton(
-
-                        onPressed: () {
-
-                          if (client == null) return;
-
-                          final updatedClient = client.copyWith(
-
-                            name: nameController.text.trim(),
-                            phone: phoneController.text.trim(),
-                            address: addressController.text.trim(),
-
-                          );
-
-                          clientProvider.updateClient(updatedClient);
-
-                          Navigator.pop(context);
-
-                        },
-
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryColor,
-                          foregroundColor: Colors.white,
-                        ),
-
-                        child: Text(
-                          'Save',
-                          style: AppTheme.subtitleStyle.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
+                    const SizedBox(height: AppDimens.gap24),
                   ],
                 ),
               ),
             ),
-    );
-  }
-
-  Widget _buildTextField(
-    String label,
-    TextEditingController controller,
-    IconData prefixIcon,
-  ) {
-
-    return TextField(
-
-      controller: controller,
-
-      decoration: InputDecoration(
-
-        labelText: label,
-
-        border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.textColor),
-        ),
-
-        prefixIcon: Icon(
-          prefixIcon,
-          color: AppColors.primaryColor,
-        ),
-      ),
-
-      style: AppTheme.subtitleStyle.copyWith(fontSize: 14),
     );
   }
 }

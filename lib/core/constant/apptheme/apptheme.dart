@@ -19,24 +19,67 @@ class AppTheme {
     ],
   );
 
-  // Text Styles
-  static TextStyle get headingStyle => GoogleFonts.inter(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-        color: textColor,
-      );
+  /// Urdu font family (bundled TTF). Set by [lightThemeFor] on each build so the
+  /// AppTheme.* text-style getters render Nastaliq when the locale is Urdu.
+  static const String urduFontFamily = 'NotoNastaliqUrdu';
+  static bool _isUrdu = false;
+  static bool get isUrdu => _isUrdu;
 
-  static TextStyle get subtitleStyle => GoogleFonts.inter(
-        fontSize: 14,
-        color: subtitleColor,
-        fontWeight: FontWeight.w400,
-      );
+  // Text Styles (locale-aware: Inter for English, Nastaliq for Urdu)
+  static TextStyle get headingStyle => _isUrdu
+      ? const TextStyle(
+          fontFamily: urduFontFamily,
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+        )
+      : GoogleFonts.inter(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+        );
 
-  static TextStyle get buttonTextStyle => GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: Colors.white,
+  static TextStyle get subtitleStyle => _isUrdu
+      ? const TextStyle(
+          fontFamily: urduFontFamily,
+          fontSize: 14,
+          color: subtitleColor,
+          fontWeight: FontWeight.w400,
+        )
+      : GoogleFonts.inter(
+          fontSize: 14,
+          color: subtitleColor,
+          fontWeight: FontWeight.w400,
+        );
+
+  static TextStyle get buttonTextStyle => _isUrdu
+      ? const TextStyle(
+          fontFamily: urduFontFamily,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        )
+      : GoogleFonts.inter(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        );
+
+  /// Locale-aware theme. Call this from MaterialApp(`theme:`) with the active
+  /// locale so Urdu renders with the Nastaliq font everywhere.
+  static ThemeData lightThemeFor(Locale? locale) {
+    _isUrdu = locale?.languageCode == 'ur';
+    final base = lightTheme;
+    if (_isUrdu) {
+      return base.copyWith(
+        textTheme: base.textTheme
+            .apply(fontFamily: urduFontFamily, bodyColor: textColor),
+        primaryTextTheme:
+            base.primaryTextTheme.apply(fontFamily: urduFontFamily),
       );
+    }
+    return base;
+  }
 
   // Theme Data
   static ThemeData get lightTheme {

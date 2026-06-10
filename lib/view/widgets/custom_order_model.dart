@@ -3,6 +3,8 @@ import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/status_localizer.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
@@ -17,6 +19,7 @@ class OrderDetailsModel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -73,17 +76,18 @@ class OrderDetailsModel extends StatelessWidget {
               const SizedBox(height: 16),
 
               //  Order Details
-              _buildDetailRow('Order Number', order.orderNumber),
-              _buildDetailRow('Price', order.totalAmount.toString()),
-              _buildDetailRow('Due Date', order.dueDate),
-              _buildDetailRow('Status', order.status),
+              _buildDetailRow(l.orderNumberLabel, order.orderNumber),
+              _buildDetailRow(l.priceLabel, order.totalAmount.toString()),
+              _buildDetailRow(l.dueDateLabel, order.dueDate),
+              _buildDetailRow(
+                  l.statusLabel, localizedOrderStatus(context, order.status)),
 
               const SizedBox(height: 24),
 
               // Show the button only if the status is not already completed
               if (order.status != 'Completed')
                 CustomButton(
-                  text: "Mark as Completed",
+                  text: l.markCompleted,
                   onPressed: () {
                     // Update the status in the provider and Firebase
                     Provider.of<OrderProvider>(context, listen: false)

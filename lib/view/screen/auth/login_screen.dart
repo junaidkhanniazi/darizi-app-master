@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
+import 'package:tailor_managment_system/view%20model/provider/locale_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 
@@ -79,12 +81,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text.trim();
 
     if (email.isEmpty || !email.contains('@')) {
-      _showToast('Enter a valid email address.');
+      _showToast(AppLocalizations.of(context).errEnterValidEmail);
       return;
     }
 
     if (password.isEmpty) {
-      _showToast('Password is required.');
+      _showToast(AppLocalizations.of(context).errPasswordRequired);
       return;
     }
 
@@ -108,6 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isLoading = Provider.of<AuthProvider>(context).isLoading;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -117,6 +120,21 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: () =>
+                      context.read<LocaleProvider>().toggle(),
+                  icon: const Icon(Icons.language,
+                      size: 18, color: AppColors.primaryColor),
+                  label: Text(
+                    context.watch<LocaleProvider>().isUrdu
+                        ? l.languageEnglish
+                        : l.languageUrdu,
+                    style: const TextStyle(color: AppColors.primaryColor),
+                  ),
+                ),
+              ),
               Image.asset(
                 Assetspath.logo,
                 width: 200,
@@ -124,35 +142,35 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Log in to your Account',
+                l.loginTitle,
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 26,
                       color: AppColors.textColor,
-                      fontFamily: 'Poppins',
                     ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Welcome back, please enter your details.',
+                l.loginSubtitle,
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.subtitleColor,
-                      fontFamily: 'Poppins',
                     ),
               ),
               const SizedBox(height: 32),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email Address',
-                hint: 'Enter your email address',
+                label: l.emailLabel,
+                hint: l.emailHint,
                 keyboardType: TextInputType.emailAddress,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Password',
-                hint: 'Enter your password',
+                label: l.passwordLabel,
+                hint: l.passwordHint,
                 isPassword: true,
                 isRequired: true,
               ),
@@ -172,9 +190,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         activeColor: AppColors.primaryColor,
                       ),
                       Text(
-                        'Remember me',
+                        l.rememberMe,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontFamily: 'Poppins',
                               color: AppColors.textColor,
                             ),
                       ),
@@ -184,11 +201,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {
                       Navigator.pushNamed(context, AppRoutes.forgotPassword);
                     },
-                    child: const Text(
-                      'Forgot Password?',
-                      style: TextStyle(
+                    child: Text(
+                      l.forgotPassword,
+                      style: const TextStyle(
                         color: AppColors.primaryColor,
-                        fontFamily: 'Poppins',
                       ),
                     ),
                   ),
@@ -196,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 24),
               CustomButton(
-                text: isLoading ? 'Logging in...' : 'Login',
+                text: isLoading ? l.loggingIn : l.loginButton,
                 onPressed: () {
                   if (!isLoading) {
                     _onLoginPressed(context);
@@ -208,9 +224,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Don't have an account? ",
+                    l.noAccount,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFamily: 'Poppins',
                           color: AppColors.textColor,
                         ),
                   ),
@@ -218,10 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {
                       Navigator.pushNamed(context, AppRoutes.signup);
                     },
-                    child: const Text(
-                      'Signup',
-                      style: TextStyle(fontFamily: 'Poppins'),
-                    ),
+                    child: Text(l.signupLink),
                   ),
                 ],
               ),

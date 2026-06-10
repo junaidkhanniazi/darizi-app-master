@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 
 class CustomTextField extends StatefulWidget {
@@ -57,7 +58,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       text: widget.label,
                       style: AppTheme.subtitleStyle.copyWith(
                         fontSize: 16,
-                        fontFamily: 'Poppins',
                       ),
                     ),
                     if (widget.isRequired)
@@ -66,7 +66,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
                         style: AppTheme.subtitleStyle.copyWith(
                           color: Colors.red,
                           fontSize: 16,
-                          fontFamily: 'Poppins',
                         ),
                       ),
                   ],
@@ -85,19 +84,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
             style: AppTheme.subtitleStyle.copyWith(
               color: AppTheme.textColor,
               fontSize: 16,
-              fontFamily: 'Poppins',
             ),
             decoration: InputDecoration(
               hintText: widget.hint,
               hintStyle: AppTheme.subtitleStyle.copyWith(
                 color: Colors.grey[500],
-                fontFamily: 'Poppins',
               ),
               prefixIcon: widget.prefixIcon,
               suffixIcon: widget.isPassword
                   ? IconButton(
                       icon: Icon(
-                        _obscureText ? Icons.visibility_off : Icons.visibility,
+                        _obscureText ? IconlyLight.hide : IconlyLight.show,
                         color: Colors.grey,
                       ),
                       onPressed: () {

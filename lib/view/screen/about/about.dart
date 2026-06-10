@@ -143,8 +143,11 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -156,19 +159,20 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.primaryColor.withOpacity(0.3),
         elevation: 0,
          leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
-        title: const Text(
-          "About GOFTECH",
-          style: TextStyle(
+        title: Text(
+          l.aboutTitle,
+          style: const TextStyle(
               color: AppColors.textColor,
               fontSize: 20,
               fontWeight: FontWeight.bold),
@@ -215,18 +219,17 @@ class AboutScreen extends StatelessWidget {
               child: Column(
                 children: [
                   /// ABOUT TEXT
-                  const Text(
-                    "GOFTECH is a leading software house specializing in development, marketing, and IT solutions. "
-                    "Our team is dedicated to delivering high-quality solutions that drive success and innovation for businesses worldwide.",
+                  Text(
+                    l.aboutCompanyDesc,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 16, color: AppColors.textColor),
                   ),
 
                   const SizedBox(height: 15),
 
                   /// SERVICES
-                  _buildSectionTitle("Our Services"),
+                  _buildSectionTitle(l.ourServices),
                   _buildBulletPoint("💻 Web Development"),
                   _buildBulletPoint("📱 Mobile App Development"),
                   _buildBulletPoint("📈 Digital Marketing & SEO"),
@@ -247,16 +250,16 @@ class AboutScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           vertical: 12, horizontal: 24),
                     ),
-                    child: const Text(
-                      "Visit Our Website",
-                      style: TextStyle(fontSize: 16, color: Colors.white),
+                    child: Text(
+                      l.visitWebsite,
+                      style: const TextStyle(fontSize: 16, color: Colors.white),
                     ),
                   ),
 
                   const SizedBox(height: 30),
 
                   /// CONTACT SECTION
-                  _buildSectionTitle("Contact Us"),
+                  _buildSectionTitle(l.contactUs),
 
                   _buildBulletPoint("📞 +92 339 4683250"),
                   _buildBulletPoint("📧 info@goftechsolutions.com"),
@@ -273,8 +276,8 @@ class AboutScreen extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () =>
                             _launchURL("tel:$phoneNumber"),
-                        icon: const Icon(Icons.call, color: Colors.white),
-                        label: const Text("Call"),
+                        icon: const Icon(IconlyLight.call, color: Colors.white),
+                        label: Text(l.call),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryColor,
                           padding: const EdgeInsets.symmetric(
@@ -288,8 +291,8 @@ class AboutScreen extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () => _launchURL(
                             "https://wa.me/${phoneNumber.replaceAll('+', '')}"),
-                        icon: const Icon(Icons.message, color: Colors.white),
-                        label: const Text("WhatsApp"),
+                        icon: const Icon(IconlyLight.chat, color: Colors.white),
+                        label: Text(l.whatsapp),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           padding: const EdgeInsets.symmetric(

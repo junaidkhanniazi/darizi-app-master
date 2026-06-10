@@ -49,7 +49,12 @@ service cloud.firestore {
     }
 
     match /clients/{clientId} {
-      allow read: if ownsClient(clientId) || isAdmin();
+      // IMPORTANT: list/query rules must authorize via `resource.data`, NOT via
+      // get()/exists() (which silently denies queries like
+      // clients.where('userId','==',uid)). ownsClient() is only used below for
+      // subcollections, where the child docs have no userId of their own.
+      allow read: if isSignedIn() &&
+        (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if (isSignedIn() && resource.data.userId == request.auth.uid
                         && request.resource.data.userId == request.auth.uid) || isAdmin();

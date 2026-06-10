@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -58,14 +59,13 @@ class CustomButton extends StatelessWidget {
               : Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
+                  // Locale-aware style (Inter for English, Nastaliq for Urdu).
+                  // Previously hardcoded 'Poppins', which is not bundled and
+                  // silently broke Urdu rendering on every primary button.
+                  style: AppTheme.buttonTextStyle.copyWith(
                     color: isOutlined
                         ? AppColors.primaryColor
                         : AppColors.backgroundColor,
-                    fontSize: 16,
-                    fontWeight:
-                        FontWeight.w600, // Slightly less bold for balance
                   ),
                 ),
         ),

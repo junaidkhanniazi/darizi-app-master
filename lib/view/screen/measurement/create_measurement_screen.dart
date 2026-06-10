@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view model/provider/client_provider.dart';
 
 class CreateMeasurementScreen extends StatefulWidget {
@@ -170,6 +171,7 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
   @override
   Widget build(BuildContext context) {
     final clothingTypes = clothingMeasurements[selectedGender]!.keys.toList();
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -177,7 +179,7 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         title: Text(
-          "Add Measurement",
+          l.addMeasurement,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
       ),
@@ -188,7 +190,7 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
             /// GENDER DROPDOWN
             DropdownButtonFormField<String>(
               value: selectedGender,
-              decoration: const InputDecoration(labelText: "Select Gender"),
+              decoration: InputDecoration(labelText: l.selectGender),
               items: clothingMeasurements.keys.map((gender) {
                 return DropdownMenuItem(
                   value: gender,
@@ -213,7 +215,7 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
             DropdownButtonFormField<String>(
               value: selectedClothing,
               decoration:
-                  const InputDecoration(labelText: "Select Clothing Type"),
+                  InputDecoration(labelText: l.selectClothingType),
               items: clothingTypes.map((cloth) {
                 return DropdownMenuItem(
                   value: cloth,
@@ -274,7 +276,7 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
 
                 Navigator.pop(context);
               },
-              child: const Text("Save"),
+              child: Text(l.commonSave),
             )
           ],
         ),

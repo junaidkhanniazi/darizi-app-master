@@ -3,6 +3,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 import 'package:tailor_managment_system/view/widgets/custom_text_field.dart';
@@ -29,9 +30,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _onSubmitPressed(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      _showToast('Enter a valid email address.');
+      _showToast(l.errEnterValidEmail);
       return;
     }
 
@@ -40,7 +42,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         .resetPassword(email)
         .then((_) {
       Fluttertoast.showToast(
-        msg: "Password reset email sent successfully!",
+        msg: l.toastResetSent,
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
         backgroundColor: Colors.green,
@@ -55,6 +57,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SingleChildScrollView(
@@ -73,32 +76,30 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Forgot Password',
+                  l.forgotPasswordTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 26,
                         color: AppColors.textColor,
-                        fontFamily: 'Poppins',
                       ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter the email address associated with your account to receive a password reset code.',
+                  l.forgotPasswordSubtitle,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.subtitleColor,
-                        fontFamily: 'Poppins',
                       ),
                 ),
                 const SizedBox(height: 32),
                 CustomTextField(
                   controller: _emailController,
-                  label: 'Email Address',
-                  hint: 'Enter your email address',
+                  label: l.emailLabel,
+                  hint: l.emailHint,
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 24),
                 CustomButton(
-                  text: 'Submit',
+                  text: l.resetPasswordButton,
                   onPressed: () {
                     _onSubmitPressed(context);
                   },

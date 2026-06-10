@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 import 'package:tailor_managment_system/view/widgets/custom_text_field.dart';
@@ -271,15 +274,16 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
   @override
   Widget build(BuildContext context) {
     final client = Provider.of<ClientProvider>(context).client;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          client?.name ?? 'Client Measurement',
+          client?.name ?? l.measurementsTitle,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         backgroundColor: AppColors.backgroundColor,
@@ -290,12 +294,12 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionTitle('Delivery Details'),
+            _buildSectionTitle(l.deliveryDetails),
             const SizedBox(height: 8),
             CustomTextField(
               prefixIcon: const Icon(IconlyLight.calendar),
-              label: 'Delivery Date',
-              hint: 'Set Date',
+              label: l.deliveryDateLabel,
+              hint: l.setDate,
               controller: deliveryDateController,
               readOnly: true,
               onTap: () {
@@ -305,22 +309,22 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             const SizedBox(height: 12),
             CustomTextField(
               prefixIcon: const Icon(IconlyLight.calendar),
-              label: 'Remind Date',
-              hint: 'Set Date',
+              label: l.remindDateLabel,
+              hint: l.setDate,
               controller: remindDateController,
               readOnly: true,
               onTap: () {
                 _selectDate(context, remindDateController);
               },
             ),
-            _buildSwitchTile('Mark as Urgent', isUrgent, (value) {
+            _buildSwitchTile(l.markUrgent, isUrgent, (value) {
               setState(() {
                 isUrgent = value;
               });
             }),
             const SizedBox(height: 16),
-            _buildSectionTitle('Add Measurement'),
-            _buildSwitchTile('Measurement Dress Given?', measurementGiven,
+            _buildSectionTitle(l.addMeasurement),
+            _buildSwitchTile(l.measurementGivenQ, measurementGiven,
                 (value) {
               setState(() {
                 measurementGiven = value;
@@ -376,11 +380,11 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                       ),
                     ),
                     const SizedBox(width: 20),
-                    const Expanded(
+                    Expanded(
                       flex: 1,
                       child: Row(
                         children: [
-                          Text("inc"),
+                          Text(l.unitInch),
                         ],
                       ),
                     ),
@@ -391,12 +395,12 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             const SizedBox(height: 16),
             const SizedBox(height: 16),
             const SizedBox(height: 16),
-            _buildSectionTitle('Payment Status'),
+            _buildSectionTitle(l.paymentStatus),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: CustomTextField(
-                label: 'Total Amount',
-                hint: 'Enter Total Amount',
+                label: l.totalAmountLabel,
+                hint: l.enterTotalAmount,
                 controller: paymentControllers['totalAmount'],
                 keyboardType: TextInputType.number,
                 onChanged: (value) {
@@ -407,8 +411,8 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: CustomTextField(
-                label: 'Advanced Amount',
-                hint: 'Enter Advanced Amount',
+                label: l.advanceAmountLabel,
+                hint: l.enterAdvanceAmount,
                 controller: paymentControllers['advancedAmount'],
                 keyboardType: TextInputType.number,
                 onChanged: (value) {
@@ -419,7 +423,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: CustomTextField(
-                label: 'Due Amount',
+                label: l.dueAmountLabel,
                 hint: '0',
                 controller: paymentControllers['dueAmount'],
                 keyboardType: TextInputType.number,
@@ -428,14 +432,14 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             ),
             const SizedBox(height: 16),
             CustomTextField(
-              label: 'Special Instructions',
-              hint: 'Enter any special instructions...',
+              label: l.specialInstructionsLabel,
+              hint: l.specialInstructionsHint,
               controller: specialInstructionsController,
               maxLines: 3,
             ),
             const SizedBox(height: 24),
             CustomButton(
-                text: 'Save Measurements',
+                text: l.saveMeasurements,
                 onPressed: () async {
                   final clientProvider =
                       Provider.of<ClientProvider>(context, listen: false);
@@ -453,19 +457,17 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                   }
 
                   if (measurements.isEmpty) {
-                    showToast("Please enter at least one measurement.",
-                        isSuccess: false);
+                    showToast(l.errEnterMeasurement, isSuccess: false);
                     return;
                   }
 
                   if (deliveryDateController.text.isEmpty) {
-                    showToast("Please select a delivery date.",
-                        isSuccess: false);
+                    showToast(l.errSelectDeliveryDate, isSuccess: false);
                     return;
                   }
 
                   if (remindDateController.text.isEmpty) {
-                    showToast("Please select a remind date.", isSuccess: false);
+                    showToast(l.errSelectRemindDate, isSuccess: false);
                     return;
                   }
 
@@ -474,8 +476,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                       0.0;
 
                   if (totalAmount <= 0) {
-                    showToast("Please enter a valid total amount.",
-                        isSuccess: false);
+                    showToast(l.errEnterValidAmount, isSuccess: false);
                     return;
                   }
 
@@ -484,14 +485,12 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                       0.0;
 
                   if (advancedAmount < 0) {
-                    showToast("Advance amount cannot be negative.",
-                        isSuccess: false);
+                    showToast(l.errAdvanceNegative, isSuccess: false);
                     return;
                   }
 
                   if (advancedAmount > totalAmount) {
-                    showToast("Advance amount cannot exceed the total amount.",
-                        isSuccess: false);
+                    showToast(l.errAdvanceExceedsTotal, isSuccess: false);
                     return;
                   }
 
@@ -523,11 +522,10 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
   }
 
   void showToast(String message, {bool isSuccess = true}) {
-    final snackBar = SnackBar(
-      content: Text(message),
-      backgroundColor: isSuccess ? Colors.green : Colors.red,
+    Fluttertoast.showToast(
+      msg: message,
+      backgroundColor: isSuccess ? AppColors.successColor : Colors.red,
+      textColor: Colors.white,
     );
-
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view/widgets/custom_oval_button.dart';
 
 class ReceiptModel extends StatelessWidget {
@@ -30,6 +31,7 @@ class ReceiptModel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -86,19 +88,18 @@ class ReceiptModel extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Order Details
-              _buildDetailRow('Order Number', orderNumber),
-              _buildDetailRow('Clothing Type', clothingType),
-              _buildDetailRow('Delivery Date', deliveryDate),
-              _buildDetailRow('Total Amount', totalAmount),
-              _buildDetailRow('Advance Amount', advanceAmount),
-              _buildDetailRow('Due Amount', dueAmount), // Added due amount row
-              _buildDetailRow('Status', status),
-              // Added status row
+              _buildDetailRow(l.orderNumberLabel, orderNumber),
+              _buildDetailRow(l.clothingTypeLabel, clothingType),
+              _buildDetailRow(l.deliveryDateLabel, deliveryDate),
+              _buildDetailRow(l.totalAmountLabel, totalAmount),
+              _buildDetailRow(l.advanceAmountLabel, advanceAmount),
+              _buildDetailRow(l.dueAmountLabel, dueAmount),
+              _buildDetailRow(l.statusLabel, status),
 
               const SizedBox(height: 24),
 
               // Close Button
-              CustomOvalButton(onPressed: () {}, text: 'Print'),
+              CustomOvalButton(onPressed: () {}, text: l.printLabel),
             ],
           ),
         ),

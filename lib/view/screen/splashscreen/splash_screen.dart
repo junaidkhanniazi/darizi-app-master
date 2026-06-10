@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -44,12 +45,11 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Tailor Management System',
+              AppLocalizations.of(context).appTitle,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 24,
                     color: AppColors.textColor,
-                    fontFamily: 'Poppins',
                   ),
               textAlign: TextAlign.center,
             ),

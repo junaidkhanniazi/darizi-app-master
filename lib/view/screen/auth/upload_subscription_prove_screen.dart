@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 
 class UploadSubscriptionProveScreen extends StatefulWidget {
@@ -42,6 +44,7 @@ class _UploadSubscriptionProveScreen
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       body: SingleChildScrollView(
         child: Padding(
@@ -61,19 +64,19 @@ class _UploadSubscriptionProveScreen
               const SizedBox(height: 20),
 
               // Title & Description
-              const Text(
-                "Upload a photo of your Subscription Proof 🧾",
-                style: TextStyle(
+              Text(
+                l.uploadProofTitle,
+                style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textColor),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
-                "Please upload a valid proof of your subscription. Your data will remain private and secure.",
+              Text(
+                l.uploadProofSubtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.subtitleColor),
+                style: const TextStyle(color: AppColors.subtitleColor),
               ),
               const SizedBox(height: 20),
 
@@ -90,15 +93,15 @@ class _UploadSubscriptionProveScreen
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: _selectedImage == null
-                      ? const Column(
+                      ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.image,
+                            const Icon(IconlyLight.image,
                                 size: 50, color: AppColors.subtitleColor),
-                            SizedBox(height: 8),
-                            Text("Select file",
-                                style:
-                                    TextStyle(color: AppColors.subtitleColor)),
+                            const SizedBox(height: 8),
+                            Text(l.selectFile,
+                                style: const TextStyle(
+                                    color: AppColors.subtitleColor)),
                           ],
                         )
                       : ClipRRect(
@@ -118,9 +121,10 @@ class _UploadSubscriptionProveScreen
               Row(
                 children: [
                   Expanded(child: Divider(color: Colors.grey.shade300)),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Text("or", style: TextStyle(color: Colors.grey)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child:
+                        Text(l.commonOr, style: const TextStyle(color: Colors.grey)),
                   ),
                   Expanded(child: Divider(color: Colors.grey.shade300)),
                 ],
@@ -131,10 +135,10 @@ class _UploadSubscriptionProveScreen
               ElevatedButton.icon(
                 onPressed: () => _pickImage(ImageSource.camera),
                 icon: const Icon(
-                  Icons.camera_alt,
+                  IconlyLight.camera,
                   color: AppColors.primaryColor,
                 ),
-                label: const Text("Open Camera & Take Photo"),
+                label: Text(l.openCamera),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryColor.withOpacity(0.1),
                   foregroundColor: AppColors.primaryColor,
@@ -165,7 +169,7 @@ class _UploadSubscriptionProveScreen
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text("Continue"),
+                child: Text(l.commonContinue),
               ),
             ],
           ),

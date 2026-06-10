@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/screen/measurement/create_measurement_screen.dart';
 import 'package:tailor_managment_system/view/screen/measurement/edit_measurement_screen.dart';
+import 'package:tailor_managment_system/view/widgets/empty_state.dart';
 
 class AllMeasurementsScreen extends StatefulWidget {
   final String clientId;
@@ -47,11 +51,11 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         title: Text(
-          "Measurements",
+          AppLocalizations.of(context).measurementsTitle,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios,color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: ()=>Navigator.pop(context),
         ),
       ),
@@ -59,10 +63,10 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         ),
         child: const Icon(
-          Icons.add,
+          IconlyLight.plus,
           color: Colors.white,
           size: 30,
         ),
@@ -84,33 +88,25 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : measurements.isEmpty
-          ? const Center(child: Text("No measurements found"))
+          ? EmptyState(
+              icon: IconlyLight.chart,
+              message: AppLocalizations.of(context).noMeasurements,
+            )
           : ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppDimens.screenPadding),
         itemCount: measurements.length,
         itemBuilder: (context,index){
 
           final m = measurements[index];
 
           return Container(
-            margin: const EdgeInsets.only(bottom:16),
-            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: AppDimens.gap12),
+            padding: const EdgeInsets.all(AppDimens.gap16),
 
             decoration: BoxDecoration(
               color: AppColors.backgroundColor,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.white.withOpacity(0.8),
-                  offset: const Offset(-4,-4),
-                  blurRadius: 8,
-                ),
-                BoxShadow(
-                  color: AppColors.primaryColor.withOpacity(0.2),
-                  offset: const Offset(2,2),
-                  blurRadius: 4,
-                )
-              ],
+              borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+              boxShadow: AppDimens.cardShadow,
             ),
 
             child: Row(
@@ -126,7 +122,8 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
                     ),
                     const SizedBox(height:6),
                     Text(
-                      "${(m["measurements"] as Map).length} measurements",
+                      AppLocalizations.of(context)
+                          .measurementCount((m["measurements"] as Map).length),
                       style: AppTheme.subtitleStyle,
                     )
                   ],
@@ -154,7 +151,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
                     ),
 
                     IconButton(
-                      icon: const Icon(Icons.delete,color: Colors.red),
+                      icon: const Icon(IconlyLight.delete,color: Colors.red),
                       onPressed: () async {
 
                         await Provider.of<ClientProvider>(context,listen:false)

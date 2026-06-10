@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 
@@ -54,12 +56,12 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  'Select a plan to signup',
+                  AppLocalizations.of(context).selectPlanSignup,
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 26,
                         color: AppColors.textColor,
-                        fontFamily: 'Poppins',
                       ),
                 ),
               ),
@@ -71,8 +73,9 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
                   }
 
                   if (adminProvider.subscriptionList.isEmpty) {
-                    return const Center(
-                        child: Text("No subscription plans available"));
+                    return Center(
+                        child: Text(
+                            AppLocalizations.of(context).noPlansAvailable));
                   }
 
                   return Column(
@@ -152,7 +155,9 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
                   child: Column(
                     children: [
                       Text(
-                        price == "0" ? "FREE" : price,
+                        price == "0"
+                            ? AppLocalizations.of(context).freeUpper
+                            : price,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -195,7 +200,7 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
             onPressed: () {
               _buySubscription(id, title, planDuration, price, context);
             },
-            child: const Text("Continue"),
+            child: Text(AppLocalizations.of(context).commonContinue),
           ),
           const SizedBox(height: 16)
         ],
@@ -212,7 +217,7 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
       child: Row(
         children: [
           const Icon(
-            Icons.check,
+            IconlyLight.tick_square,
             color: Color(0xFF00B856),
             size: 18,
           ),

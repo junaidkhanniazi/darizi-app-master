@@ -441,6 +441,27 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  /// Admin sets any status on a subscription, then refreshes the list.
+  Future<void> updateSubscriptionStatus(
+      BuildContext context, String userSubscriptionId, String status) async {
+    try {
+      final ok = await _adminServices.updateSubscriptionStatus(
+          userSubscriptionId, status);
+      showToast(
+        ok ? '✅ Status updated to "$status"' : '❌ Failed to update status',
+        isSuccess: ok,
+      );
+      if (context.mounted) {
+        Navigator.pushReplacementNamed(
+            context, AppRoutes.subscriptonRequestScreen);
+      }
+      notifyListeners();
+    } catch (error) {
+      showToast('❌ Failed to update status: $error');
+      print("Error updating subscription status: $error");
+    }
+  }
+
   Future<void> denySubscription(
       BuildContext context, String userSubscriptionId) async {
     try {

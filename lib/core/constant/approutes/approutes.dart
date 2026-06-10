@@ -5,6 +5,7 @@ import 'package:tailor_managment_system/view/screen/admin/subscription_requests/
 import 'package:tailor_managment_system/view/screen/admin/subscriptions/add_new_subscription.dart';
 import 'package:tailor_managment_system/view/screen/admin/subscriptions/edit_subscription_screen.dart';
 import 'package:tailor_managment_system/view/screen/admin/subscriptions/subscription_screen.dart';
+import 'package:tailor_managment_system/view/screen/admin/users/client_profile_screen.dart';
 import 'package:tailor_managment_system/view/screen/admin/users/user_details.dart';
 import 'package:tailor_managment_system/view/screen/auth/forgetpassword/confirmation_screen.dart';
 import 'package:tailor_managment_system/view/screen/auth/forgetpassword/forget_password_screen.dart';
@@ -20,6 +21,7 @@ import 'package:tailor_managment_system/view/screen/customer/customer_detail_scr
 import 'package:tailor_managment_system/view/screen/customer/customer_screen.dart';
 import 'package:tailor_managment_system/view/screen/customer/edit_customer_detail.dart';
 import 'package:tailor_managment_system/view/screen/customer/historyorders_screen.dart';
+import 'package:tailor_managment_system/view/screen/dashboard/analytics_screen.dart';
 import 'package:tailor_managment_system/view/screen/dashboard/dashboard_screen.dart';
 import 'package:tailor_managment_system/view/screen/invoice/invoice_list_screen.dart';
 import 'package:tailor_managment_system/view/screen/invoice/invoice_screen.dart';
@@ -58,6 +60,7 @@ class AppRoutes {
   static const String customerSubscriptionScreen =
       '/customer-subscription-screen';
   static const String changepasswordscreen = '/changepasswordscreen';
+  static const String ownerAnalytics = '/owner-analytics';
 
   //  **Admin Routes**
   static const String adminDashboard = '/admin-dashboard';
@@ -67,6 +70,7 @@ class AppRoutes {
   static const String editSubscription = '/edit-Subscription';
   static const String subscriptonRequestScreen = '/subscripton-request-screen';
   static const String allMeasurements = '/allMeasurements';
+  static const String adminClientProfile = '/admin-client-profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -127,6 +131,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const InvoiceListScreen());
       case changepasswordscreen:
         return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
+      case ownerAnalytics:
+        return MaterialPageRoute(builder: (_) => const OwnerAnalyticsScreen());
  
       case clientmeasurement:
         final args = settings.arguments as Map<String, dynamic>?;
@@ -179,6 +185,11 @@ class AppRoutes {
             clientId: args['clientId'],
           ),
         );
+
+      case adminClientProfile:
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+            builder: (_) => ClientProfileScreen(client: args['client']));
 
       default:
         return MaterialPageRoute(

@@ -3,12 +3,15 @@ import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
 import 'package:tailor_managment_system/view/widgets/bottom_nav_bar.dart';
 import 'package:tailor_managment_system/view/widgets/custom_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_order_card.dart';
+import 'package:tailor_managment_system/view/widgets/empty_state.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -39,6 +42,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return DefaultTabController(
       length: 4, // Number of tabs
       child: Scaffold(
@@ -59,21 +63,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
           title: isSearching
               ? _buildSearchBar() // ✅ Show full search bar when searching
               : Text(
-                  'TailorBook.',
+                  l.appTitle,
                   style: AppTheme.headingStyle
                       .copyWith(color: AppColors.textColor),
                 ),
           centerTitle: true,
           actions: [
-            if (!isSearching) // ✅ Show search icon when NOT searching
+            if (!isSearching) ...[
               IconButton(
-                icon: const Icon(Icons.search, color: AppColors.textColor),
+                tooltip: l.analyticsTitle,
+                icon: const Icon(IconlyLight.chart, color: AppColors.textColor),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.ownerAnalytics),
+              ),
+              IconButton(
+                icon:
+                    const Icon(IconlyLight.search, color: AppColors.textColor),
                 onPressed: () {
                   setState(() {
                     isSearching = true;
                   });
                 },
               ),
+            ],
           ],
           bottom: isSearching
               ? null // ✅ Hide TabBar when searching
@@ -88,11 +100,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     unselectedLabelStyle: AppTheme.subtitleStyle,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    tabs: const [
-                      Tab(text: 'Active'),
-                      Tab(text: 'Past Due'),
-                      Tab(text: 'Upcoming'),
-                      Tab(text: 'Completed'),
+                    tabs: [
+                      Tab(text: l.tabActive),
+                      Tab(text: l.tabPastDue),
+                      Tab(text: l.tabUpcoming),
+                      Tab(text: l.tabCompleted),
                     ],
                   ),
                 ),
@@ -126,7 +138,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           elevation: 6.0,
           shape: const CircleBorder(),
           child: const Icon(
-            IconlyBold.plus,
+            IconlyLight.plus,
             color: Colors.white,
           ),
         ),
@@ -149,10 +161,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       controller: searchController,
       autofocus: true,
       decoration: InputDecoration(
-        hintText: "Search Orders...",
-        prefixIcon: const Icon(Icons.search, color: Colors.grey),
+        hintText: AppLocalizations.of(context).searchOrders,
+        prefixIcon: const Icon(IconlyLight.search, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const Icon(Icons.clear, color: Colors.grey),
+          icon: const Icon(IconlyLight.close_square, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();
@@ -168,18 +180,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // ✅ Build Order List with Search Filter
   Widget _buildOrderList(List<OrderModel> orders) {
+    // Match on customer name, phone number, or garment type.
     final filteredOrders = orders.where((order) {
-      final orderTitle = order.userName.toLowerCase(); // Use dot notation
-      return orderTitle.contains(searchQuery);
+      final q = searchQuery;
+      return order.userName.toLowerCase().contains(q) ||
+          order.phoneNumber.toLowerCase().contains(q) ||
+          order.clothingType.toLowerCase().contains(q);
     }).toList();
 
     return filteredOrders.isEmpty
-        ? const Center(
-            child: Text("No orders found",
-                style: TextStyle(color: AppColors.textColor)),
+        ? EmptyState(
+            icon: IconlyLight.bag,
+            message: AppLocalizations.of(context).noOrders,
           )
         : ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppDimens.screenPadding),
             itemCount: filteredOrders.length,
             itemBuilder: (context, index) {
               final order = filteredOrders[index];

@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 import 'package:tailor_managment_system/view/widgets/custom_text_field.dart';
@@ -76,6 +78,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.currentUser;
+    final l = AppLocalizations.of(context);
 
     if (user == null) {
       return const Scaffold(
@@ -87,14 +90,14 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(
-          "Personal Profile",
+          l.personalProfile,
           style: AppTheme.headingStyle,
         ),
         centerTitle: true,
         backgroundColor: AppTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -120,8 +123,8 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
             // Shop Name Field
             CustomTextField(
               controller: shopNameController,
-              label: "Shop Name",
-              hint: "Enter your Shop Name",
+              label: l.shopNameLabel,
+              hint: l.shopNameHint,
               prefixIcon: const Icon(IconlyLight.profile),
             ),
             const SizedBox(height: 16),
@@ -129,8 +132,8 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
             // Shop Address Field
             CustomTextField(
               controller: shopAddressController,
-              label: "Shop Address",
-              hint: "Enter your Shop Address",
+              label: l.shopAddressLabel,
+              hint: l.shopAddressHint,
               prefixIcon: const Icon(IconlyLight.location),
             ),
             const SizedBox(height: 16),
@@ -138,15 +141,15 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
             // Email Field
             CustomTextField(
               controller: emailController,
-              label: "Email",
-              hint: "Enter your email",
+              label: l.emailLabel,
+              hint: l.emailHint,
               prefixIcon: const Icon(IconlyLight.message),
             ),
             const SizedBox(height: 24),
 
             // Update Button
             CustomButton(
-              text: authProvider.isLoading ? "Updating..." : "Update Profile",
+              text: authProvider.isLoading ? l.updating : l.updateProfile,
               onPressed: () {
                 authProvider.updateUserDetails(
                   shopName: shopNameController.text.isNotEmpty

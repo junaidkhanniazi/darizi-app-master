@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/screen/customer/edit_customer_detail.dart';
 import 'package:tailor_managment_system/view/screen/customer/historyorders_screen.dart';
@@ -36,6 +39,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   Widget build(BuildContext context) {
     final clientProvider = Provider.of<ClientProvider>(context);
     final client = clientProvider.client;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -43,13 +47,13 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
         title: Text(
-          client?.name ?? 'Loading...',
+          client?.name ?? l.commonLoading,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         centerTitle: true,
@@ -58,8 +62,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           ? const Center(
               child: CircularProgressIndicator()) // ✅ Loader jab tak data aaye
           : client == null
-              ? const Center(
-                  child: Text("Client not found")) // ✅ Agar client nahi mila
+              ? Center(
+                  child: Text(l.clientNotFound)) // ✅ Agar client nahi mila
               : Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -108,18 +112,23 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                       ),
                       const Divider(
                           height: 32, thickness: 1, color: Colors.grey),
-                      _buildDetailRow(
-                        context,
-                        label: 'Phone Number',
-                        value: client.phone,
-                      ),
-                      const SizedBox(height: 20),
-                      _buildDetailRow(
-                        context,
-                        label: 'Address',
-                        value: client.address,
-                      ),
-                      const SizedBox(height: 20),
+                      // Only show rows that actually carry information.
+                      if (_hasValue(client.phone)) ...[
+                        _buildDetailRow(
+                          context,
+                          label: l.phoneNumberLabel,
+                          value: client.phone,
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      if (_hasValue(client.address)) ...[
+                        _buildDetailRow(
+                          context,
+                          label: l.addressLabel,
+                          value: client.address,
+                        ),
+                        const SizedBox(height: 20),
+                      ],
                       const Spacer(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -127,7 +136,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                           /// EDIT CLIENT
                           _buildActionButton(
                             icon: IconlyLight.edit,
-                            label: "Edit",
+                            label: l.commonEdit,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -142,8 +151,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
                           /// MEASUREMENTS
                           _buildActionButton(
-                            icon: IconlyLight.time_circle,
-                            label: "Measurements",
+                            icon: IconlyLight.chart,
+                            label: l.measurementsTitle,
                             onTap: () {
                               Navigator.pushNamed(
                                 context,
@@ -156,7 +165,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                           /// HISTORY
                           _buildActionButton(
                             icon: IconlyLight.time_circle,
-                            label: "History",
+                            label: l.tabHistory,
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -189,19 +198,8 @@ Widget _buildActionButton({
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
         color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.white.withOpacity(0.8),
-            offset: const Offset(-4, -4),
-            blurRadius: 8,
-          ),
-          BoxShadow(
-            color: AppColors.primaryColor.withOpacity(0.2),
-            offset: const Offset(2, 2),
-            blurRadius: 4,
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppDimens.radiusSheet),
+        boxShadow: AppDimens.cardShadow,
       ),
       child: Column(
         children: [
@@ -223,6 +221,12 @@ Widget _buildActionButton({
     ),
   );
 }
+
+  /// Whether a field carries real information worth showing.
+  bool _hasValue(String? value) {
+    final v = value?.trim() ?? '';
+    return v.isNotEmpty && v.toUpperCase() != 'N/A';
+  }
 
   Widget _buildDetailRow(BuildContext context,
       {required String label, required String value}) {

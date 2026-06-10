@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 import 'package:tailor_managment_system/view/widgets/custom_text_field.dart';
@@ -22,19 +25,20 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
-        title: const Text(
-          'Change Password',
-          style: TextStyle(
+        title: Text(
+          l.changePasswordTitle,
+          style: const TextStyle(
               color: AppColors.textColor,
               fontSize: 20,
               fontWeight: FontWeight.bold),
@@ -56,71 +60,64 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Change Password',
+                l.changePasswordTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 26,
                       color: AppColors.textColor,
-                      fontFamily: 'Poppins',
                     ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Please enter your current password and set a new password. The new password must be at least 8 characters long with a mix of letters and numbers.',
+                l.changePasswordSubtitle,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.subtitleColor,
-                      fontFamily: 'Poppins',
                     ),
               ),
               const SizedBox(height: 32),
               CustomTextField(
-                label: 'Current Password',
-                hint: 'Enter your current password',
+                label: l.currentPasswordLabel,
+                hint: l.currentPasswordHint,
                 controller: _currentPasswordController,
                 isPassword: true,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'New Password',
-                hint: 'Enter your new password',
+                label: l.newPasswordLabel,
+                hint: l.newPasswordHint,
                 controller: _newPasswordController,
                 isPassword: true,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'Confirm New Password',
-                hint: 'Re-enter your new password',
+                label: l.confirmNewPasswordLabel,
+                hint: l.confirmNewPasswordHint,
                 controller: _confirmPasswordController,
                 isPassword: true,
                 isRequired: true,
               ),
               const SizedBox(height: 24),
               CustomButton(
-                text: 'Submit',
+                text: l.changePasswordButton,
                 onPressed: () {
                   final newPassword = _newPasswordController.text;
                   final confirmPassword = _confirmPasswordController.text;
 
                   if (newPassword.length < 8) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text(
-                            'Password must be at least 8 characters long.')));
+                    Fluttertoast.showToast(msg: l.errPasswordMinLength);
                     return;
                   }
 
                   if (!newPassword.contains(RegExp(r'[A-Za-z]')) ||
                       !newPassword.contains(RegExp(r'\d'))) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text(
-                            'Password must include at least one letter and one number.')));
+                    Fluttertoast.showToast(msg: l.errPasswordComplexity);
                     return;
                   }
 
                   if (newPassword != confirmPassword) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text('Passwords do not match.')));
+                    Fluttertoast.showToast(msg: l.errPasswordsDontMatch);
                     return;
                   }
 

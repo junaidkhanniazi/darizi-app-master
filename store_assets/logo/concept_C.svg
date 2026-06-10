@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="C_tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F8FF"/><stop offset="1" stop-color="#E5EEFb"/>
+    </linearGradient>
+    <linearGradient id="C_navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14315E"/><stop offset="1" stop-color="#0E2A52"/>
+    </linearGradient>
+    <linearGradient id="C_leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#BCE066"/><stop offset="1" stop-color="#7FB531"/>
+    </linearGradient>
+    <linearGradient id="C_wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2D8BF0"/><stop offset="1" stop-color="#1557C0"/>
+    </linearGradient>
+    <linearGradient id="C_steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D7E4F5"/>
+    </linearGradient>
+    <clipPath id="C_clip"><rect width="1024" height="1024" rx="232"/></clipPath>
+    <mask id="C_needleMask">
+      <rect width="1024" height="1024" fill="black"/>
+      <g transform="rotate(30 512 512)">
+        <path d="M520 250 L536 276 L527 700 L520 736 L513 700 L504 276 Z" fill="white"/>
+        <ellipse cx="520" cy="330" rx="7" ry="28" fill="black"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#C_tile)"/>
+  <g clip-path="url(#C_clip)">
+    <!-- navy folded-fabric panel (left) -->
+    <path d="M120 150 L470 150 L470 700 L300 600 L120 700 Z" fill="url(#C_navy)"/>
+    <path d="M470 150 L470 700 L300 600 Z" fill="#0A2247" opacity="0.5"/>
+    <!-- lime-green leaf (right) -->
+    <path d="M560 150 C 820 170, 904 470, 700 700 C 560 560, 540 320, 560 150 Z" fill="url(#C_leaf)"/>
+    <path d="M560 150 C 612 360, 640 560, 700 700" fill="none" stroke="#FFFFFF" stroke-width="10" opacity="0.45"/>
+    <!-- layered blue waves (bottom) -->
+    <path d="M0 760 C 250 690, 760 690, 1024 760 L1024 1024 L0 1024 Z" fill="url(#C_wave)"/>
+    <path d="M0 832 C 280 770, 760 770, 1024 832 L1024 1024 L0 1024 Z" fill="#0E2A52" opacity="0.85"/>
+    <!-- needle: navy drop edge for contrast, then steel blade on top -->
+    <g transform="rotate(30 512 512)">
+      <path d="M520 250 L536 276 L527 700 L520 736 L513 700 L504 276 Z"
+            fill="#0A2247" opacity="0.35" transform="translate(7 7)"/>
+    </g>
+    <rect width="1024" height="1024" fill="url(#C_steel)" mask="url(#C_needleMask)"/>
+    <g transform="rotate(30 512 512)"><ellipse cx="520" cy="330" rx="6" ry="26" fill="#26456F"/></g>
+  </g>
+  <rect x="6" y="6" width="1012" height="1012" rx="226" fill="none" stroke="#0E2A52" stroke-opacity="0.10" stroke-width="6"/></svg>

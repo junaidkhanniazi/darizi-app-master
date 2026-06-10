@@ -3,6 +3,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 
@@ -35,8 +36,9 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _onSignupPressed(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (!_isTermsAccepted) {
-      _showToast('You must accept the Terms of Service to continue.');
+      _showToast(l.errAcceptTerms);
       return;
     }
 
@@ -47,38 +49,38 @@ class _SignupScreenState extends State<SignupScreen> {
     final confirmPassword = _confirmPasswordController.text.trim();
 
     if (shopName.isEmpty) {
-      _showToast('Shop Name is required.');
+      _showToast(l.errShopNameRequired);
       return;
     }
 
     if (shopAddress.isEmpty) {
-      _showToast('Shop Address is required.');
+      _showToast(l.errShopAddressRequired);
       return;
     }
 
     if (email.isEmpty || !email.contains('@')) {
-      _showToast('Enter a valid email address.');
+      _showToast(l.errEnterValidEmail);
       return;
     }
 
     if (password.isEmpty) {
-      _showToast('Password is required.');
+      _showToast(l.errPasswordRequired);
       return;
     }
 
     if (password.length < 8) {
-      _showToast('Password must be at least 8 characters long.');
+      _showToast(l.errPasswordMinLength);
       return;
     }
 
     if (!password.contains(RegExp(r'[A-Za-z]')) ||
         !password.contains(RegExp(r'\d'))) {
-      _showToast('Password must include at least one letter and one number.');
+      _showToast(l.errPasswordComplexity);
       return;
     }
 
     if (password != confirmPassword) {
-      _showToast('Passwords do not match.');
+      _showToast(l.errPasswordsDontMatch);
       return;
     }
 
@@ -95,6 +97,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final isLoading = Provider.of<AuthProvider>(context).isLoading;
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -114,60 +117,60 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  'Create an Account',
+                  l.signupTitle,
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 26,
                         color: AppColors.textColor,
-                        fontFamily: 'Poppins',
                       ),
                 ),
               ),
               const SizedBox(height: 8),
               Center(
                 child: Text(
-                  'Sign up now to get started with an account.',
+                  l.signupSubtitle,
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.subtitleColor,
-                        fontFamily: 'Poppins',
                       ),
                 ),
               ),
               const SizedBox(height: 32),
               CustomTextField(
                 controller: _shopNameController,
-                label: 'Shop Name',
-                hint: 'Enter your shop name',
+                label: l.shopNameLabel,
+                hint: l.shopNameHint,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _shopAddressController,
-                label: 'Shop Address',
-                hint: 'Enter your shop address',
+                label: l.shopAddressLabel,
+                hint: l.shopAddressHint,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _emailController,
-                label: 'Email Address',
-                hint: 'Enter your email address',
+                label: l.emailLabel,
+                hint: l.emailHint,
                 keyboardType: TextInputType.emailAddress,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _passwordController,
-                label: 'Password',
-                hint: 'Enter your password',
+                label: l.passwordLabel,
+                hint: l.passwordHint,
                 isPassword: true,
                 isRequired: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _confirmPasswordController,
-                label: 'Confirm Password',
-                hint: 'Re-enter your password',
+                label: l.confirmPasswordLabel,
+                hint: l.confirmPasswordHint,
                 isPassword: true,
                 isRequired: true,
               ),
@@ -184,30 +187,18 @@ class _SignupScreenState extends State<SignupScreen> {
                     activeColor: AppColors.primaryColor,
                   ),
                   Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        text: 'I have read and agree to the ',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontFamily: 'Poppins',
-                              color: AppColors.textColor,
-                            ),
-                        children: const [
-                          TextSpan(
-                            text: 'Terms of Service',
-                            style: TextStyle(
-                              color: AppColors.primaryColor,
-                              fontFamily: 'Poppins',
-                            ),
+                    child: Text(
+                      l.acceptTerms,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textColor,
                           ),
-                        ],
-                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
               CustomButton(
-                text: isLoading ? 'Loading...' : 'Get Started',
+                text: isLoading ? '…' : l.signupButton,
                 onPressed: () {
                   if (!isLoading) {
                     _onSignupPressed(context);
@@ -219,9 +210,8 @@ class _SignupScreenState extends State<SignupScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Already have an account? ",
+                    l.haveAccount,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFamily: 'Poppins',
                           color: AppColors.textColor,
                         ),
                   ),
@@ -229,10 +219,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: const Text(
-                      'Log in',
-                      style: TextStyle(fontFamily: 'Poppins'),
-                    ),
+                    child: Text(l.loginLink),
                   ),
                 ],
               ),

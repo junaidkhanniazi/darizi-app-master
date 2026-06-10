@@ -2,36 +2,36 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart'; // <-- Import Provider
+import 'package:iconly/iconly.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
 
 class CustomClientCard extends StatelessWidget {
   final Client client;
   final Icon? icon;
+  final VoidCallback? onTap;
 
   const CustomClientCard({
     super.key,
     required this.client,
     this.icon,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(16),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+      margin: const EdgeInsets.only(bottom: AppDimens.gap12),
+      padding: const EdgeInsets.all(AppDimens.gap16),
       decoration: BoxDecoration(
         color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        boxShadow: AppDimens.cardShadow,
       ),
       child: Row(
         children: [
@@ -79,7 +79,18 @@ class CustomClientCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          if (onTap != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 6, right: 6),
+              child: Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? IconlyLight.arrow_left_2
+                    : IconlyLight.arrow_right_2,
+                size: 18,
+                color: AppColors.subtitleColor,
+              ),
+            ),
+          const SizedBox(width: 4),
           if (icon != null)
             Consumer<AdminProvider>(
               builder: (context, provider, child) {
@@ -104,6 +115,7 @@ class CustomClientCard extends StatelessWidget {
               },
             ),
         ],
+      ),
       ),
     );
   }

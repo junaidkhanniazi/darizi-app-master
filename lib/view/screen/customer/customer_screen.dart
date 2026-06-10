@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
+import 'package:tailor_managment_system/view/widgets/bottom_nav_bar.dart';
 import 'package:tailor_managment_system/view/widgets/custom_container.dart';
+import 'package:tailor_managment_system/view/widgets/custom_drawer.dart';
+import 'package:tailor_managment_system/view/widgets/empty_state.dart';
 
 class CustomerScreen extends StatefulWidget {
   const CustomerScreen({super.key});
@@ -17,6 +23,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
   String searchQuery = "";
   bool isSearching = false; // ✅ Track if search is active
   TextEditingController searchController = TextEditingController();
+  int currentIndex = 1; // Customers is the 2nd bottom-nav destination
 
   @override
   void initState() {
@@ -38,13 +45,21 @@ class _CustomerScreenState extends State<CustomerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      drawer: const CustomDrawer(),
       appBar: AppBar(
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon:
+                const Icon(IconlyLight.category, color: AppColors.textColor),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
         title: isSearching
             ? _buildSearchBar() // ✅ Show full search bar when searching
             : Text(
-                'Customers',
+                AppLocalizations.of(context).customersTitle,
                 style:
                     AppTheme.headingStyle.copyWith(color: AppColors.textColor),
               ),
@@ -52,7 +67,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
         actions: [
           if (!isSearching) // ✅ Show search icon when NOT searching
             IconButton(
-              icon: const Icon(Icons.search, color: AppColors.textColor),
+              icon: const Icon(IconlyLight.search, color: AppColors.textColor),
               onPressed: () {
                 setState(() {
                   isSearching = true;
@@ -67,21 +82,22 @@ class _CustomerScreenState extends State<CustomerScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
+          // Match on name OR phone number.
           final filteredClients = clientProvider.clientList.where((customer) {
-            final customerName =
-                customer.name.toLowerCase(); // ✅ Use dot notation
-            return customerName.contains(searchQuery);
+            final q = searchQuery;
+            return customer.name.toLowerCase().contains(q) ||
+                customer.phone.toLowerCase().contains(q);
           }).toList();
 
           if (filteredClients.isEmpty) {
-            return const Center(
-              child: Text("No customers found",
-                  style: TextStyle(color: AppColors.textColor)),
+            return EmptyState(
+              icon: IconlyLight.user_1,
+              message: AppLocalizations.of(context).noCustomers,
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppDimens.screenPadding),
             itemCount: filteredClients.length,
             itemBuilder: (context, index) {
               final customer = filteredClients[index];
@@ -98,10 +114,28 @@ class _CustomerScreenState extends State<CustomerScreen> {
                     arguments: {'clientId': customer.id}, // Pass the clientId
                   );
                 },
-                buttonText: 'Details',
+                buttonText: AppLocalizations.of(context).details,
               );
             },
           );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.pushNamed(context, AppRoutes.addclient);
+        },
+        backgroundColor: AppColors.primaryColor,
+        elevation: 6.0,
+        shape: const CircleBorder(),
+        child: const Icon(IconlyLight.plus, color: Colors.white),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: CustomNavBar(
+        currentIndex: currentIndex,
+        onItemSelected: (index) {
+          setState(() {
+            currentIndex = index;
+          });
         },
       ),
     );
@@ -113,10 +147,10 @@ class _CustomerScreenState extends State<CustomerScreen> {
       controller: searchController,
       autofocus: true,
       decoration: InputDecoration(
-        hintText: "Search Customers...",
-        prefixIcon: const Icon(Icons.search, color: Colors.grey),
+        hintText: AppLocalizations.of(context).searchNameOrPhone,
+        prefixIcon: const Icon(IconlyLight.search, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const Icon(Icons.clear, color: Colors.grey),
+          icon: const Icon(IconlyLight.close_square, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();

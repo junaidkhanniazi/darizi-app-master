@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 
@@ -27,6 +30,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<ClientProvider>(context);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -34,11 +38,11 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Invoice',
+          l.invoiceTitle,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         centerTitle: true,
@@ -61,19 +65,37 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Column(
-                    children: [
-                      Divider(color: AppColors.subtitleColor, thickness: 1),
-                      Divider(color: AppColors.subtitleColor, thickness: 1),
-                    ],
-                  ),
+                  const Divider(color: AppColors.subtitleColor, thickness: 1),
                   const SizedBox(height: 16),
                   _buildOrderDetailsTable(provider),
                   const SizedBox(height: 16),
                   _buildSummary(provider),
-                  const SizedBox(height: 80),
+                  const SizedBox(height: 60),
+                  // Share the invoice PDF on WhatsApp (generated in memory — no
+                  // download). Opens the share sheet with WhatsApp; the owner
+                  // picks the client to send it to.
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF25D366),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      icon: const Icon(IconlyLight.chat),
+                      label: Text(l.shareOnWhatsApp),
+                      onPressed: () {
+                        Provider.of<ClientProvider>(context, listen: false)
+                            .shareInvoiceForClient(widget.clientId, context);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   CustomButton(
-                    text: 'Share Invoice',
+                    text: l.shareInvoice,
                     onPressed: () async {
                       final provider =
                           Provider.of<ClientProvider>(context, listen: false);
@@ -92,6 +114,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                       );
                     },
                   ),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -114,10 +137,13 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           Text(invoiceNumber, // ✅ Displaying dynamic Invoice Number
               style: AppTheme.headingStyle.copyWith(fontSize: 15)),
           const SizedBox(height: 4),
-          Text('Date: ${DateFormat('dd MMM yyyy').format(DateTime.now())}',
+          Text(
+              AppLocalizations.of(context).invoiceDate(DateFormat('dd MMM yyyy',
+                      Localizations.localeOf(context).languageCode)
+                  .format(DateTime.now())),
               style: AppTheme.subtitleStyle.copyWith(fontSize: 13)),
           const SizedBox(height: 4),
-          Text('Due: On Receipt',
+          Text(AppLocalizations.of(context).dueOnReceipt,
               style: AppTheme.subtitleStyle.copyWith(
                 color: AppColors.primaryColor,
                 fontWeight: FontWeight.bold,
@@ -125,7 +151,10 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
               )),
           const SizedBox(height: 4),
           Text(
-              'Balance: ${provider.items.fold(0.0, (sum, item) => sum + (item['remaningAmount']['value'] as num)).toStringAsFixed(2)}',
+              AppLocalizations.of(context).balanceAmount(provider.items
+                  .fold(0.0,
+                      (sum, item) => sum + (item['remaningAmount']['value'] as num))
+                  .toStringAsFixed(2)),
               style: AppTheme.headingStyle
                   .copyWith(fontSize: 13, color: AppColors.primaryColor)),
         ],
@@ -144,7 +173,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Bill To', style: AppTheme.headingStyle.copyWith(fontSize: 13)),
+          Text(AppLocalizations.of(context).billTo,
+              style: AppTheme.headingStyle.copyWith(fontSize: 13)),
           const SizedBox(height: 8),
           Text(provider.client?.name ?? 'N/A',
               style: AppTheme.headingStyle.copyWith(fontSize: 11)),
@@ -166,10 +196,10 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildTableHeaderCell('Description'),
-              _buildTableHeaderCell('Total Price'),
-              _buildTableHeaderCell('Adv. Paid'),
-              _buildTableHeaderCell('Rem. Amt'),
+              _buildTableHeaderCell(AppLocalizations.of(context).invDescription),
+              _buildTableHeaderCell(AppLocalizations.of(context).invTotalPrice),
+              _buildTableHeaderCell(AppLocalizations.of(context).invAdvPaid),
+              _buildTableHeaderCell(AppLocalizations.of(context).invRemAmt),
             ],
           ),
           const Divider(color: AppColors.subtitleColor, thickness: 1),
@@ -197,10 +227,10 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
   }
 
   Widget _buildSummary(ClientProvider provider) {
-    double subTotal = provider.items.fold(0,
+    // Tax is always 0 in this app, so Subtotal == Total — show only the
+    // figures the owner actually needs: Total and Balance Due.
+    double total = provider.items.fold(0,
         (sum, item) => sum + (item['totalPrice']['value'] as num).toDouble());
-    double tax = 0.00;
-    double total = subTotal + tax;
     double balanceDue = provider.items.fold(
         0,
         (sum, item) =>
@@ -215,10 +245,11 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          _buildSummaryRow('Subtotal', '$subTotal'),
-          _buildSummaryRow('Tax (0%)', '$tax'),
-          _buildSummaryRow('Total', '$total', isBold: true),
-          _buildSummaryRow('Balance Due', '$balanceDue', isBold: true),
+          _buildSummaryRow(AppLocalizations.of(context).total, '$total',
+              isBold: true),
+          _buildSummaryRow(
+              AppLocalizations.of(context).balanceDue, '$balanceDue',
+              isBold: true),
         ],
       ),
     );

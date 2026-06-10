@@ -164,58 +164,79 @@ class SubscriptionDetailsModel extends StatelessWidget {
     );
   }
 
-  /// **Function to Add Approve & Deny Buttons**
+  /// Full admin status control: set any status, or deny the request.
   Widget _buildActionButtons(
       BuildContext context, UserSubscriptionModel userSubscriptionModel) {
-    bool isActive =
-        userSubscriptionModel.subscriptionStatus.toLowerCase() == "active";
+    final id = userSubscriptionModel.userSubscriptionId;
+    final current = userSubscriptionModel.subscriptionStatus.toLowerCase();
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// **Approve Button (Hidden if already Active)**
-        if (!isActive)
-          ElevatedButton(
-            onPressed: () {
-              _handleApproval(
-                  context, userSubscriptionModel.userSubscriptionId);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColor,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        Text(
+          "Change Status",
+          style: AppTheme.headingStyle.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textColor,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _statusButton(context, id, current, 'active', 'Activate'),
+            _statusButton(context, id, current, 'inactive', 'Deactivate'),
+            _statusButton(context, id, current, 'pending', 'Pending'),
+            _statusButton(context, id, current, 'expired', 'Expire'),
+            _statusButton(context, id, current, 'suspended', 'Suspend'),
+            _statusButton(context, id, current, 'cancelled', 'Cancel'),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Deny the request (rejects/removes it — distinct from deactivating).
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.block, size: 18, color: Colors.red),
+            label: const Text("Deny request",
+                style: TextStyle(color: Colors.red)),
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: Colors.red),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+                  borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text("Approve",
-                style: TextStyle(color: AppColors.backgroundColor)),
+            onPressed: () => _handleDenial(context, id),
           ),
-
-        /// **Deny Button (Always Visible)**
-        ElevatedButton(
-          onPressed: () {
-            _handleDenial(context, userSubscriptionModel.userSubscriptionId);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.backgroundColor, // Deny color
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-              side: const BorderSide(
-                  color: AppColors.primaryColor, width: 1), // Border added
-            ),
-          ),
-          child: const Text("Deny",
-              style: TextStyle(color: AppColors.primaryColor)),
         ),
       ],
     );
   }
 
-  /// **Function to Handle Approval Action**
-  void _handleApproval(BuildContext context, String userSubscriptionId) async {
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-    await adminProvider.approveSubscription(context, userSubscriptionId);
+  /// One status button. The current status is shown filled + disabled.
+  Widget _statusButton(BuildContext context, String id, String current,
+      String value, String label) {
+    final isCurrent = current == value;
+    return ElevatedButton(
+      onPressed: isCurrent
+          ? null
+          : () => Provider.of<AdminProvider>(context, listen: false)
+              .updateSubscriptionStatus(context, id, value),
+      style: ElevatedButton.styleFrom(
+        backgroundColor:
+            isCurrent ? AppColors.primaryColor : AppColors.backgroundColor,
+        foregroundColor: isCurrent ? Colors.white : AppColors.primaryColor,
+        disabledBackgroundColor: AppColors.primaryColor,
+        disabledForegroundColor: Colors.white,
+        elevation: 0,
+        side: const BorderSide(color: AppColors.primaryColor),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: Text(label),
+    );
   }
 
   /// **Function to Handle Denial Action**

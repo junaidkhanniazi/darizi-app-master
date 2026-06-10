@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/subscription_model.dart';
 import 'package:tailor_managment_system/model/user_subscription_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view/widgets/customer_subscription_card.dart';
+import 'package:tailor_managment_system/view/widgets/empty_state.dart';
 
 class CustomerSubscriptionScreen extends StatefulWidget {
   final String userId;
@@ -45,6 +49,7 @@ class CustomerSubscriptionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return DefaultTabController(
       length: 3, // Number of tabs
       child: Scaffold(
@@ -52,31 +57,25 @@ class CustomerSubscriptionScreenState
           backgroundColor: AppColors.backgroundColor,
           elevation: 0,
           title: Text(
-            'Subscriptions',
+            l.subscriptionsTitle,
             style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
           ),
           centerTitle: true,
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(50.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TabBar(
-                    labelColor: AppColors.primaryColor,
-                    unselectedLabelColor: AppColors.subtitleColor,
-                    indicatorColor: AppColors.primaryColor,
-                    labelStyle: AppTheme.subtitleStyle.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    unselectedLabelStyle: AppTheme.subtitleStyle,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    tabs: const [
-                      Tab(text: 'Current'),
-                      Tab(text: 'History'),
-                      Tab(text: 'All Plans'),
-                    ],
-                  ),
-                ),
+            child: TabBar(
+              labelColor: AppColors.primaryColor,
+              unselectedLabelColor: AppColors.subtitleColor,
+              indicatorColor: AppColors.primaryColor,
+              labelStyle: AppTheme.subtitleStyle.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              unselectedLabelStyle: AppTheme.subtitleStyle,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 8.0),
+              tabs: [
+                Tab(text: l.tabCurrent),
+                Tab(text: l.tabHistory),
+                Tab(text: l.tabAllPlans),
               ],
             ),
           ),
@@ -113,12 +112,12 @@ class CustomerSubscriptionScreenState
   Widget _buildSubscriptionList(
       List<UserSubscriptionModel> subscriptions, String option) {
     return subscriptions.isEmpty
-        ? const Center(
-            child: Text("No subscriptions found",
-                style: TextStyle(color: AppColors.textColor)),
+        ? EmptyState(
+            icon: IconlyLight.ticket_star,
+            message: AppLocalizations.of(context).noSubscriptions,
           )
         : ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppDimens.screenPadding),
             itemCount: subscriptions.length,
             itemBuilder: (context, index) {
               final subscription = subscriptions[index];
@@ -133,16 +132,18 @@ class CustomerSubscriptionScreenState
   Widget _buildSubscriptionPlans(
       List<SubscriptionModel> subscriptionsList, String? currentPlanName) {
     if (subscriptionsList.isEmpty) {
-      return const Center(child: Text("No subscription plans available"));
+      return EmptyState(
+        icon: IconlyLight.ticket_star,
+        message: AppLocalizations.of(context).noPlansAvailable,
+      );
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppDimens.screenPadding),
       child: Column(
-        children: subscriptionsList
-            .where(
-                (subscription) => subscription.planName.toLowerCase() != 'free')
-            .map((subscription) {
+        // Show every plan (including Free) so the owner sees all available
+        // tiers; the active one is marked as the current plan below.
+        children: subscriptionsList.map((subscription) {
           final isCurrentPlan = subscription.planName == currentPlanName;
 
           return _buildSubscriptionCard(
@@ -180,10 +181,8 @@ class CustomerSubscriptionScreenState
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 2, spreadRadius: 0),
-        ],
+        borderRadius: BorderRadius.circular(AppDimens.radiusSheet),
+        boxShadow: AppDimens.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,7 +256,9 @@ class CustomerSubscriptionScreenState
                 : () {
                     _buySubscription(id, title, planDuration, price, context);
                   },
-            child: Text(isCurrentPlan ? "Current Plan" : "Continue"),
+            child: Text(isCurrentPlan
+                ? AppLocalizations.of(context).currentPlan
+                : AppLocalizations.of(context).commonContinue),
           ),
           const SizedBox(height: 16)
         ],
@@ -274,7 +275,7 @@ class CustomerSubscriptionScreenState
       child: Row(
         children: [
           const Icon(
-            Icons.check,
+            IconlyLight.tick_square,
             color: Color(0xFF00B856),
             size: 18,
           ),

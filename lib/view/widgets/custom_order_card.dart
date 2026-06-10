@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/status_localizer.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view/widgets/custom_order_model.dart';
 
@@ -14,19 +17,16 @@ class CustomOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color statusColor =
+        order.status == 'Received' ? Colors.blue : AppColors.subtitleColor;
+
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppDimens.gap12),
+      padding: const EdgeInsets.all(AppDimens.gap16),
       decoration: BoxDecoration(
         color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        boxShadow: AppDimens.cardShadow,
       ),
       child: Row(
         children: [
@@ -58,27 +58,39 @@ class CustomOrderCard extends StatelessWidget {
                     color: AppColors.textColor,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.circle,
-                      size: 10,
-                      color: order.status == 'Received'
-                          ? Colors.blue
-                          : AppColors.subtitleColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      order.status,
-                      style: AppTheme.subtitleStyle.copyWith(
-                        fontSize: 12,
-                        color: AppColors.subtitleColor,
+                const SizedBox(height: AppDimens.gap8),
+                // Status pill
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.gap8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppDimens.gap4),
+                      Text(
+                        localizedOrderStatus(context, order.status),
+                        style: AppTheme.subtitleStyle.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppDimens.gap8),
                 Text(
                   order.totalAmount.toString(),
                   style: AppTheme.subtitleStyle.copyWith(
@@ -88,7 +100,7 @@ class CustomOrderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Due On ${order.dueDate}',
+                  AppLocalizations.of(context).dueOnDate(order.dueDate),
                   style: AppTheme.subtitleStyle.copyWith(
                     fontSize: 10,
                     color: AppColors.subtitleColor,
@@ -109,7 +121,7 @@ class CustomOrderCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
                 child: Text(
-                  'View',
+                  AppLocalizations.of(context).view,
                   style: AppTheme.subtitleStyle.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

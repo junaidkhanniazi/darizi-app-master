@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/status_localizer.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/user_subscription_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/admin_provider.dart';
 
@@ -15,6 +17,7 @@ class CustomerSubscriptionModel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -26,7 +29,7 @@ class CustomerSubscriptionModel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              userSubscriptionModel.user?.shopName ?? "Unknown Shop",
+              userSubscriptionModel.user?.shopName ?? l.unknownShop,
               style: AppTheme.headingStyle.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -35,21 +38,23 @@ class CustomerSubscriptionModel extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              userSubscriptionModel.subscription?.planName ?? "No Plan",
+              userSubscriptionModel.subscription?.planName ?? l.noPlan,
               style: AppTheme.subtitleStyle.copyWith(
                 fontSize: 14,
                 color: AppColors.subtitleColor,
               ),
             ),
             const Divider(color: AppColors.subtitleColor, thickness: 1),
-            _buildDetailRow('Plan Duration',
-                userSubscriptionModel.subscription?.planDuration ?? "N/A"),
+            _buildDetailRow(l.planDurationLabel,
+                userSubscriptionModel.subscription?.planDuration ?? l.commonNA),
             _buildDetailRow(
-                'Plan Price',
+                l.planPriceLabel,
                 userSubscriptionModel.subscription?.planPrice.toString() ??
-                    "N/A"),
+                    l.commonNA),
             _buildDetailRow(
-                'Plan Status', userSubscriptionModel.subscriptionStatus),
+                l.statusLabel,
+                localizedSubscriptionStatus(
+                    context, userSubscriptionModel.subscriptionStatus)),
             const Divider(color: AppColors.subtitleColor, thickness: 1),
             const SizedBox(height: 12),
             _buildReceiptBox(
@@ -80,13 +85,13 @@ class CustomerSubscriptionModel extends StatelessWidget {
 
   Widget _buildReceiptBox(BuildContext context, String receiptPath) {
     bool hasReceipt = receiptPath.isNotEmpty;
-    print("Receipt Path: $receiptPath"); // Debugging
+    final l = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Receipt Proof",
+          l.receiptProof,
           style: AppTheme.headingStyle.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.bold,
@@ -94,7 +99,7 @@ class CustomerSubscriptionModel extends StatelessWidget {
           ),
         ),
         Text(
-          "Tap on the image to preview",
+          l.tapToPreview,
           style: AppTheme.subtitleStyle.copyWith(
             fontSize: 10,
             color: AppColors.subtitleColor,
@@ -150,7 +155,7 @@ class CustomerSubscriptionModel extends StatelessWidget {
                   )
                 : Center(
                     child: Text(
-                      "No Receipt Available",
+                      l.noReceiptAvailable,
                       style: AppTheme.subtitleStyle.copyWith(
                         fontSize: 12,
                         color: AppColors.subtitleColor,
@@ -182,8 +187,8 @@ class CustomerSubscriptionModel extends StatelessWidget {
                   color: AppColors.primaryColor, width: 1), // Border added
             ),
           ),
-          child: const Text("Cancel",
-              style: TextStyle(color: AppColors.primaryColor)),
+          child: Text(AppLocalizations.of(context).commonCancel,
+              style: const TextStyle(color: AppColors.primaryColor)),
         ),
       ],
     );

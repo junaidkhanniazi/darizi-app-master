@@ -7,6 +7,7 @@ import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 
 class CustomDrawer extends StatefulWidget {
@@ -59,6 +60,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
       child: Consumer<AuthProvider>(
         builder: (context, authProvider, child) {
           final user = authProvider.currentUser;
+          final l = AppLocalizations.of(context);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,35 +110,42 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 ),
               ),
 
-              // Menu Items
+              // Secondary destinations (primary ones live in the bottom bar)
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
-                      icon: IconlyLight.document,
-                      label: 'Invoice',
-                      onTap: () {
-                        Navigator.pushNamed(
-                            context, AppRoutes.invoicelistscreen);
-                      },
-                    ),
-                    _buildMenuItem(
-                      icon: IconlyLight.user_1,
-                      label: 'Customers',
-                      onTap: () {
-                        Navigator.pushNamed(context, AppRoutes.customerscreen);
-                      },
-                    ),
-                    _buildMenuItem(
                       icon: IconlyLight.ticket_star,
-                      label: 'Subscriptions',
+                      label: l.navSubscriptions,
                       onTap: () {
                         Navigator.pushNamed(
                           context,
                           AppRoutes.customerSubscriptionScreen,
                           arguments: {'userId': user!.uid},
                         );
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: IconlyLight.notification,
+                      label: l.navNotifications,
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.notifications);
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: IconlyLight.info_circle,
+                      label: l.navAbout,
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.aboutscreen);
+                      },
+                    ),
+                    _buildMenuItem(
+                      icon: IconlyLight.lock,
+                      label: l.navChangePassword,
+                      onTap: () {
+                        Navigator.pushNamed(
+                            context, AppRoutes.changepasswordscreen);
                       },
                     ),
                   ],
@@ -171,7 +180,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Logout',
+                        l.navLogout,
                         style: AppTheme.buttonTextStyle,
                       ),
                     ],

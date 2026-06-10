@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/core/constant/status_localizer.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_oval_button.dart';
+import 'package:tailor_managment_system/view/widgets/empty_state.dart';
 import 'package:tailor_managment_system/view/widgets/receipt_model.dart';
 
 class ReceiptScreen extends StatelessWidget {
@@ -18,11 +24,11 @@ class ReceiptScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Receipts',
+          AppLocalizations.of(context).receiptsTitle,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         centerTitle: true,
@@ -35,8 +41,15 @@ class ReceiptScreen extends StatelessWidget {
 
           final orders = orderProvider.orders;
 
+          if (orders.isEmpty) {
+            return EmptyState(
+              icon: IconlyLight.document,
+              message: AppLocalizations.of(context).noInvoices,
+            );
+          }
+
           return ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppDimens.screenPadding),
             itemCount: orders.length,
             itemBuilder: (context, index) {
               final order = orders[index];
@@ -50,18 +63,12 @@ class ReceiptScreen extends StatelessWidget {
 
   Widget _buildCustomerContainer(BuildContext context, OrderModel order) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppDimens.gap12),
+      padding: const EdgeInsets.all(AppDimens.gap16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.backgroundColor,
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        boxShadow: AppDimens.cardShadow,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -89,13 +96,14 @@ class ReceiptScreen extends StatelessWidget {
                     totalAmount: "Rs: ${order.totalAmount}",
                     advanceAmount: "Rs: ${order.advancedAmount}",
                     dueAmount: "Rs: ${order.dueAmount}", // Pass dueAmount
-                    status: order.status, // Display status
+                    status: localizedOrderStatus(
+                        context, order.status), // Display status
                     clothingType: order
                         .clothingType, // Display clothing type of the order
                   ),
                 );
               },
-              text: 'Details')
+              text: AppLocalizations.of(context).details)
         ],
       ),
     );

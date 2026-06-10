@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 
+/// Owner/Shop bottom navigation. Surfaces the four primary destinations
+/// (Orders, Customers, Invoices, Profile) with a center notch for the
+/// quick-add FAB. All routes already exist — this only changes how the owner
+/// reaches them. The active tab is highlighted with a primary-tinted pill.
 class CustomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
@@ -15,43 +21,24 @@ class CustomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BottomAppBar(
       shape: const CircularNotchedRectangle(),
       notchMargin: 8.0,
       color: const Color(0xFFF5F5F5),
       elevation: 6.0,
       child: SizedBox(
-        height: 70,
+        height: 64,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  onItemSelected(0);
-                  _onItemTapped(context, 0);
-                },
-                child: _buildNavItem(
-                  icon: IconlyLight.bag,
-                  label: 'Orders',
-                  isSelected: currentIndex == 0,
-                ),
-              ),
-            ),
-            const SizedBox(width: 80),
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  onItemSelected(1);
-                  _onItemTapped(context, 1);
-                },
-                child: _buildNavItem(
-                  icon: IconlyLight.profile,
-                  label: 'Profile',
-                  isSelected: currentIndex == 1,
-                ),
-              ),
-            ),
+            _navItem(context, index: 0, icon: IconlyLight.bag, label: l.navOrders),
+            _navItem(context,
+                index: 1, icon: IconlyLight.user_1, label: l.navCustomers),
+            const SizedBox(width: 48), // notch for the center FAB
+            _navItem(context,
+                index: 2, icon: IconlyLight.document, label: l.navInvoice),
+            _navItem(context,
+                index: 3, icon: IconlyLight.profile, label: l.navProfile),
           ],
         ),
       ),
@@ -59,39 +46,70 @@ class CustomNavBar extends StatelessWidget {
   }
 
   void _onItemTapped(BuildContext context, int index) {
+    if (index == currentIndex) return; // already here
     switch (index) {
       case 0:
         Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
         break;
       case 1:
+        Navigator.pushReplacementNamed(context, AppRoutes.customerscreen);
+        break;
+      case 2:
+        Navigator.pushReplacementNamed(context, AppRoutes.invoicelistscreen);
+        break;
+      case 3:
         Navigator.pushReplacementNamed(context, AppRoutes.profilescreen);
         break;
     }
   }
 
-  Widget _buildNavItem({
+  Widget _navItem(
+    BuildContext context, {
+    required int index,
     required IconData icon,
     required String label,
-    required bool isSelected,
   }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          icon,
-          color: isSelected ? AppColors.primaryColor : AppColors.subtitleColor,
+    final bool isSelected = currentIndex == index;
+    final Color color =
+        isSelected ? AppColors.primaryColor : AppColors.subtitleColor;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        onTap: () {
+          onItemSelected(index);
+          _onItemTapped(context, index);
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.gap16, vertical: 4),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.primaryColor.withOpacity(0.12)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+              ),
+              child: Icon(icon, size: 22, color: color),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            color:
-                isSelected ? AppColors.primaryColor : AppColors.subtitleColor,
-            fontSize: 12,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

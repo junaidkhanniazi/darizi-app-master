@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 
 class PasswordSuccessScreen extends StatelessWidget {
@@ -8,6 +9,7 @@ class PasswordSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
@@ -35,22 +37,20 @@ class PasswordSuccessScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Password Recovered\nSuccessfully',
+                      l.passwordRecovered,
                       style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 26,
                                 color: AppColors.textColor,
-                                fontFamily: 'Poppins',
                               ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Return to the login screen to enter the application.',
+                      l.passwordRecoveredSubtitle,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: AppColors.subtitleColor,
-                            fontFamily: 'Poppins',
                           ),
                       textAlign: TextAlign.center,
                     ),
@@ -58,7 +58,7 @@ class PasswordSuccessScreen extends StatelessWidget {
                 ),
               ),
               CustomButton(
-                text: 'Return to Login',
+                text: l.returnToLogin,
                 onPressed: () {
                   Navigator.pushNamedAndRemoveUntil(
                     context,

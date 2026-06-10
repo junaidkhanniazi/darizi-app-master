@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="B_tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B406F"/><stop offset="1" stop-color="#0E2A52"/>
+    </linearGradient>
+    <linearGradient id="B_steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7D7EE"/>
+    </linearGradient>
+    <linearGradient id="B_thread" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C2E472"/><stop offset="1" stop-color="#7FB531"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#B_tile)"/>
+  <ellipse cx="700" cy="240" rx="430" ry="320" fill="#FFFFFF" opacity="0.06"/>
+  <!-- the "A": two legs meeting at a sharp apex -->
+  <path d="M326 808 L512 212 L698 808" fill="none" stroke="url(#B_steel)"
+        stroke-width="76" stroke-linejoin="miter" stroke-linecap="round"/>
+  <!-- needle eye at the apex -->
+  <ellipse cx="512" cy="312" rx="9" ry="34" fill="#0E2A52"/>
+  <!-- green thread crossbar -->
+  <path d="M398 602 C 470 568, 556 568, 626 602" fill="none"
+        stroke="url(#B_thread)" stroke-width="46" stroke-linecap="round"/>
+  <circle cx="626" cy="602" r="23" fill="#7FB531"/>
+  <!-- thread tail flicking off the needle eye -->
+  <path d="M512 268 C 566 214, 470 178, 432 150" fill="none"
+        stroke="url(#B_thread)" stroke-width="22" stroke-linecap="round"/></svg>

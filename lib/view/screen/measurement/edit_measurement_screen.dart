@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 
 class EditMeasurementScreen extends StatefulWidget {
@@ -49,7 +50,7 @@ class _EditMeasurementScreenState extends State<EditMeasurementScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         title: Text(
-          "Edit Measurement",
+          AppLocalizations.of(context).editMeasurement,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
       ),
@@ -108,7 +109,7 @@ class _EditMeasurementScreenState extends State<EditMeasurementScreen> {
                 Navigator.pop(context);
               },
 
-              child: const Text("Update"),
+              child: Text(AppLocalizations.of(context).commonUpdate),
             )
 
           ],

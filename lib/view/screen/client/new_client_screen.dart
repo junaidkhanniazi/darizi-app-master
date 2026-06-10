@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/client_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_button.dart';
@@ -60,17 +64,18 @@ class _NewClientScreenState extends State<NewClientScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.clientId != null ? 'Edit Client' : 'New Client',
+          widget.clientId != null ? l.editCustomer : l.addNewCustomer,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         centerTitle: true,
@@ -79,49 +84,44 @@ class _NewClientScreenState extends State<NewClientScreen> {
           ? const Center(
               child: CircularProgressIndicator()) // Loader when fetching data
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(AppDimens.screenPadding),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     CustomTextField(
-                      label: 'Client Name',
-                      hint: 'Enter Client Name',
+                      label: l.customerNameLabel,
+                      hint: l.customerNameHint,
                       controller: nameController,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter the client name';
+                          return l.errEnterCustomerName;
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
-                      label: 'Phone Number',
-                      hint: 'Enter Phone Number',
+                      label: l.phoneNumberLabel,
+                      hint: l.phoneNumberHint,
                       controller: phoneController,
                       keyboardType: TextInputType.phone,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter the phone number';
+                          return l.errEnterPhone;
                         } else if (value.length < 10) {
-                          return 'Phone number should be at least 10 digits';
+                          return l.errPhoneTooShort;
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
+                    // Address is optional — a customer can be saved without it.
                     CustomTextField(
-                      label: 'Address',
-                      hint: 'Enter Client Address',
+                      label: l.addressLabel,
+                      hint: l.addressHint,
                       controller: addressController,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter the address';
-                        }
-                        return null;
-                      },
                     ),
                     const SizedBox(height: 16),
                     _buildGenderSelector(),
@@ -129,7 +129,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
                     _buildClothingTypeSelector(),
                     const SizedBox(height: 24),
                     CustomButton(
-                      text: 'Next',
+                      text: l.commonNext,
                       onPressed: () => _navigateToMeasurementScreen(context),
                     ),
                   ],
@@ -152,12 +152,28 @@ class _NewClientScreenState extends State<NewClientScreen> {
     "Kids": ["Kurta", "Pant", "Frock", "Shirt"]
   };
 
+  /// Localized display label for a gender. The stored value stays English
+  /// ('Men'/'Women'/'Kids') because it keys the [clothingByGender] map.
+  String _genderLabel(BuildContext context, String gender) {
+    final l = AppLocalizations.of(context);
+    switch (gender) {
+      case 'Men':
+        return l.genderMen;
+      case 'Women':
+        return l.genderWomen;
+      case 'Kids':
+        return l.genderKids;
+      default:
+        return gender;
+    }
+  }
+
   Widget _buildGenderSelector() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Select Gender:',
+          AppLocalizations.of(context).selectGender,
           style: AppTheme.subtitleStyle.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -174,15 +190,15 @@ class _NewClientScreenState extends State<NewClientScreen> {
                 children: [
                   Icon(
                     selectedGender == gender
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_off,
+                        ? IconlyBold.tick_square
+                        : IconlyLight.tick_square,
                     color: selectedGender == gender
                         ? AppColors.primaryColor
                         : AppColors.subtitleColor,
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    gender,
+                    _genderLabel(context, gender),
                     style: AppTheme.subtitleStyle.copyWith(
                       color: selectedGender == gender
                           ? AppColors.primaryColor
@@ -257,11 +273,11 @@ class _NewClientScreenState extends State<NewClientScreen> {
   void _navigateToMeasurementScreen(BuildContext context) {
     if (_formKey.currentState!.validate()) {
       if (selectedGender == null) {
-        _showToast('Please select a gender');
+        _showToast(AppLocalizations.of(context).errSelectGender);
         return;
       }
       if (selectedItem == null) {
-        _showToast('Please select a clothing type');
+        _showToast(AppLocalizations.of(context).errSelectClothingType);
         return;
       }
 
@@ -282,7 +298,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
         },
       );
     } else {
-      _showToast('Please fill all fields');
+      _showToast(AppLocalizations.of(context).errFillAllFields);
     }
   }
 

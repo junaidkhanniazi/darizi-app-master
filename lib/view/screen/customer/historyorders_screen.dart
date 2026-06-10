@@ -1,12 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view/widgets/custom_container.dart';
+import 'package:tailor_managment_system/view/widgets/empty_state.dart';
 
 class HistoryOrdersScreen extends StatefulWidget {
   final String clientId;
@@ -60,7 +64,7 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         title: Text(
-          'Order History',
+          AppLocalizations.of(context).orderHistory,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         centerTitle: true,
@@ -68,9 +72,12 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
-              ? const Center(child: Text("No orders found"))
+              ? EmptyState(
+                  icon: IconlyLight.bag,
+                  message: AppLocalizations.of(context).noOrders,
+                )
               : ListView.builder(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(AppDimens.screenPadding),
                   itemCount: _orders.length,
                   itemBuilder: (context, index) {
                     final order = _orders[index];
@@ -97,10 +104,10 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
         },
         backgroundColor: AppColors.primaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         ),
         child: const Icon(
-          Icons.add,
+          IconlyLight.plus,
           color: Colors.white,
           size: 30,
         ),
