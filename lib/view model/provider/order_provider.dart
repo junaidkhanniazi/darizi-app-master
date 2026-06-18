@@ -159,8 +159,12 @@
 //     }
 //   }
 // }
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:tailor_managment_system/core/constant/order_status.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/services/order_service.dart';
 
@@ -171,6 +175,51 @@ class OrderProvider with ChangeNotifier {
 
   List<OrderModel> get orders => _orders;
   bool get isLoading => _isLoading;
+
+  // ── Real-time binding ──────────────────────────────────────────────────────
+  StreamSubscription<List<OrderModel>>? _sub;
+  bool _bound = false;
+  String? _boundUid;
+
+  /// Start (or re-start, after a user switch) the live orders stream. Idempotent
+  /// — safe to call from every screen's initState. Once bound, creating a
+  /// customer/order or changing an order status updates the UI with no restart.
+  void bind() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (_bound && _boundUid == uid) return;
+    _sub?.cancel();
+    _bound = true;
+    _boundUid = uid;
+    _isLoading = true;
+    notifyListeners();
+    _sub = _orderService.watchOrders().listen(
+      (orders) {
+        _orders = orders;
+        _isLoading = false;
+        notifyListeners();
+      },
+      onError: (_) {
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Pull-to-refresh affordance. The stream already keeps data live, so this is
+  /// a best-effort re-sync (and a one-shot fallback if the stream isn't bound).
+  Future<void> refresh() async {
+    if (_bound) {
+      bind();
+      return;
+    }
+    await fetchOrders();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
 
   // Fetch Orders and Assign Correct Status
   Future<void> fetchOrders() async {
@@ -261,51 +310,28 @@ class OrderProvider with ChangeNotifier {
 
   // Get Completed Orders
   List<OrderModel> getCompletedOrders() {
-    List<OrderModel> completedOrders =
-        _orders.where((order) => order.status == "Completed").toList();
-
-    // Sorting to show the most recently completed order at the top
+    final completedOrders =
+        _orders.where((o) => OrderStatus.isCompleted(o.status)).toList();
     completedOrders
         .sort((a, b) => _parseDate(b.dueDate).compareTo(_parseDate(a.dueDate)));
-
-    print("✅ Completed Orders Found: ${completedOrders.length}");
     return completedOrders;
   }
 
-  // ── New Dashboard-friendly getters ──────────────────────────────────────
+  // ── Workflow getters (canonical: Pending → Ready → Completed) ─────────────
 
-  /// Orders that have been received but not yet started ("Received" status).
-  List<OrderModel> getPendingOrders() {
-    return _orders
-        .where((o) =>
-            o.status == "Received" || o.status.toLowerCase() == "pending")
-        .toList();
-  }
+  /// Orders still being worked on (everything not Ready or Completed).
+  List<OrderModel> getPendingOrders() =>
+      _orders.where((o) => OrderStatus.isPending(o.status)).toList();
 
-  /// Orders currently being worked on ("Active" / "Stitching" status).
-  List<OrderModel> getInProgressOrders() {
-    return _orders
-        .where((o) =>
-            o.status == "Active" ||
-            o.status == "Stitching" ||
-            o.status.toLowerCase() == "in progress")
-        .toList();
-  }
-
-  /// Orders that are ready to hand to the customer ("Ready" / "Ready for Delivery" status).
-  List<OrderModel> getReadyForDeliveryOrders() {
-    return _orders
-        .where((o) =>
-            o.status == "Ready" ||
-            o.status.toLowerCase() == "ready for delivery")
-        .toList();
-  }
+  /// Orders finished and ready for pickup/delivery.
+  List<OrderModel> getReadyOrders() =>
+      _orders.where((o) => OrderStatus.isReady(o.status)).toList();
 
   /// Orders whose dueDate is today (any status except Completed).
   List<OrderModel> getTodayDeliveries() {
     final today = DateUtils.dateOnly(DateTime.now());
     return _orders.where((o) {
-      if (o.status == "Completed") return false;
+      if (OrderStatus.isCompleted(o.status)) return false;
       final d = _parseDateOrNull(o.dueDate);
       if (d == null) return false;
       return DateUtils.dateOnly(d) == today;
@@ -316,36 +342,39 @@ class OrderProvider with ChangeNotifier {
 
   int get totalOrdersCount => _orders.length;
   int get pendingOrdersCount => getPendingOrders().length;
-  int get inProgressOrdersCount => getInProgressOrders().length;
+  int get readyOrdersCount => getReadyOrders().length;
   int get completedOrdersCount => getCompletedOrders().length;
   int get todayDeliveriesCount => getTodayDeliveries().length;
 
   // ── Update / Delete ──────────────────────────────────────────────────────
 
+  /// Updates an order's status under its OWN customer (clientId is required so
+  /// the write hits the right document). Returns true only when the change is
+  /// actually persisted, so callers show accurate success/error feedback.
   ///
-// Update Order Status to 'Completed'
-  Future<void> updateOrderStatus(String orderId, String newStatus) async {
+  /// The optimistic local edit keeps the UI snappy; the live stream reconciles.
+  Future<bool> updateOrderStatus(
+      String clientId, String orderId, String newStatus) async {
     try {
-      print(
-          "🔄 Updating order status in Firebase: OrderID = $orderId, NewStatus = $newStatus");
+      final ok =
+          await _orderService.updateOrderStatus(clientId, orderId, newStatus);
+      if (!ok) return false;
 
-      // Ensure we are using the correct Firebase key, not orderNumber
-      await _orderService.updateOrderStatus(orderId, newStatus);
-      // Find the order by orderId (Firebase key) and update its status locally
-      final index = _orders.indexWhere((order) => order.orderId == orderId);
-
+      final index = _orders.indexWhere((o) => o.orderId == orderId);
       if (index != -1) {
-        _orders[index] = _orders[index].copyWith(status: newStatus);
-        notifyListeners(); // Notify UI about the change
-
-        print(
-            "✅ Order status updated locally: ${_orders[index].orderId} -> ${_orders[index].status}");
-      } else {
-        print("⚠️ Order not found locally. Fetching latest orders...");
-        await fetchOrders(); // Refetch all orders in case of missing updates
+        var updated = _orders[index].copyWith(status: newStatus);
+        // Completion settles the balance (handover = paid in full).
+        if (newStatus == OrderStatus.completed) {
+          updated = updated.copyWith(
+              advancedAmount: updated.totalAmount, dueAmount: 0);
+        }
+        _orders[index] = updated;
+        notifyListeners();
       }
+      return true;
     } catch (e) {
       print("❌ Error updating order status in Provider: $e");
+      return false;
     }
   }
 

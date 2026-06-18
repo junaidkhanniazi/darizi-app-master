@@ -147,7 +147,7 @@ class EditSubscriptionScreen extends StatelessWidget {
                                         context, AppRoutes.subscriptionScreen);
                                   },
                                   child: const Text('Delete',
-                                      style: TextStyle(color: Colors.red)),
+                                      style: TextStyle(color: AppColors.errorColor)),
                                 ),
                               ],
                             );

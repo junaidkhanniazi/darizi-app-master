@@ -663,6 +663,16 @@ class AppLocalizationsUr extends AppLocalizations {
   String get markCompleted => 'مکمل کے طور پر نشان زد کریں';
 
   @override
+  String get updateStatusTitle => 'اسٹیٹس اپ ڈیٹ کریں';
+
+  @override
+  String get statusUpdated => 'اسٹیٹس اپ ڈیٹ ہو گیا';
+
+  @override
+  String get statusUpdateFailed =>
+      'اسٹیٹس اپ ڈیٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
   String get printLabel => 'پرنٹ کریں';
 
   @override
@@ -983,4 +993,101 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noOrdersFound => 'آپ کے فلٹر سے کوئی آرڈر نہیں ملا';
+
+  @override
+  String get viewProfile => 'پروفائل دیکھیں';
+
+  @override
+  String get totalCustomers => 'کل گاہک';
+
+  @override
+  String get activeCustomers => 'فعال گاہک';
+
+  @override
+  String get inProgressOrders => 'جاری ہے';
+
+  @override
+  String get readyForDelivery => 'ترسیل کے لیے تیار';
+
+  @override
+  String get revenueToday => 'آج';
+
+  @override
+  String get revenueThisWeek => 'اس ہفتے';
+
+  @override
+  String get revenueThisMonth => 'اس مہینے';
+
+  @override
+  String get ordersToday => 'آج';
+
+  @override
+  String get ordersThisWeek => 'اس ہفتے';
+
+  @override
+  String get ordersThisMonth => 'اس مہینے';
+
+  @override
+  String get completionRate => 'تکمیل کی شرح';
+
+  @override
+  String get customersWithPending => 'زیرِ التوا ادائیگیاں';
+
+  @override
+  String get collectionProgress => 'وصولی کی پیشرفت';
+
+  @override
+  String get upcomingDeliveries => 'آنے والی';
+
+  @override
+  String get completedDeliveries => 'مکمل ترسیل';
+
+  @override
+  String get delayedDeliveries => 'تاخیر شدہ';
+
+  @override
+  String get businessInsights => 'بصیرت';
+
+  @override
+  String get revenueSection => 'آمدنی';
+
+  @override
+  String get orderSection => 'آرڈرز';
+
+  @override
+  String get customerSection => 'گاہک';
+
+  @override
+  String get deliverySection => 'ترسیل';
+
+  @override
+  String get paymentSection => 'ادائیگی';
+
+  @override
+  String get urgentOrders => 'فوری آرڈرز';
+
+  @override
+  String insightHighestMonth(String month, String amount) {
+    return 'بہترین آمدنی کا مہینہ: $month (Rs $amount)';
+  }
+
+  @override
+  String insightTopCustomer(String name, int count) {
+    return 'سب سے فعال گاہک: $name ($count آرڈرز)';
+  }
+
+  @override
+  String insightPendingBalance(int count) {
+    return '$count گاہکوں کی ادائیگی باقی ہے';
+  }
+
+  @override
+  String insightReadyDelivery(int count) {
+    return '$count آرڈرز ترسیل کے لیے تیار ہیں';
+  }
+
+  @override
+  String insightCompletionRate(String rate) {
+    return 'آرڈر تکمیل کی شرح: $rate%';
+  }
 }

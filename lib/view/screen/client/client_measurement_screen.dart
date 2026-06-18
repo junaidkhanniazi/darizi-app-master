@@ -279,7 +279,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -297,7 +297,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             _buildSectionTitle(l.deliveryDetails),
             const SizedBox(height: 8),
             CustomTextField(
-              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03),
+              prefixIcon: const Icon(SolarIconsOutline.calendar),
               label: l.deliveryDateLabel,
               hint: l.setDate,
               controller: deliveryDateController,
@@ -308,7 +308,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             ),
             const SizedBox(height: 12),
             CustomTextField(
-              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03),
+              prefixIcon: const Icon(SolarIconsOutline.calendar),
               label: l.remindDateLabel,
               hint: l.setDate,
               controller: remindDateController,
@@ -524,7 +524,7 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
   void showToast(String message, {bool isSuccess = true}) {
     Fluttertoast.showToast(
       msg: message,
-      backgroundColor: isSuccess ? AppColors.successColor : Colors.red,
+      backgroundColor: isSuccess ? AppColors.successColor : AppColors.errorColor,
       textColor: Colors.white,
     );
   }

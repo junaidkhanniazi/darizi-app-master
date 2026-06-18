@@ -216,8 +216,8 @@ class _SubscriptionPlanScreenState extends State<SubscriptionPlanScreen> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkSquare02,
-            color: Color(0xFF00B856),
+          const Icon(SolarIconsOutline.checkSquare,
+            color: AppColors.successColor,
             size: 18,
           ),
           const SizedBox(width: 5),

@@ -199,11 +199,11 @@ class SubscriptionDetailsModel extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            icon: const Icon(Icons.block, size: 18, color: Colors.red),
+            icon: const Icon(Icons.block, size: 18, color: AppColors.errorColor),
             label: const Text("Deny request",
-                style: TextStyle(color: Colors.red)),
+                style: TextStyle(color: AppColors.errorColor)),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.red),
+              side: const BorderSide(color: AppColors.errorColor),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),

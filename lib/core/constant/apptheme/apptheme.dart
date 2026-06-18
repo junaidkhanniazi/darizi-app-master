@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 
 class AppTheme {
-  // Colors
-  static const Color primaryColor = Color(0xFF1A73E8);
-  static const Color backgroundColor = Colors.white;
-  static const Color textColor = Color(0xFF1F1F1F);
-  static const Color subtitleColor = Color(0xFF6B7280);
-  static const Color successColor = Color(0xFF34D399);
+  // Colors — re-exported from [AppColors] (the single source of truth) so the
+  // older `AppTheme.primaryColor` call sites keep working without duplicating
+  // the hex values.
+  static const Color primaryColor = AppColors.primaryColor;
+  static const Color backgroundColor = AppColors.backgroundColor;
+  static const Color textColor = AppColors.textColor;
+  static const Color subtitleColor = AppColors.subtitleColor;
+  static const Color successColor = AppColors.successColor;
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF1A73E8),
-      Color(0xFF2196F3),
+      AppColors.primaryColor,
+      AppColors.primaryLight,
     ],
   );
 

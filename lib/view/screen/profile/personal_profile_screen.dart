@@ -97,7 +97,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
         backgroundColor: AppTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -125,7 +125,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               controller: shopNameController,
               label: l.shopNameLabel,
               hint: l.shopNameHint,
-              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedUser),
+              prefixIcon: const Icon(SolarIconsOutline.user),
             ),
             const SizedBox(height: 16),
 
@@ -134,7 +134,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               controller: shopAddressController,
               label: l.shopAddressLabel,
               hint: l.shopAddressHint,
-              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01),
+              prefixIcon: const Icon(SolarIconsOutline.mapPoint),
             ),
             const SizedBox(height: 16),
 
@@ -143,7 +143,7 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               controller: emailController,
               label: l.emailLabel,
               hint: l.emailHint,
-              prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedMail01),
+              prefixIcon: const Icon(SolarIconsOutline.letter),
             ),
             const SizedBox(height: 24),
 

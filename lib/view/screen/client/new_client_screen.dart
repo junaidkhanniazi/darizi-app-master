@@ -71,7 +71,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -188,10 +188,9 @@ class _NewClientScreenState extends State<NewClientScreen> {
               },
               child: Row(
                 children: [
-                  HugeIcon(
-                    icon: selectedGender == gender
-                        ? HugeIcons.strokeRoundedCheckmarkSquare02
-                        : HugeIcons.strokeRoundedSquare01,
+                  Icon(selectedGender == gender
+                        ? SolarIconsOutline.checkSquare
+                        : SolarIconsOutline.recordSquare,
                     color: selectedGender == gender
                         ? AppColors.primaryColor
                         : AppColors.subtitleColor,

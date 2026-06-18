@@ -68,7 +68,7 @@ class CustomSubscriptionRequestCard extends StatelessWidget {
                       size: 10,
                       color:
                           userSubscriptionModel.subscriptionStatus == 'active'
-                              ? Colors.blue
+                              ? AppColors.primaryColor
                               : AppColors.subtitleColor,
                     ),
                     const SizedBox(width: 4),

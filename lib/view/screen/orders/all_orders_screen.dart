@@ -6,12 +6,16 @@ import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
+import 'package:tailor_managment_system/core/constant/order_status.dart';
 import 'package:tailor_managment_system/core/constant/status_localizer.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
+import 'package:tailor_managment_system/view/widgets/app_refresh_view.dart';
 import 'package:tailor_managment_system/view/widgets/custom_order_model.dart';
 import 'package:tailor_managment_system/view/widgets/empty_state.dart';
+import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
+import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 
 enum _SortOption { newestFirst, oldestFirst, deliveryDate, customerName }
 
@@ -57,8 +61,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      final p = Provider.of<OrderProvider>(context, listen: false);
-      if (p.orders.isEmpty) p.fetchOrders();
+      Provider.of<OrderProvider>(context, listen: false).bind();
     });
     _searchCtrl.addListener(() =>
         setState(() => _searchQuery = _searchCtrl.text.toLowerCase().trim()));
@@ -94,7 +97,8 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
       it = it.where((o) => o.orderNumber.toLowerCase().contains(num));
     }
     if (_filterStatus != null) {
-      it = it.where((o) => o.status == _filterStatus);
+      // Compare on the canonical stage so legacy stored values still match.
+      it = it.where((o) => OrderStatus.canonical(o.status) == _filterStatus);
     }
     if (_dateRange != null) {
       it = it.where((o) {
@@ -143,26 +147,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
 
   // ── Status color ──────────────────────────────────────────────────────────
 
-  Color _statusColor(String status) {
-    switch (status.toLowerCase().trim()) {
-      case 'completed':
-        return AppColors.successColor;
-      case 'received':
-      case 'pending':
-        return const Color(0xFF0984E3);
-      case 'active':
-      case 'in progress':
-      case 'stitching':
-        return const Color(0xFFF0A500);
-      case 'ready':
-      case 'ready for delivery':
-        return const Color(0xFF9C27B0);
-      case 'past due':
-        return const Color(0xFFE53E3E);
-      default:
-        return AppColors.subtitleColor;
-    }
-  }
+  Color _statusColor(String status) => OrderStatus.color(status);
 
   // ── Filter sheet ──────────────────────────────────────────────────────────
 
@@ -175,15 +160,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
     final orderC = TextEditingController(text: _orderNumCtrl.text);
     final l = AppLocalizations.of(context);
 
-    const statuses = [
-      'Received',
-      'Active',
-      'Stitching',
-      'Ready',
-      'Upcoming',
-      'Past Due',
-      'Completed',
-    ];
+    const statuses = OrderStatus.workflow;
 
     showModalBottomSheet(
       context: context,
@@ -338,7 +315,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
                         decoration: BoxDecoration(
                           color: sheetRange != null
                               ? AppColors.primaryColor.withOpacity(0.06)
-                              : const Color(0xFFF7F8FC),
+                              : AppColors.scaffoldBackground,
                           borderRadius:
                               BorderRadius.circular(AppDimens.radiusCard),
                           border: Border.all(
@@ -349,8 +326,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
                         ),
                         child: Row(
                           children: [
-                            HugeIcon(
-                              icon: HugeIcons.strokeRoundedCalendar01,
+                            Icon(SolarIconsOutline.calendar,
                               size: 18,
                               color: sheetRange != null
                                   ? AppColors.primaryColor
@@ -373,8 +349,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
                             if (sheetRange != null)
                               GestureDetector(
                                 onTap: () => setSheet(() => sheetRange = null),
-                                child: const HugeIcon(
-                                    icon: HugeIcons.strokeRoundedCancel01,
+                                child: const Icon(SolarIconsOutline.closeCircle,
                                     size: 16,
                                     color: AppColors.subtitleColor),
                               ),
@@ -401,7 +376,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
                               decoration: BoxDecoration(
                                 color: sel
                                     ? AppColors.primaryColor
-                                    : const Color(0xFFF7F8FC),
+                                    : AppColors.scaffoldBackground,
                                 borderRadius:
                                     BorderRadius.circular(AppDimens.radiusCard),
                                 border: Border.all(
@@ -491,7 +466,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
         contentPadding: const EdgeInsets.symmetric(
             horizontal: AppDimens.gap12, vertical: 12),
         filled: true,
-        fillColor: const Color(0xFFF7F8FC),
+        fillColor: AppColors.scaffoldBackground,
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppDimens.radiusCard),
             borderSide: BorderSide(color: Colors.grey.shade200)),
@@ -611,14 +586,13 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F3F7),
+      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: HugeIcon(
-              icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(l.allOrdersTitle,
@@ -628,16 +602,14 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
         actions: [
           IconButton(
             tooltip: l.sortLabel,
-            icon: const HugeIcon(
-                icon: HugeIcons.strokeRoundedSorting02,
+            icon: const Icon(SolarIconsOutline.sortVertical,
                 color: AppColors.textColor,
                 size: 22),
             onPressed: _showSortSheet,
           ),
           IconButton(
             tooltip: l.filterTitle,
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedFilter,
+            icon: Icon(SolarIconsOutline.filter,
               color: _hasActiveFilters
                   ? AppColors.primaryColor
                   : AppColors.textColor,
@@ -673,17 +645,23 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
               Expanded(
                 child: filtered.isEmpty
                     ? EmptyState(
-                        icon: HugeIcons.strokeRoundedShoppingBag01,
+                        icon: SolarIconsOutline.bag,
                         message: _hasActiveFilters || _searchQuery.isNotEmpty
                             ? l.noOrdersFound
                             : l.noOrders,
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(
-                            12, 4, 12, AppDimens.gap24),
-                        itemCount: filtered.length,
-                        itemBuilder: (ctx, i) =>
-                            _AllOrderCard(order: filtered[i]),
+                    : AppRefreshView(
+                        onRefresh: () => Provider.of<OrderProvider>(context,
+                                listen: false)
+                            .refresh(),
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(
+                              12, 4, 12, AppDimens.gap24),
+                          itemCount: filtered.length,
+                          itemBuilder: (ctx, i) =>
+                              _AllOrderCard(order: filtered[i]),
+                        ),
                       ),
               ),
             ],
@@ -709,26 +687,26 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
               label: l.kpiTotalOrders,
               value: p.totalOrdersCount,
               color: AppColors.primaryColor,
-              icon: HugeIcons.strokeRoundedShoppingBag01,
+              icon: SolarIconsOutline.bag,
             )),
             const SizedBox(width: AppDimens.gap8),
             Expanded(
                 child: _kpiTile(
               label: l.kpiPendingOrders,
               value: p.pendingOrdersCount,
-              color: const Color(0xFF0984E3),
-              icon: HugeIcons.strokeRoundedTime01,
+              color: AppColors.statusPending,
+              icon: SolarIconsOutline.clockCircle,
             )),
           ]),
           const SizedBox(height: AppDimens.gap8),
-          // Row 2: In Progress + Completed
+          // Row 2: Ready + Completed
           Row(children: [
             Expanded(
                 child: _kpiTile(
-              label: l.kpiInProgress,
-              value: p.inProgressOrdersCount,
-              color: const Color(0xFFF0A500),
-              icon: HugeIcons.strokeRoundedLoading01,
+              label: l.statusReady,
+              value: p.readyOrdersCount,
+              color: AppColors.statusReady,
+              icon: SolarIconsOutline.box,
             )),
             const SizedBox(width: AppDimens.gap8),
             Expanded(
@@ -736,7 +714,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
               label: l.kpiCompleted,
               value: p.completedOrdersCount,
               color: AppColors.successColor,
-              icon: HugeIcons.strokeRoundedCheckmarkSquare02,
+              icon: SolarIconsOutline.checkSquare,
             )),
           ]),
           const SizedBox(height: AppDimens.gap8),
@@ -744,8 +722,8 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
           _kpiTile(
             label: l.kpiTodayDeliveries,
             value: p.todayDeliveriesCount,
-            color: const Color(0xFF9C27B0),
-            icon: HugeIcons.strokeRoundedCalendarCheckIn01,
+            color: AppColors.statusReady,
+            icon: SolarIconsOutline.calendarMark,
             fullWidth: true,
           ),
         ],
@@ -757,7 +735,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
     required String label,
     required int value,
     required Color color,
-    required HugeIconData icon,
+    required IconData icon,
     bool fullWidth = false,
   }) {
     final tile = Container(
@@ -775,7 +753,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
               color: color.withOpacity(0.14),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Center(child: HugeIcon(icon: icon, color: color, size: 17)),
+            child: Center(child: Icon(icon, color: color, size: 17)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -815,14 +793,12 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
         decoration: InputDecoration(
           hintText: l.searchHint,
           hintStyle: AppTheme.subtitleStyle.copyWith(fontSize: 13),
-          prefixIcon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedSearch01,
+          prefixIcon: const Icon(SolarIconsOutline.magnifier,
               color: AppColors.subtitleColor,
               size: 18),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const HugeIcon(
-                      icon: HugeIcons.strokeRoundedCancel01,
+                  icon: const Icon(SolarIconsOutline.closeCircle,
                       color: AppColors.subtitleColor,
                       size: 16),
                   onPressed: () {
@@ -834,7 +810,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
           contentPadding: const EdgeInsets.symmetric(
               vertical: 0, horizontal: AppDimens.gap12),
           filled: true,
-          fillColor: const Color(0xFFF2F3F7),
+          fillColor: AppColors.scaffoldBackground,
           border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radiusCard),
               borderSide: BorderSide(color: Colors.grey.shade200)),
@@ -905,8 +881,7 @@ class _AllOrdersScreenState extends State<AllOrdersScreen> {
           const SizedBox(width: 5),
           GestureDetector(
             onTap: onRemove,
-            child: const HugeIcon(
-                icon: HugeIcons.strokeRoundedCancel01,
+            child: const Icon(SolarIconsOutline.closeCircle,
                 color: AppColors.primaryColor,
                 size: 12),
           ),
@@ -925,6 +900,20 @@ class _AllOrderCard extends StatelessWidget {
   static final DateFormat _inFmt = DateFormat('dd-MM-yyyy');
   static final DateFormat _outFmt = DateFormat('dd MMM yyyy');
 
+  /// Navigate to the customer's profile screen.
+  /// Safe — does nothing when clientId is empty or null.
+  void _openCustomerProfile(BuildContext context) {
+    final clientId = order.clientId.trim();
+    if (clientId.isEmpty) return;
+    Provider.of<ClientProvider>(context, listen: false)
+        .fetchClientById(clientId);
+    Navigator.pushNamed(
+      context,
+      AppRoutes.customerdetailscreen,
+      arguments: {'clientId': clientId},
+    );
+  }
+
   String _fmtDate(String raw) {
     try {
       return _outFmt.format(_inFmt.parseStrict(raw));
@@ -939,16 +928,16 @@ class _AllOrderCard extends StatelessWidget {
         return AppColors.successColor;
       case 'received':
       case 'pending':
-        return const Color(0xFF0984E3);
+        return AppColors.statusPending;
       case 'active':
       case 'in progress':
       case 'stitching':
-        return const Color(0xFFF0A500);
+        return AppColors.statusInProgress;
       case 'ready':
       case 'ready for delivery':
-        return const Color(0xFF9C27B0);
+        return AppColors.statusReady;
       case 'past due':
-        return const Color(0xFFE53E3E);
+        return AppColors.statusPastDue;
       default:
         return AppColors.subtitleColor;
     }
@@ -962,6 +951,7 @@ class _AllOrderCard extends StatelessWidget {
         ? '?'
         : order.userName.trim()[0].toUpperCase();
     final isPaid = order.dueAmount <= 0;
+    final hasClientId = order.clientId.trim().isNotEmpty;
 
     // Subtitle line: clothing type + order number
     final subtitle = [
@@ -970,6 +960,7 @@ class _AllOrderCard extends StatelessWidget {
     ].join('  ·  ');
 
     return GestureDetector(
+      // ── Existing card tap: opens OrderDetailsModel dialog ──
       onTap: () => showDialog(
         context: context,
         builder: (_) => OrderDetailsModel(order: order),
@@ -1021,14 +1012,28 @@ class _AllOrderCard extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // ── Customer name: tappable → customer profile ──
                             Expanded(
-                              child: Text(order.userName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTheme.headingStyle.copyWith(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textColor)),
+                              child: GestureDetector(
+                                onTap: hasClientId
+                                    ? () => _openCustomerProfile(context)
+                                    : null,
+                                behavior: HitTestBehavior.opaque,
+                                child: Text(order.userName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.headingStyle.copyWith(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: hasClientId
+                                            ? AppColors.primaryColor
+                                            : AppColors.textColor,
+                                        decoration: hasClientId
+                                            ? TextDecoration.underline
+                                            : TextDecoration.none,
+                                        decorationColor: AppColors.primaryColor
+                                            .withOpacity(0.5))),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Text('Rs ${order.totalAmount.toStringAsFixed(0)}',
@@ -1083,12 +1088,12 @@ class _AllOrderCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 7, vertical: 3),
                                 decoration: BoxDecoration(
-                                    color: Colors.red.shade50,
+                                    color: AppColors.errorSurface,
                                     borderRadius: BorderRadius.circular(5)),
                                 child: Text('Urgent',
                                     style: AppTheme.subtitleStyle.copyWith(
                                         fontSize: 10,
-                                        color: Colors.red,
+                                        color: AppColors.errorColor,
                                         fontWeight: FontWeight.w700)),
                               ),
                             ],
@@ -1112,8 +1117,7 @@ class _AllOrderCard extends StatelessWidget {
               child: Row(
                 children: [
                   // Due date
-                  HugeIcon(
-                      icon: HugeIcons.strokeRoundedCalendar01,
+                  Icon(SolarIconsOutline.calendar,
                       size: 13,
                       color: AppColors.subtitleColor),
                   const SizedBox(width: 4),
@@ -1128,7 +1132,7 @@ class _AllOrderCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isPaid
                           ? AppColors.successColor.withOpacity(0.10)
-                          : const Color(0xFFF59E0B).withOpacity(0.12),
+                          : AppColors.warningColor.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(AppDimens.radiusPill),
                     ),
                     child: Text(
@@ -1139,7 +1143,7 @@ class _AllOrderCard extends StatelessWidget {
                           fontSize: 11,
                           color: isPaid
                               ? AppColors.successColor
-                              : const Color(0xFFB45309),
+                              : AppColors.warningColor,
                           fontWeight: FontWeight.w600),
                     ),
                   ),

@@ -24,7 +24,7 @@ class CustomerSubscriptionCard extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final Color statusColor =
         userSubscriptionModel.subscriptionStatus == 'active'
-            ? Colors.blue
+            ? AppColors.primaryColor
             : AppColors.subtitleColor;
 
     return Container(

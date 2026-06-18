@@ -44,7 +44,7 @@ class _UserDetailsState extends State<UserDetails> {
         elevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
-            icon: const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: AppColors.textColor),
+            icon: const Icon(SolarIconsOutline.hamburgerMenu, color: AppColors.textColor),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
@@ -59,7 +59,7 @@ class _UserDetailsState extends State<UserDetails> {
         actions: [
           if (!isSearching) // ✅ Show search icon when NOT searching
             IconButton(
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: AppColors.textColor),
+              icon: const Icon(SolarIconsOutline.magnifier, color: AppColors.textColor),
               onPressed: () {
                 setState(() {
                   isSearching = true;
@@ -82,7 +82,7 @@ class _UserDetailsState extends State<UserDetails> {
 
           if (filteredClients.isEmpty) {
             return const EmptyState(
-              icon: HugeIcons.strokeRoundedUser,
+              icon: SolarIconsOutline.user,
               message: "No clients found",
             );
           }
@@ -93,7 +93,7 @@ class _UserDetailsState extends State<UserDetails> {
             itemBuilder: (context, index) {
               return CustomClientCard(
                 client: filteredClients[index],
-                icon: HugeIcons.strokeRoundedDelete02,
+                icon: SolarIconsOutline.trashBinMinimalistic_2,
                 onTap: () => Navigator.pushNamed(
                   context,
                   AppRoutes.adminClientProfile,
@@ -114,9 +114,9 @@ class _UserDetailsState extends State<UserDetails> {
       autofocus: true,
       decoration: InputDecoration(
         hintText: "Search name or email...",
-        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.grey),
+        prefixIcon: const Icon(SolarIconsOutline.magnifier, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey),
+          icon: const Icon(SolarIconsOutline.closeCircle, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();

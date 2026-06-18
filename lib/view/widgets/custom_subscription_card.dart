@@ -109,7 +109,7 @@ class CustomSubscriptionCard extends StatelessWidget {
           children: [
             Icon(
               isAvailable ? Icons.check : Icons.close,
-              color: isAvailable ? Colors.greenAccent : Colors.redAccent,
+              color: isAvailable ? AppColors.successColor : AppColors.errorColor,
               size: 18,
             ), // Example icon
             const SizedBox(width: 8),

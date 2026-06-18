@@ -73,7 +73,7 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
               ? EmptyState(
-                  icon: HugeIcons.strokeRoundedShoppingBag01,
+                  icon: SolarIconsOutline.bag,
                   message: AppLocalizations.of(context).noOrders,
                 )
               : ListView.builder(
@@ -106,7 +106,7 @@ class _HistoryOrdersScreenState extends State<HistoryOrdersScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         ),
-        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01,
+        child: const Icon(SolarIconsOutline.addCircle,
           color: Colors.white,
           size: 30,
         ),

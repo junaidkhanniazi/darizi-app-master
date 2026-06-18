@@ -166,7 +166,7 @@ class AboutScreen extends StatelessWidget {
         backgroundColor: AppColors.primaryColor.withOpacity(0.3),
         elevation: 0,
          leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
@@ -276,7 +276,7 @@ class AboutScreen extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () =>
                             _launchURL("tel:$phoneNumber"),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedCall, color: Colors.white),
+                        icon: const Icon(SolarIconsOutline.phone, color: Colors.white),
                         label: Text(l.call),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryColor,
@@ -291,10 +291,10 @@ class AboutScreen extends StatelessWidget {
                       ElevatedButton.icon(
                         onPressed: () => _launchURL(
                             "https://wa.me/${phoneNumber.replaceAll('+', '')}"),
-                        icon: const HugeIcon(icon: HugeIcons.strokeRoundedBubbleChat, color: Colors.white),
+                        icon: const Icon(SolarIconsOutline.chatRound, color: Colors.white),
                         label: Text(l.whatsapp),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
+                          backgroundColor: AppColors.whatsappGreen,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                         ),

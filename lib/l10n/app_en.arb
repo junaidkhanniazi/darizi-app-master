@@ -245,6 +245,9 @@
   "priceLabel": "Price",
   "dueDateLabel": "Due Date",
   "markCompleted": "Mark as Completed",
+  "updateStatusTitle": "Update Status",
+  "statusUpdated": "Status updated",
+  "statusUpdateFailed": "Couldn't update status. Please try again.",
   "printLabel": "Print",
   "clothingTypeLabel": "Clothing Type",
   "statusLabel": "Status",
@@ -369,5 +372,75 @@
   "statusReadyForDelivery": "Ready for Delivery",
   "viewAllOrders": "View All Orders",
   "searchHint": "Search by name, phone or order#",
-  "noOrdersFound": "No orders match your filters"
+  "noOrdersFound": "No orders match your filters",
+  "viewProfile": "View Profile",
+  "totalCustomers": "Total Customers",
+  "activeCustomers": "Active Customers",
+  "inProgressOrders": "In Progress",
+  "readyForDelivery": "Ready for Delivery",
+  "revenueToday": "Today",
+  "revenueThisWeek": "This Week",
+  "revenueThisMonth": "This Month",
+  "ordersToday": "Today",
+  "ordersThisWeek": "This Week",
+  "ordersThisMonth": "This Month",
+  "completionRate": "Completion Rate",
+  "customersWithPending": "Pending Payments",
+  "collectionProgress": "Collection Progress",
+  "upcomingDeliveries": "Upcoming",
+  "completedDeliveries": "Completed Deliveries",
+  "delayedDeliveries": "Overdue",
+  "businessInsights": "Insights",
+  "revenueSection": "Revenue",
+  "orderSection": "Orders",
+  "customerSection": "Customers",
+  "deliverySection": "Deliveries",
+  "paymentSection": "Payments",
+  "urgentOrders": "Urgent Orders",
+  "insightHighestMonth": "Best revenue month: {month} (Rs {amount})",
+  "@insightHighestMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTopCustomer": "Most active customer: {name} ({count} orders)",
+  "@insightTopCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPendingBalance": "{count} customers have pending payments",
+  "@insightPendingBalance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightReadyDelivery": "{count} orders are ready for delivery",
+  "@insightReadyDelivery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightCompletionRate": "Order completion rate: {rate}%",
+  "@insightCompletionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  }
 }

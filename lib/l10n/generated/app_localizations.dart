@@ -1340,6 +1340,24 @@ abstract class AppLocalizations {
   /// **'Mark as Completed'**
   String get markCompleted;
 
+  /// No description provided for @updateStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Status'**
+  String get updateStatusTitle;
+
+  /// No description provided for @statusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Status updated'**
+  String get statusUpdated;
+
+  /// No description provided for @statusUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update status. Please try again.'**
+  String get statusUpdateFailed;
+
   /// No description provided for @printLabel.
   ///
   /// In en, this message translates to:
@@ -1969,6 +1987,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No orders match your filters'**
   String get noOrdersFound;
+
+  /// No description provided for @viewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View Profile'**
+  String get viewProfile;
+
+  /// No description provided for @totalCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Customers'**
+  String get totalCustomers;
+
+  /// No description provided for @activeCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Customers'**
+  String get activeCustomers;
+
+  /// No description provided for @inProgressOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get inProgressOrders;
+
+  /// No description provided for @readyForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for Delivery'**
+  String get readyForDelivery;
+
+  /// No description provided for @revenueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get revenueToday;
+
+  /// No description provided for @revenueThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get revenueThisWeek;
+
+  /// No description provided for @revenueThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get revenueThisMonth;
+
+  /// No description provided for @ordersToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get ordersToday;
+
+  /// No description provided for @ordersThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get ordersThisWeek;
+
+  /// No description provided for @ordersThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get ordersThisMonth;
+
+  /// No description provided for @completionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Rate'**
+  String get completionRate;
+
+  /// No description provided for @customersWithPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payments'**
+  String get customersWithPending;
+
+  /// No description provided for @collectionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection Progress'**
+  String get collectionProgress;
+
+  /// No description provided for @upcomingDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcomingDeliveries;
+
+  /// No description provided for @completedDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed Deliveries'**
+  String get completedDeliveries;
+
+  /// No description provided for @delayedDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get delayedDeliveries;
+
+  /// No description provided for @businessInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get businessInsights;
+
+  /// No description provided for @revenueSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get revenueSection;
+
+  /// No description provided for @orderSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get orderSection;
+
+  /// No description provided for @customerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get customerSection;
+
+  /// No description provided for @deliverySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get deliverySection;
+
+  /// No description provided for @paymentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get paymentSection;
+
+  /// No description provided for @urgentOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent Orders'**
+  String get urgentOrders;
+
+  /// No description provided for @insightHighestMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Best revenue month: {month} (Rs {amount})'**
+  String insightHighestMonth(String month, String amount);
+
+  /// No description provided for @insightTopCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Most active customer: {name} ({count} orders)'**
+  String insightTopCustomer(String name, int count);
+
+  /// No description provided for @insightPendingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} customers have pending payments'**
+  String insightPendingBalance(int count);
+
+  /// No description provided for @insightReadyDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders are ready for delivery'**
+  String insightReadyDelivery(int count);
+
+  /// No description provided for @insightCompletionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Order completion rate: {rate}%'**
+  String insightCompletionRate(String rate);
 }
 
 class _AppLocalizationsDelegate

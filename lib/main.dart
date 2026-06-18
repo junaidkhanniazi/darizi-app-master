@@ -12,6 +12,7 @@ import 'package:tailor_managment_system/view%20model/provider/client_provider.da
 import 'package:tailor_managment_system/view%20model/provider/locale_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/onboarding_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
+import 'package:tailor_managment_system/view%20model/provider/shop_branding_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/user_subscription_provider.dart';
 
 void main() async {
@@ -60,6 +61,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ClientProvider()),
         ChangeNotifierProvider(create: (_) => OrderProvider()),
         ChangeNotifierProvider(create: (_) => AdminProvider()),
+        ChangeNotifierProvider(create: (_) => ShopBrandingProvider()),
       ],
       child: Consumer<LocaleProvider>(
         builder: (context, localeProvider, _) => MaterialApp(

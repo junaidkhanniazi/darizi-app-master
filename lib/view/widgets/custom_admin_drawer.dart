@@ -69,7 +69,7 @@ class CustomAdminDrawer extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedGridView,
+                      icon: SolarIconsOutline.hamburgerMenu,
                       label: 'Dashboard',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -78,7 +78,7 @@ class CustomAdminDrawer extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedUser,
+                      icon: SolarIconsOutline.user,
                       label: 'Clients',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -86,7 +86,7 @@ class CustomAdminDrawer extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedTicket01,
+                      icon: SolarIconsOutline.ticket,
                       label: 'Subscripton',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -94,7 +94,7 @@ class CustomAdminDrawer extends StatelessWidget {
                       },
                     ),
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedTicketStar,
+                      icon: SolarIconsOutline.ticketSale,
                       label: 'Subscripton Requests',
                       onTap: () {
                         Navigator.popAndPushNamed(
@@ -126,9 +126,9 @@ class CustomAdminDrawer extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const HugeIcon(icon: HugeIcons.strokeRoundedLogout01,
+                      const Icon(SolarIconsOutline.logout,
                         size: 20,
-                        color: Color(0xFFFFFFFF),
+                        color: AppColors.surface,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -147,12 +147,12 @@ class CustomAdminDrawer extends StatelessWidget {
   }
 
   Widget _buildMenuItem({
-    required HugeIconData icon,
+    required IconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: HugeIcon(icon: icon,
+      leading: Icon(icon,
         color: AppColors.primaryColor,
       ),
       title: Text(

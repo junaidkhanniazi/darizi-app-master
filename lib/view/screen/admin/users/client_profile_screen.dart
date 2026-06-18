@@ -40,7 +40,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
         backgroundColor: AppColors.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: AppColors.textColor),
+          icon: const Icon(SolarIconsOutline.altArrowLeft, color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Client Profile',
@@ -106,11 +106,11 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
                 Text(c.name,
                     style: AppTheme.headingStyle.copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
-                _line(HugeIcons.strokeRoundedMail01, c.email),
+                _line(SolarIconsOutline.letter, c.email),
                 if (c.shopAddress.trim().isNotEmpty &&
                     c.shopAddress.toUpperCase() != 'N/A') ...[
                   const SizedBox(height: 2),
-                  _line(HugeIcons.strokeRoundedLocation01, c.shopAddress),
+                  _line(SolarIconsOutline.mapPoint, c.shopAddress),
                 ],
               ],
             ),
@@ -120,9 +120,9 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
     );
   }
 
-  Widget _line(HugeIconData icon, String text) => Row(
+  Widget _line(IconData icon, String text) => Row(
         children: [
-          HugeIcon(icon: icon, size: 14, color: AppColors.subtitleColor),
+          Icon(icon, size: 14, color: AppColors.subtitleColor),
           const SizedBox(width: 6),
           Expanded(
             child: Text(text,
@@ -146,7 +146,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
               color: AppColors.primaryColor.withOpacity(0.12),
               borderRadius: BorderRadius.circular(AppDimens.radiusInput),
             ),
-            child: const HugeIcon(icon: HugeIcons.strokeRoundedTicketStar,
+            child: const Icon(SolarIconsOutline.ticketSale,
                 color: AppColors.primaryColor),
           ),
           const SizedBox(width: AppDimens.gap16),
@@ -187,11 +187,11 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
 
   Widget _kpiGrid(ClientProfileStats s) {
     final items = [
-      ['Customers', '${s.customers}', HugeIcons.strokeRoundedUser, AppColors.primaryColor],
-      ['Orders', '${s.orders}', HugeIcons.strokeRoundedShoppingBag01, const Color(0xFF2196F3)],
-      ['Revenue', _money(s.revenue), HugeIcons.strokeRoundedWallet01, AppColors.successColor],
-      ['Collected', _money(s.collected), HugeIcons.strokeRoundedDownload04, AppColors.primaryColor],
-      ['Outstanding', _money(s.outstanding), HugeIcons.strokeRoundedAlert02, const Color(0xFFEF4444)],
+      ['Customers', '${s.customers}', SolarIconsOutline.user, AppColors.primaryColor],
+      ['Orders', '${s.orders}', SolarIconsOutline.bag, AppColors.infoColor],
+      ['Revenue', _money(s.revenue), SolarIconsOutline.wallet, AppColors.successColor],
+      ['Collected', _money(s.collected), SolarIconsOutline.download, AppColors.primaryColor],
+      ['Outstanding', _money(s.outstanding), SolarIconsOutline.dangerTriangle, AppColors.errorColor],
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -207,8 +207,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                HugeIcon(
-                    icon: it[2] as HugeIconData,
+                Icon(it[2] as IconData,
                     color: it[3] as Color,
                     size: 20),
                 Text(it[1] as String,
@@ -291,7 +290,7 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedShoppingBag01,
+                    const Icon(SolarIconsOutline.bag,
                         size: 18, color: AppColors.primaryColor),
                     const SizedBox(width: AppDimens.gap12),
                     Expanded(

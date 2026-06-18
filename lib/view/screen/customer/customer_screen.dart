@@ -7,10 +7,12 @@ import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
+import 'package:tailor_managment_system/view/widgets/app_refresh_view.dart';
 import 'package:tailor_managment_system/view/widgets/bottom_nav_bar.dart';
 import 'package:tailor_managment_system/view/widgets/custom_container.dart';
 import 'package:tailor_managment_system/view/widgets/custom_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/empty_state.dart';
+import 'package:tailor_managment_system/view/widgets/skeletons.dart';
 
 class CustomerScreen extends StatefulWidget {
   const CustomerScreen({super.key});
@@ -30,7 +32,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
     super.initState();
     Future.delayed(Duration.zero, () {
       if (mounted) {
-        Provider.of<ClientProvider>(context, listen: false).fetchClients();
+        Provider.of<ClientProvider>(context, listen: false).bindClients();
       }
     });
 
@@ -51,8 +53,8 @@ class _CustomerScreenState extends State<CustomerScreen> {
         elevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
-            icon:
-                const HugeIcon(icon: HugeIcons.strokeRoundedGridView, color: AppColors.textColor),
+            icon: const Icon(SolarIconsOutline.hamburgerMenu,
+                color: AppColors.textColor),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
@@ -67,7 +69,8 @@ class _CustomerScreenState extends State<CustomerScreen> {
         actions: [
           if (!isSearching) // ✅ Show search icon when NOT searching
             IconButton(
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: AppColors.textColor),
+              icon: const Icon(SolarIconsOutline.magnifier,
+                  color: AppColors.textColor),
               onPressed: () {
                 setState(() {
                   isSearching = true;
@@ -78,8 +81,8 @@ class _CustomerScreenState extends State<CustomerScreen> {
       ),
       body: Consumer<ClientProvider>(
         builder: (context, clientProvider, child) {
-          if (clientProvider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+          if (clientProvider.isLoading && clientProvider.clientList.isEmpty) {
+            return const ListSkeleton();
           }
 
           // Match on name OR phone number.
@@ -91,12 +94,15 @@ class _CustomerScreenState extends State<CustomerScreen> {
 
           if (filteredClients.isEmpty) {
             return EmptyState(
-              icon: HugeIcons.strokeRoundedUser,
+              icon: SolarIconsOutline.user,
               message: AppLocalizations.of(context).noCustomers,
             );
           }
 
-          return ListView.builder(
+          return AppRefreshView(
+            onRefresh: () => clientProvider.refreshClients(),
+            child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppDimens.screenPadding),
             itemCount: filteredClients.length,
             itemBuilder: (context, index) {
@@ -104,6 +110,16 @@ class _CustomerScreenState extends State<CustomerScreen> {
               return CustomContainer(
                 name: customer.name,
                 phone: customer.phone,
+                // ── Name/avatar tap → customer profile (same as Details) ──
+                onCustomerTap: () {
+                  Provider.of<ClientProvider>(context, listen: false)
+                      .fetchClientById(customer.id);
+                  Navigator.pushNamed(
+                    context,
+                    AppRoutes.customerdetailscreen,
+                    arguments: {'clientId': customer.id},
+                  );
+                },
                 onDetailsPressed: () {
                   Provider.of<ClientProvider>(context, listen: false)
                       .fetchClientById(customer.id);
@@ -117,6 +133,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                 buttonText: AppLocalizations.of(context).details,
               );
             },
+          ),
           );
         },
       ),
@@ -127,7 +144,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
         backgroundColor: AppColors.primaryColor,
         elevation: 6.0,
         shape: const CircleBorder(),
-        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white),
+        child: const Icon(SolarIconsOutline.addCircle, color: Colors.white),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomNavBar(
@@ -148,9 +165,9 @@ class _CustomerScreenState extends State<CustomerScreen> {
       autofocus: true,
       decoration: InputDecoration(
         hintText: AppLocalizations.of(context).searchNameOrPhone,
-        prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: Colors.grey),
+        prefixIcon: const Icon(SolarIconsOutline.magnifier, color: Colors.grey),
         suffixIcon: IconButton(
-          icon: const HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: Colors.grey),
+          icon: const Icon(SolarIconsOutline.closeCircle, color: Colors.grey),
           onPressed: () {
             setState(() {
               searchController.clear();

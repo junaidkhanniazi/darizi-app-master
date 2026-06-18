@@ -113,7 +113,7 @@ class CustomerSubscriptionScreenState
       List<UserSubscriptionModel> subscriptions, String option) {
     return subscriptions.isEmpty
         ? EmptyState(
-            icon: HugeIcons.strokeRoundedTicketStar,
+            icon: SolarIconsOutline.ticketSale,
             message: AppLocalizations.of(context).noSubscriptions,
           )
         : ListView.builder(
@@ -133,7 +133,7 @@ class CustomerSubscriptionScreenState
       List<SubscriptionModel> subscriptionsList, String? currentPlanName) {
     if (subscriptionsList.isEmpty) {
       return EmptyState(
-        icon: HugeIcons.strokeRoundedTicketStar,
+        icon: SolarIconsOutline.ticketSale,
         message: AppLocalizations.of(context).noPlansAvailable,
       );
     }
@@ -274,8 +274,8 @@ class CustomerSubscriptionScreenState
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          const HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkSquare02,
-            color: Color(0xFF00B856),
+          const Icon(SolarIconsOutline.checkSquare,
+            color: AppColors.successColor,
             size: 18,
           ),
           const SizedBox(width: 5),

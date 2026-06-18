@@ -54,7 +54,7 @@ class ReceiptModel extends StatelessWidget {
                   color: AppColors.primaryColor.withOpacity(0.4),
                   shape: BoxShape.circle,
                 ),
-                child: const HugeIcon(icon: HugeIcons.strokeRoundedUser,
+                child: const Icon(SolarIconsOutline.user,
                   size: 32,
                   color: Colors.white,
                 ),

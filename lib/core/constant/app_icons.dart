@@ -1,12 +1,9 @@
 /// Central icon API for the app.
 ///
-/// The app uses the **hugeicons** package (stroke-rounded style) instead of
-/// Iconly. HugeIcons constants are SVG path data — NOT [IconData] — so they
-/// must be rendered with the `HugeIcon` widget (re-exported here), and any
-/// field/parameter/return that carries one is typed [HugeIconData].
+/// Icons are [IconData] (Iconsax linear, Solar-style outline) rendered with the
+/// standard Flutter `Icon` widget or the standard-sized [AppIcon]. This facade
+/// re-exports [SolarIconsOutline] (compatibility shim), the semantic [AppIcons]
+/// map and [AppIcon] so screens get them from one import.
 library;
 
-export 'package:hugeicons/hugeicons.dart';
-
-/// The type of a HugeIcons icon constant (SVG path data).
-typedef HugeIconData = List<List<dynamic>>;
+export 'package:tailor_managment_system/core/constant/app_solar_icons.dart';

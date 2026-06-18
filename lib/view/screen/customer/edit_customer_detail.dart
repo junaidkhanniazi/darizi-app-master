@@ -113,13 +113,13 @@
 //                             fontWeight: FontWeight.bold, fontSize: 16)),
 //                     const SizedBox(height: 8),
 //                     _buildTextField(
-//                         'Name', nameController, HugeIcons.strokeRoundedUser),
+//                         'Name', nameController, SolarIconsOutline.user),
 //                     const SizedBox(height: 8),
 //                     _buildTextField(
-//                         'Phone Number', phoneController, HugeIcons.strokeRoundedCall),
+//                         'Phone Number', phoneController, SolarIconsOutline.phone),
 //                     const SizedBox(height: 8),
 //                     _buildTextField(
-//                         'Address', addressController, HugeIcons.strokeRoundedLocation01),
+//                         'Address', addressController, SolarIconsOutline.mapPoint),
 //                     const Divider(),
 //                     const SizedBox(height: 16),
 
@@ -334,7 +334,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
 
       appBar: AppBar(
         leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -357,7 +357,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
                       label: l.customerNameLabel,
                       hint: l.customerNameHint,
                       controller: nameController,
-                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedUser,
+                      prefixIcon: const Icon(SolarIconsOutline.user,
                           color: AppColors.primaryColor),
                     ),
                     const SizedBox(height: AppDimens.gap16),
@@ -366,7 +366,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
                       hint: l.phoneNumberHint,
                       controller: phoneController,
                       keyboardType: TextInputType.phone,
-                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedCall,
+                      prefixIcon: const Icon(SolarIconsOutline.phone,
                           color: AppColors.primaryColor),
                     ),
                     const SizedBox(height: AppDimens.gap16),
@@ -374,7 +374,7 @@ class _EditDetailScreenState extends State<EditDetailScreen> {
                       label: l.addressLabel,
                       hint: l.addressHint,
                       controller: addressController,
-                      prefixIcon: const HugeIcon(icon: HugeIcons.strokeRoundedLocation01,
+                      prefixIcon: const Icon(SolarIconsOutline.mapPoint,
                           color: AppColors.primaryColor),
                     ),
                     const SizedBox(height: AppDimens.gap24),

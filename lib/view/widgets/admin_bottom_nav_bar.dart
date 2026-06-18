@@ -18,7 +18,7 @@ class AdminBottomNavBar extends StatelessWidget {
     return BottomAppBar(
       shape: const CircularNotchedRectangle(),
       notchMargin: 8.0,
-      color: const Color(0xFFF5F5F5),
+      color: AppColors.scaffoldBackground,
       elevation: 6.0,
       child: SizedBox(
         height: 70,
@@ -32,7 +32,7 @@ class AdminBottomNavBar extends StatelessWidget {
                   _onItemTapped(context, 0);
                 },
                 child: _buildNavItem(
-                  icon: HugeIcons.strokeRoundedHome01,
+                  icon: SolarIconsOutline.home,
                   label: 'Home',
                   isSelected: currentIndex == 0,
                 ),
@@ -46,7 +46,7 @@ class AdminBottomNavBar extends StatelessWidget {
                   _onItemTapped(context, 1);
                 },
                 child: _buildNavItem(
-                  icon: HugeIcons.strokeRoundedUser,
+                  icon: SolarIconsOutline.user,
                   label: 'Profile',
                   isSelected: currentIndex == 1,
                 ),
@@ -70,7 +70,7 @@ class AdminBottomNavBar extends StatelessWidget {
   }
 
   Widget _buildNavItem({
-    required HugeIconData icon,
+    required IconData icon,
     required String label,
     required bool isSelected,
   }) {
@@ -78,7 +78,7 @@ class AdminBottomNavBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        HugeIcon(icon: icon,
+        Icon(icon,
           color: isSelected ? AppColors.primaryColor : AppColors.subtitleColor,
         ),
         const SizedBox(height: 4),

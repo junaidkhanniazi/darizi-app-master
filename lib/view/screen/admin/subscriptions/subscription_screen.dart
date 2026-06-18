@@ -91,7 +91,7 @@ class SubscriptionScreenState extends State<SubscriptionScreen> {
         backgroundColor: AppColors.primaryColor,
         elevation: 6.0,
         shape: const CircleBorder(),
-        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01,
+        child: const Icon(SolarIconsOutline.addCircle,
           color: Colors.white,
         ),
       ),

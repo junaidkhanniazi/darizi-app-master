@@ -20,8 +20,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<AdminProvider>(context, listen: false)
-          .fetchDetailsForDashboard();
+      // Refetch on every entry so newly-approved subscriptions, new users and
+      // new orders are reflected without restarting the app. The aggregation is
+      // heavy (it walks every shop), so we re-pull on navigation rather than
+      // holding an always-on stream.
+      Provider.of<AdminProvider>(context, listen: false).refreshDashboard();
     });
   }
 

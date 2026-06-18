@@ -48,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
       msg: message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
-      backgroundColor: Colors.redAccent,
+      backgroundColor: AppColors.errorColor,
       textColor: Colors.white,
       fontSize: 16.0,
     );

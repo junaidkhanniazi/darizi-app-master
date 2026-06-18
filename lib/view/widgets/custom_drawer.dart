@@ -18,12 +18,17 @@ class CustomDrawer extends StatefulWidget {
 }
 
 class _CustomDrawerState extends State<CustomDrawer> {
-  File? _profileImage;
+  // Cached across drawer instances so re-opening the drawer doesn't re-hit
+  // Firestore and flash the avatar (placeholder → image) every time.
+  static String? _cachedProfilePath;
+
   String? _profileImageUrl;
 
   @override
   void initState() {
     super.initState();
+    // Render the cached path immediately (no flicker), then refresh quietly.
+    _profileImageUrl = _cachedProfilePath;
     _loadProfileImage();
   }
 
@@ -34,20 +39,17 @@ class _CustomDrawerState extends State<CustomDrawer> {
     if (user == null) return; // No user logged in
 
     try {
-      // ✅ Fetch `profileImgUrl` from Firestore
-      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+      final userDoc = await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
           .get();
-      print(userDoc.data());
       if (userDoc.exists && userDoc['profileImgUrl'] != null) {
-        String imageUrl = userDoc['profileImgUrl'];
-
-        setState(() {
-          _profileImageUrl = imageUrl;
-        });
+        final String imageUrl = userDoc['profileImgUrl'];
+        _cachedProfilePath = imageUrl;
+        if (mounted && imageUrl != _profileImageUrl) {
+          setState(() => _profileImageUrl = imageUrl);
+        }
       }
-      print(_profileImage);
     } catch (e) {
       print("Error fetching profile image: $e");
     }
@@ -116,7 +118,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedTicketStar,
+                      icon: SolarIconsOutline.ticketSale,
                       label: l.navSubscriptions,
                       onTap: () {
                         Navigator.pushNamed(
@@ -127,21 +129,21 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       },
                     ),
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedNotification03,
+                      icon: SolarIconsOutline.bell,
                       label: l.navNotifications,
                       onTap: () {
                         Navigator.pushNamed(context, AppRoutes.notifications);
                       },
                     ),
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedInformationCircle,
+                      icon: SolarIconsOutline.infoCircle,
                       label: l.navAbout,
                       onTap: () {
                         Navigator.pushNamed(context, AppRoutes.aboutscreen);
                       },
                     ),
                     _buildMenuItem(
-                      icon: HugeIcons.strokeRoundedLockPassword,
+                      icon: SolarIconsOutline.lockPassword,
                       label: l.navChangePassword,
                       onTap: () {
                         Navigator.pushNamed(
@@ -173,9 +175,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const HugeIcon(icon: HugeIcons.strokeRoundedLogout01,
+                      const Icon(SolarIconsOutline.logout,
                         size: 20,
-                        color: Color(0xFFFFFFFF),
+                        color: AppColors.surface,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -194,12 +196,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
   }
 
   Widget _buildMenuItem({
-    required HugeIconData icon,
+    required IconData icon,
     required String label,
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: HugeIcon(icon: icon,
+      leading: Icon(icon,
         color: AppColors.primaryColor,
       ),
       title: Text(

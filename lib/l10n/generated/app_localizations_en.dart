@@ -664,6 +664,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markCompleted => 'Mark as Completed';
 
   @override
+  String get updateStatusTitle => 'Update Status';
+
+  @override
+  String get statusUpdated => 'Status updated';
+
+  @override
+  String get statusUpdateFailed => 'Couldn\'t update status. Please try again.';
+
+  @override
   String get printLabel => 'Print';
 
   @override
@@ -982,4 +991,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noOrdersFound => 'No orders match your filters';
+
+  @override
+  String get viewProfile => 'View Profile';
+
+  @override
+  String get totalCustomers => 'Total Customers';
+
+  @override
+  String get activeCustomers => 'Active Customers';
+
+  @override
+  String get inProgressOrders => 'In Progress';
+
+  @override
+  String get readyForDelivery => 'Ready for Delivery';
+
+  @override
+  String get revenueToday => 'Today';
+
+  @override
+  String get revenueThisWeek => 'This Week';
+
+  @override
+  String get revenueThisMonth => 'This Month';
+
+  @override
+  String get ordersToday => 'Today';
+
+  @override
+  String get ordersThisWeek => 'This Week';
+
+  @override
+  String get ordersThisMonth => 'This Month';
+
+  @override
+  String get completionRate => 'Completion Rate';
+
+  @override
+  String get customersWithPending => 'Pending Payments';
+
+  @override
+  String get collectionProgress => 'Collection Progress';
+
+  @override
+  String get upcomingDeliveries => 'Upcoming';
+
+  @override
+  String get completedDeliveries => 'Completed Deliveries';
+
+  @override
+  String get delayedDeliveries => 'Overdue';
+
+  @override
+  String get businessInsights => 'Insights';
+
+  @override
+  String get revenueSection => 'Revenue';
+
+  @override
+  String get orderSection => 'Orders';
+
+  @override
+  String get customerSection => 'Customers';
+
+  @override
+  String get deliverySection => 'Deliveries';
+
+  @override
+  String get paymentSection => 'Payments';
+
+  @override
+  String get urgentOrders => 'Urgent Orders';
+
+  @override
+  String insightHighestMonth(String month, String amount) {
+    return 'Best revenue month: $month (Rs $amount)';
+  }
+
+  @override
+  String insightTopCustomer(String name, int count) {
+    return 'Most active customer: $name ($count orders)';
+  }
+
+  @override
+  String insightPendingBalance(int count) {
+    return '$count customers have pending payments';
+  }
+
+  @override
+  String insightReadyDelivery(int count) {
+    return '$count orders are ready for delivery';
+  }
+
+  @override
+  String insightCompletionRate(String rate) {
+    return 'Order completion rate: $rate%';
+  }
 }

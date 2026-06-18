@@ -11,7 +11,7 @@ import 'package:tailor_managment_system/view%20model/provider/admin_provider.dar
 
 class CustomClientCard extends StatelessWidget {
   final Client client;
-  final HugeIconData? icon;
+  final IconData? icon;
   final VoidCallback? onTap;
 
   const CustomClientCard({
@@ -37,7 +37,7 @@ class CustomClientCard extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor: const Color(0xFFFFFFFF),
+            backgroundColor: AppColors.surface,
             backgroundImage: client.profileImage.isNotEmpty &&
                     File(client.profileImage).existsSync()
                 ? FileImage(File(client.profileImage)) // ✅ Load from local file
@@ -82,9 +82,9 @@ class CustomClientCard extends StatelessWidget {
           if (onTap != null)
             Padding(
               padding: const EdgeInsets.only(left: 6, right: 6),
-              child: HugeIcon(icon: Directionality.of(context) == TextDirection.rtl
-                    ? HugeIcons.strokeRoundedArrowLeft01
-                    : HugeIcons.strokeRoundedArrowRight01,
+              child: Icon(Directionality.of(context) == TextDirection.rtl
+                    ? SolarIconsOutline.altArrowLeft
+                    : SolarIconsOutline.altArrowRight,
                 size: 18,
                 color: AppColors.subtitleColor,
               ),
@@ -103,9 +103,9 @@ class CustomClientCard extends StatelessWidget {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: const Color(0xFFEB3333).withOpacity(0.7),
+                            color: AppColors.errorColor.withOpacity(0.7),
                           ),
-                          child: HugeIcon(icon: icon!,
+                          child: Icon(icon!,
                             color: Colors.white,
                           ),
                         ),
@@ -141,7 +141,7 @@ class CustomClientCard extends StatelessWidget {
               },
               child: const Text(
                 "Delete",
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: AppColors.errorColor),
               ),
             ),
           ],

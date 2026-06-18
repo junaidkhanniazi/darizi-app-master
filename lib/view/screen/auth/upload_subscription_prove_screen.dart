@@ -96,7 +96,7 @@ class _UploadSubscriptionProveScreen
                       ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const HugeIcon(icon: HugeIcons.strokeRoundedImage01,
+                            const Icon(SolarIconsOutline.gallery,
                                 size: 50, color: AppColors.subtitleColor),
                             const SizedBox(height: 8),
                             Text(l.selectFile,
@@ -134,7 +134,7 @@ class _UploadSubscriptionProveScreen
               // Capture Image Button
               ElevatedButton.icon(
                 onPressed: () => _pickImage(ImageSource.camera),
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedCamera01,
+                icon: const Icon(SolarIconsOutline.camera,
                   color: AppColors.primaryColor,
                 ),
                 label: Text(l.openCamera),

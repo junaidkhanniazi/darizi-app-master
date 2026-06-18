@@ -245,6 +245,9 @@
   "priceLabel": "قیمت",
   "dueDateLabel": "مقررہ تاریخ",
   "markCompleted": "مکمل کے طور پر نشان زد کریں",
+  "updateStatusTitle": "اسٹیٹس اپ ڈیٹ کریں",
+  "statusUpdated": "اسٹیٹس اپ ڈیٹ ہو گیا",
+  "statusUpdateFailed": "اسٹیٹس اپ ڈیٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
   "printLabel": "پرنٹ کریں",
   "clothingTypeLabel": "لباس کی قسم",
   "statusLabel": "حالت",
@@ -369,5 +372,75 @@
   "statusReadyForDelivery": "ترسیل کے لیے تیار",
   "viewAllOrders": "تمام آرڈرز دیکھیں",
   "searchHint": "نام، فون یا آرڈر# سے تلاش کریں",
-  "noOrdersFound": "آپ کے فلٹر سے کوئی آرڈر نہیں ملا"
+  "noOrdersFound": "آپ کے فلٹر سے کوئی آرڈر نہیں ملا",
+  "viewProfile": "پروفائل دیکھیں",
+  "totalCustomers": "کل گاہک",
+  "activeCustomers": "فعال گاہک",
+  "inProgressOrders": "جاری ہے",
+  "readyForDelivery": "ترسیل کے لیے تیار",
+  "revenueToday": "آج",
+  "revenueThisWeek": "اس ہفتے",
+  "revenueThisMonth": "اس مہینے",
+  "ordersToday": "آج",
+  "ordersThisWeek": "اس ہفتے",
+  "ordersThisMonth": "اس مہینے",
+  "completionRate": "تکمیل کی شرح",
+  "customersWithPending": "زیرِ التوا ادائیگیاں",
+  "collectionProgress": "وصولی کی پیشرفت",
+  "upcomingDeliveries": "آنے والی",
+  "completedDeliveries": "مکمل ترسیل",
+  "delayedDeliveries": "تاخیر شدہ",
+  "businessInsights": "بصیرت",
+  "revenueSection": "آمدنی",
+  "orderSection": "آرڈرز",
+  "customerSection": "گاہک",
+  "deliverySection": "ترسیل",
+  "paymentSection": "ادائیگی",
+  "urgentOrders": "فوری آرڈرز",
+  "insightHighestMonth": "بہترین آمدنی کا مہینہ: {month} (Rs {amount})",
+  "@insightHighestMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTopCustomer": "سب سے فعال گاہک: {name} ({count} آرڈرز)",
+  "@insightTopCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightPendingBalance": "{count} گاہکوں کی ادائیگی باقی ہے",
+  "@insightPendingBalance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightReadyDelivery": "{count} آرڈرز ترسیل کے لیے تیار ہیں",
+  "@insightReadyDelivery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightCompletionRate": "آرڈر تکمیل کی شرح: {rate}%",
+  "@insightCompletionRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  }
 }

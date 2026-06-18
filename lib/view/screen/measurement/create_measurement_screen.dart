@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view model/provider/client_provider.dart';
+import 'package:tailor_managment_system/view/widgets/app_dropdown.dart';
 
 class CreateMeasurementScreen extends StatefulWidget {
   final String clientId;
@@ -188,9 +190,9 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
         child: Column(
           children: [
             /// GENDER DROPDOWN
-            DropdownButtonFormField<String>(
+            AppDropdown<String>(
               value: selectedGender,
-              decoration: InputDecoration(labelText: l.selectGender),
+              label: l.selectGender,
               items: clothingMeasurements.keys.map((gender) {
                 return DropdownMenuItem(
                   value: gender,
@@ -209,13 +211,12 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
               },
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDimens.gap20),
 
             /// CLOTHING TYPE
-            DropdownButtonFormField<String>(
+            AppDropdown<String>(
               value: selectedClothing,
-              decoration:
-                  InputDecoration(labelText: l.selectClothingType),
+              label: l.selectClothingType,
               items: clothingTypes.map((cloth) {
                 return DropdownMenuItem(
                   value: cloth,
@@ -230,20 +231,19 @@ class _CreateMeasurementScreenState extends State<CreateMeasurementScreen> {
               },
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDimens.gap20),
 
             /// MEASUREMENTS
             Expanded(
               child: ListView(
                 children: controllers.keys.map((key) {
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: AppDimens.gap12),
                     child: TextField(
                       controller: controllers[key],
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: key,
-                        border: const UnderlineInputBorder(),
                       ),
                     ),
                   );

@@ -19,7 +19,7 @@ class NotificationScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.backgroundColor,
         leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -34,7 +34,7 @@ class NotificationScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const HugeIcon(icon: HugeIcons.strokeRoundedNotification03,
+            const Icon(SolarIconsOutline.bell,
                 size: 72, color: AppColors.subtitleColor),
             const SizedBox(height: 16),
             Text(

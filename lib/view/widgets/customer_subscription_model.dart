@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
@@ -118,11 +119,10 @@ class CustomerSubscriptionModel extends StatelessWidget {
                     panEnabled: true,
                     minScale: 0.5,
                     maxScale: 4.0,
-                    child: Image.network(
-                      receiptPath,
+                    child: CachedNetworkImage(
+                      imageUrl: receiptPath,
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Center(
+                      errorWidget: (context, url, error) => const Center(
                         child: Icon(Icons.image_not_supported,
                             color: AppColors.subtitleColor, size: 50),
                       ),
@@ -143,11 +143,10 @@ class CustomerSubscriptionModel extends StatelessWidget {
             child: hasReceipt
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      receiptPath,
+                    child: CachedNetworkImage(
+                      imageUrl: receiptPath,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Center(
+                      errorWidget: (context, url, error) => const Center(
                         child: Icon(Icons.image_not_supported,
                             color: AppColors.subtitleColor),
                       ),

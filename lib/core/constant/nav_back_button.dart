@@ -7,8 +7,8 @@ import 'package:tailor_managment_system/core/constant/app_icons.dart';
 /// so in an RTL locale (Urdu) we must explicitly use the right-pointing arrow.
 /// Use this for every owner-side back button so navigation reads correctly in
 /// both English (LTR) and Urdu (RTL).
-HugeIconData backArrowIcon(BuildContext context) {
+IconData backArrowIcon(BuildContext context) {
   return Directionality.of(context) == TextDirection.rtl
-      ? HugeIcons.strokeRoundedArrowRight01
-      : HugeIcons.strokeRoundedArrowLeft01;
+      ? SolarIconsOutline.altArrowRight
+      : SolarIconsOutline.altArrowLeft;
 }

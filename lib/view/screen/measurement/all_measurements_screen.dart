@@ -55,7 +55,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         leading: IconButton(
-          icon: HugeIcon(icon: backArrowIcon(context), color: AppColors.textColor),
+          icon: Icon(backArrowIcon(context), color: AppColors.textColor),
           onPressed: ()=>Navigator.pop(context),
         ),
       ),
@@ -65,7 +65,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         ),
-        child: const HugeIcon(icon: HugeIcons.strokeRoundedAdd01,
+        child: const Icon(SolarIconsOutline.addCircle,
           color: Colors.white,
           size: 30,
         ),
@@ -88,7 +88,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : measurements.isEmpty
           ? EmptyState(
-              icon: HugeIcons.strokeRoundedAnalytics01,
+              icon: SolarIconsOutline.chart,
               message: AppLocalizations.of(context).noMeasurements,
             )
           : ListView.builder(
@@ -132,7 +132,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
                   children: [
 
                     IconButton(
-                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedEdit02,color: AppColors.primaryColor),
+                      icon: const Icon(SolarIconsOutline.pen,color: AppColors.primaryColor),
                       onPressed: () async {
 
                         await Navigator.push(
@@ -150,7 +150,7 @@ class _AllMeasurementsScreenState extends State<AllMeasurementsScreen> {
                     ),
 
                     IconButton(
-                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02,color: Colors.red),
+                      icon: const Icon(SolarIconsOutline.trashBinMinimalistic_2,color: AppColors.errorColor),
                       onPressed: () async {
 
                         await Provider.of<ClientProvider>(context,listen:false)

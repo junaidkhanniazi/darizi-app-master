@@ -23,7 +23,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       msg: message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
-      backgroundColor: Colors.redAccent,
+      backgroundColor: AppColors.errorColor,
       textColor: Colors.white,
       fontSize: 16.0,
     );
@@ -45,7 +45,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         msg: l.toastResetSent,
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.green,
+        backgroundColor: AppColors.successColor,
         textColor: Colors.white,
         fontSize: 16.0,
       );

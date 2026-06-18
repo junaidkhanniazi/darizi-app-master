@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -14,11 +15,15 @@ import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/constant/app_branding.dart';
+import 'package:tailor_managment_system/core/services/whatsapp_share.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:tailor_managment_system/core/constant/plan_limits.dart';
 import 'package:tailor_managment_system/model/client_model.dart';
 import 'package:tailor_managment_system/model/invoice_model.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
-import 'package:tailor_managment_system/view model/provider/auth_provider.dart';
+import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
+import 'package:tailor_managment_system/view%20model/provider/shop_branding_provider.dart';
 import 'package:uuid/uuid.dart';
 
 class ClientProvider with ChangeNotifier {
@@ -102,6 +107,66 @@ class ClientProvider with ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// ==============================
+  /// LIVE CLIENTS BINDING
+  /// ==============================
+
+  StreamSubscription? _clientsSub;
+  bool _clientsBound = false;
+  String? _boundClientsUid;
+
+  /// Start (or re-start after a user switch) the live `clients` stream so the
+  /// customer list updates the instant a customer is created/edited/deleted —
+  /// no refetch, no restart. Idempotent; call from initState.
+  void bindClients() {
+    final uid = _auth.currentUser?.uid;
+    if (_clientsBound && _boundClientsUid == uid) return;
+    _clientsSub?.cancel();
+    _clientsBound = true;
+    _boundClientsUid = uid;
+
+    if (uid == null) {
+      _clientList = [];
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+    _clientsSub = _firestore
+        .collection('clients')
+        .where('userId', isEqualTo: uid)
+        .snapshots()
+        .listen(
+      (snapshot) {
+        _clientList = snapshot.docs
+            .map((doc) => ClientModel.fromMap(doc.data()))
+            .toList();
+        _isLoading = false;
+        notifyListeners();
+      },
+      onError: (e) {
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Pull-to-refresh affordance for the customer list (stream stays live).
+  Future<void> refreshClients() async {
+    if (_clientsBound) {
+      bindClients();
+    } else {
+      await fetchClients();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clientsSub?.cancel();
+    super.dispose();
   }
 
   /// ==============================
@@ -537,8 +602,6 @@ class ClientProvider with ChangeNotifier {
         Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
 
         _client = ClientModel.fromMap(data);
-
-        
       } else {
         _client = null;
         showToast("Client not found!", isSuccess: false);
@@ -727,6 +790,7 @@ class ClientProvider with ChangeNotifier {
     required List<Map<String, dynamic>> items,
     required double subtotal,
     double tax = 0,
+    File? logoFile,
   }) async {
     final invoiceNumber = items.first['invoiceNumber'] as String;
     final orderId = items.first['orderId'];
@@ -756,7 +820,12 @@ class ClientProvider with ChangeNotifier {
     final clientEmail = clientDoc.data()?['email'] ?? '';
     final clientName = clientDoc.data()?['name'] ?? '';
 
-    final pdfFile = await generateInvoicePdf(invoice, clientEmail, clientName);
+    final pdfFile = await generateInvoicePdf(
+      invoice,
+      clientEmail,
+      clientName,
+      logoFile: logoFile,
+    );
 
     Share.shareXFiles(
       [XFile(pdfFile.path)],
@@ -786,7 +855,7 @@ class ClientProvider with ChangeNotifier {
 
       showToast("Invoice saved successfully!", isSuccess: true);
     } else {
-      showToast("Invoice already exists", isSuccess: false);
+      return;
     }
   }
 
@@ -837,7 +906,14 @@ class ClientProvider with ChangeNotifier {
       // Keep a record of the invoice (idempotent), then share the bytes.
       await saveInvoiceToDatabase(invoice);
 
-      final bytes = await buildInvoicePdfBytes(invoice);
+      // Read the logo once — safe to call even when no logo is set.
+      File? logoFile;
+      if (context.mounted) {
+        logoFile =
+            Provider.of<ShopBrandingProvider>(context, listen: false).logoFile;
+      }
+
+      final bytes = await buildInvoicePdfBytes(invoice, logoFile: logoFile);
 
       await Printing.sharePdf(
         bytes: bytes,
@@ -848,11 +924,111 @@ class ClientProvider with ChangeNotifier {
     }
   }
 
+  /// "Share on WhatsApp" — prepares the invoice PDF and opens the **specific
+  /// customer's** WhatsApp chat with the document attached, so the shop owner
+  /// only has to tap send.
+  ///
+  /// How it works (see [WhatsAppShare] / native `app/whatsapp` channel):
+  /// * Android: a targeted `ACTION_SEND` intent with the WhatsApp package set
+  ///   and the customer's `jid`, so neither the Android app-chooser nor (on
+  ///   supported WhatsApp versions) WhatsApp's own contact picker appears.
+  /// * iOS: WhatsApp can't attach a file to a specific chat, so it uses the
+  ///   share sheet (PDF pre-attached) and surfaces an explanation — never a
+  ///   silent fallback.
+  Future<void> shareInvoiceOnWhatsApp(
+    String clientId,
+    String rawPhone,
+    BuildContext context,
+  ) async {
+    try {
+      // 1. Validate + normalize the saved number so we can target the chat.
+      final normalized = _normalizePhone(rawPhone.trim());
+      final hasValidPhone = normalized != null;
+
+      // Only load the invoice items if they aren't already on screen. Re-fetching
+      // here toggles `isLoading` and would blank/rebuild the invoice screen.
+      if (items.isEmpty) {
+        await fetchClientOrderForInvoice(clientId);
+      }
+
+      if (items.isEmpty) {
+        showToast("No invoice to share for this customer.", isSuccess: false);
+        return;
+      }
+
+      final invoiceNumber = items.first['invoiceNumber'] as String;
+      final orderId = items.first['orderId'];
+      final double subtotal = items.fold(
+        0.0,
+        (sum, item) => sum + (item['totalPrice']['value'] as num).toDouble(),
+      );
+
+      final invoice = InvoiceModel(
+        invoiceId: uuid.v4(),
+        clientId: clientId,
+        orderId: orderId,
+        invoiceNumber: invoiceNumber,
+        invoiceDate: DateTime.now(),
+        subtotal: subtotal,
+        tax: 0,
+        total: subtotal,
+        balanceDue: items.fold(
+          0.0,
+          (sum, item) =>
+              sum + (item['remaningAmount']['value'] as num).toDouble(),
+        ),
+        items: items,
+      );
+
+      await saveInvoiceToDatabase(invoice);
+
+      File? logoFile;
+      if (context.mounted) {
+        logoFile =
+            Provider.of<ShopBrandingProvider>(context, listen: false).logoFile;
+      }
+
+      final bytes = await buildInvoicePdfBytes(invoice, logoFile: logoFile);
+
+      // 3. Write the PDF to a temp file so it can be attached to the intent.
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/Invoice_$invoiceNumber.pdf');
+      await file.writeAsBytes(bytes);
+
+      final caption = _client?.name != null && _client!.name.isNotEmpty
+          ? 'Invoice $invoiceNumber for ${_client!.name}'
+          : 'Invoice $invoiceNumber';
+
+      // 4. Open WhatsApp directly for this customer with the PDF attached.
+      final result = await WhatsAppShare.sharePdf(
+        filePath: file.path,
+        normalizedPhone: normalized ?? '',
+        caption: caption,
+      );
+
+      // 5. Explain whenever we couldn't target the chat directly (invalid number
+      //    on Android, or the iOS platform limitation) — never a silent picker.
+      if (!hasValidPhone && result.openedDirectChat == false) {
+        showToast(
+            'No valid phone saved for this customer — opened the share sheet so you can still send the invoice.',
+            isSuccess: false);
+      } else if (result.message != null) {
+        showToast(result.message!, isSuccess: false);
+      }
+    } catch (e) {
+      showToast("Could not share invoice on WhatsApp: $e", isSuccess: false);
+    }
+  }
+
   /// Writes the invoice PDF to a file (used by the email flow). For sharing,
   /// prefer [buildInvoicePdfBytes] which keeps it in memory (no download).
   Future<File> generateInvoicePdf(
-      InvoiceModel invoice, String clientEmail, String clientName) async {
-    final bytes = await buildInvoicePdfBytes(invoice);
+    InvoiceModel invoice,
+    String clientEmail,
+    String clientName, {
+    File? logoFile,
+  }) async {
+    final bytes = await buildInvoicePdfBytes(invoice, logoFile: logoFile);
     final directory = await getApplicationDocumentsDirectory();
     final file = File('${directory.path}/invoice_${invoice.invoiceNumber}.pdf');
     await file.writeAsBytes(bytes);
@@ -860,76 +1036,561 @@ class ClientProvider with ChangeNotifier {
   }
 
   /// Builds the invoice PDF entirely in memory (no file written). Locale-aware:
-  /// Urdu embeds the Nastaliq font + RTL.
-  Future<Uint8List> buildInvoicePdfBytes(InvoiceModel invoice) async {
+  /// Urdu embeds the Nastaliq font + RTL. Renders the shop logo at the top
+  /// when [logoFile] is provided and valid.
+  /// Builds the invoice PDF entirely in memory (no file written). Locale-aware:
+  /// Urdu embeds the Nastaliq font + RTL. Renders the shop logo at the top
+  /// when [logoFile] is provided and valid.
+  Future<Uint8List> buildInvoicePdfBytes(
+    InvoiceModel invoice, {
+    File? logoFile,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final bool isUrdu = prefs.getString('app_locale') == 'ur';
 
     pw.ThemeData? theme;
+    pw.Font? baseFont;
     if (isUrdu) {
       final fontData =
           await rootBundle.load('assets/fonts/NotoNastaliqUrdu-Regular.ttf');
-      final urduFont = pw.Font.ttf(fontData);
-      theme = pw.ThemeData.withFont(base: urduFont, bold: urduFont);
+      baseFont = pw.Font.ttf(fontData);
+      theme = pw.ThemeData.withFont(base: baseFont, bold: baseFont);
     }
 
-    final labels = isUrdu
+    // ── Inter fonts (latin) ─────────────────────────────────────────────────
+    final fontRegular = await PdfGoogleFonts.interRegular();
+    final fontMedium = await PdfGoogleFonts.interMedium();
+    final fontBold = await PdfGoogleFonts.interBold();
+
+    pw.Font labelFont = isUrdu ? baseFont! : fontMedium;
+    pw.Font bodyFont = isUrdu ? baseFont! : fontRegular;
+    pw.Font boldFont = isUrdu ? baseFont! : fontBold;
+
+    final lbl = isUrdu
         ? {
             'invoice': 'انوائس',
+            'billTo': 'خریدار',
+            'description': 'تفصیل',
+            'totalPrice': 'کل قیمت',
+            'advance': 'پیشگی',
+            'balance': 'باقی رقم',
             'subtotal': 'ذیلی میزان',
             'tax': 'ٹیکس',
             'total': 'کل',
+            'balanceDue': 'بقایا رقم',
+            'date': 'تاریخ',
+            'dueOnReceipt': 'وصولی پر ادائیگی',
+            'paid': 'ادا شدہ',
+            'unpaid': 'غیر ادا شدہ',
+            'invoiceNo': 'نمبر',
+            'due': 'واجب الادا',
+            'thankyou': 'آپ کے کاروبار کا شکریہ',
           }
         : {
-            'invoice': 'Invoice',
+            'invoice': 'INVOICE',
+            'billTo': 'Bill To',
+            'description': 'Description',
+            'totalPrice': 'Total',
+            'advance': 'Advance',
+            'balance': 'Balance',
             'subtotal': 'Subtotal',
             'tax': 'Tax',
-            'total': 'Total',
+            'total': 'Total Amount',
+            'balanceDue': 'Balance Due',
+            'date': 'Date',
+            'dueOnReceipt': 'On Receipt',
+            'paid': 'PAID',
+            'unpaid': 'BALANCE DUE',
+            'invoiceNo': 'Invoice No.',
+            'due': 'Due',
+            'thankyou': 'Thank you for your business!',
           };
+
+    // ── Logo ────────────────────────────────────────────────────────────────
+    pw.ImageProvider? logoImage;
+    if (logoFile != null && logoFile.existsSync()) {
+      try {
+        logoImage = pw.MemoryImage(await logoFile.readAsBytes());
+      } catch (_) {}
+    }
+
+    // ── Client info ─────────────────────────────────────────────────────────
+    String clientName = _client?.name ?? '';
+    String clientPhone = _client?.phone ?? '';
+    String clientAddress = _client?.address ?? '';
+    if (clientName.isEmpty) {
+      try {
+        final doc =
+            await _firestore.collection('clients').doc(invoice.clientId).get();
+        clientName = doc.data()?['name'] ?? '';
+        clientPhone = doc.data()?['phone'] ?? '';
+        clientAddress = doc.data()?['address'] ?? '';
+      } catch (_) {}
+    }
+
+    // ── Colors (brand primary header; semantic paid/due) ─────────────────────
+    // Mirrors AppColors so the printed invoice matches the on-screen brand.
+    const teal = PdfColor.fromInt(0xFF1A73E8); // AppColors.primaryColor
+    const tealDark = PdfColor.fromInt(0xFF1558B0); // AppColors.primaryDark
+    const cardBg = PdfColor.fromInt(0xFFF8F4F4);
+    const darkText = PdfColor.fromInt(0xFF1F1F1F);
+    const subtleText = PdfColor.fromInt(0xFF6B7280);
+    const green = PdfColor.fromInt(0xFF1D9E75); // AppColors.successDark
+    const greenLight = PdfColor.fromInt(0xFFE8F5E9); // AppColors.successSurface
+    const orange = PdfColor.fromInt(0xFFE65100); // AppColors.warningColor
+    const orangeLight = PdfColor.fromInt(0xFFFFF3E0); // AppColors.warningSurface
+    const borderColor = PdfColor.fromInt(0xFFE5E7EB); // AppColors.border
+    const white = PdfColors.white;
+
+    final invoiceDate = invoice.invoiceDate;
+    final dateStr = '${invoiceDate.day.toString().padLeft(2, '0')} '
+        '${_monthAbbr(invoiceDate.month)} '
+        '${invoiceDate.year}';
+
+    final isPaid = invoice.balanceDue <= 0;
+    final balanceColor = isPaid ? green : orange;
+    final balanceBg = isPaid ? greenLight : orangeLight;
+
+    // ── Shop name (from branding prefs if available) ─────────────────────────
+    final shopName = prefs.getString('shop_name') ?? 'My Shop';
+    final shopInitial =
+        shopName.trim().isNotEmpty ? shopName.trim()[0].toUpperCase() : 'S';
 
     final pdf = pw.Document();
 
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.zero,
         theme: theme,
-        build: (context) {
+        build: (ctx) {
           return pw.Directionality(
-            textDirection:
-                isUrdu ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+            textDirection: isUrdu ? pw.TextDirection.rtl : pw.TextDirection.ltr,
             child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
-                pw.Text(
-                  labels['invoice']!,
-                  style: pw.TextStyle(
-                      fontSize: 24, fontWeight: pw.FontWeight.bold),
-                ),
-                pw.SizedBox(height: 20),
-                ...invoice.items.map((item) {
-                  return pw.Row(
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                // ── HEADER ───────────────────────────────────────────────────
+                pw.Container(
+                  color: teal,
+                  padding: const pw.EdgeInsets.fromLTRB(28, 22, 28, 18),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.Text(item['desc']['value'].toString()),
-                      pw.Text(item['totalPrice']['value'].toString()),
-                      pw.Text(item['advancedPaid']['value'].toString()),
-                      pw.Text(item['remaningAmount']['value'].toString()),
+                      // Logo row
+                      pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        children: [
+                          // Logo or initial box
+                          pw.Container(
+                            width: 48,
+                            height: 48,
+                            decoration: pw.BoxDecoration(
+                              color: white,
+                              borderRadius: pw.BorderRadius.circular(6),
+                            ),
+                            child: logoImage != null
+                                ? pw.Padding(
+                                    padding: const pw.EdgeInsets.all(4),
+                                    child: pw.Image(logoImage,
+                                        fit: pw.BoxFit.contain),
+                                  )
+                                : pw.Center(
+                                    child: pw.Text(
+                                      shopInitial,
+                                      style: pw.TextStyle(
+                                        font: boldFont,
+                                        fontSize: 20,
+                                        color: teal,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          pw.SizedBox(width: 12),
+                          pw.Expanded(
+                            child: pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.start,
+                              children: [
+                                pw.Text(
+                                  shopName,
+                                  style: pw.TextStyle(
+                                    font: boldFont,
+                                    fontSize: 16,
+                                    color: white,
+                                  ),
+                                ),
+                                pw.SizedBox(height: 2),
+                                pw.Text(
+                                  'Professional Stitching Services',
+                                  style: pw.TextStyle(
+                                    font: bodyFont,
+                                    fontSize: 9,
+                                    color: PdfColor.fromInt(0xBBFFFFFF),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Invoice title top-right
+                          pw.Text(
+                            lbl['invoice']!,
+                            style: pw.TextStyle(
+                              font: boldFont,
+                              fontSize: 22,
+                              color: PdfColor.fromInt(0xCCFFFFFF),
+                              letterSpacing: 2,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      pw.SizedBox(height: 12),
+                      pw.Divider(
+                          color: PdfColor.fromInt(0x33FFFFFF), thickness: 0.5),
+                      pw.SizedBox(height: 10),
+
+                      // Invoice number + dates row
+                      pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                        children: [
+                          pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
+                              pw.Text(
+                                lbl['invoiceNo']!,
+                                style: pw.TextStyle(
+                                  font: bodyFont,
+                                  fontSize: 9,
+                                  color: PdfColor.fromInt(0xB3FFFFFF),
+                                ),
+                              ),
+                              pw.SizedBox(height: 2),
+                              pw.Text(
+                                invoice.invoiceNumber,
+                                style: pw.TextStyle(
+                                  font: boldFont,
+                                  fontSize: 15,
+                                  color: white,
+                                ),
+                              ),
+                            ],
+                          ),
+                          pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.end,
+                            children: [
+                              _pdfHeaderMeta(
+                                  lbl['date']!, dateStr, bodyFont, boldFont),
+                              pw.SizedBox(height: 3),
+                              _pdfHeaderMeta(lbl['due']!, lbl['dueOnReceipt']!,
+                                  bodyFont, boldFont),
+                            ],
+                          ),
+                        ],
+                      ),
                     ],
-                  );
-                }).toList(),
-                pw.SizedBox(height: 20),
-                _buildSummaryRow(
-                  labels['subtotal']!,
-                  invoice.subtotal.toStringAsFixed(2),
+                  ),
                 ),
-                _buildSummaryRow(
-                  labels['tax']!,
-                  invoice.tax.toStringAsFixed(2),
+
+                // ── BODY ─────────────────────────────────────────────────────
+                pw.Expanded(
+                  child: pw.Padding(
+                    padding: const pw.EdgeInsets.fromLTRB(28, 20, 28, 0),
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                      children: [
+                        // Bill To + Balance Due
+                        pw.Row(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            // Bill To
+                            pw.Expanded(
+                              child: pw.Container(
+                                padding: const pw.EdgeInsets.all(12),
+                                decoration: pw.BoxDecoration(
+                                  color: cardBg,
+                                  borderRadius: pw.BorderRadius.circular(6),
+                                ),
+                                child: pw.Column(
+                                  crossAxisAlignment:
+                                      pw.CrossAxisAlignment.start,
+                                  children: [
+                                    pw.Text(
+                                      lbl['billTo']!.toUpperCase(),
+                                      style: pw.TextStyle(
+                                        font: labelFont,
+                                        fontSize: 8,
+                                        color: subtleText,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                    pw.SizedBox(height: 5),
+                                    pw.Text(
+                                      clientName.isEmpty ? 'N/A' : clientName,
+                                      style: pw.TextStyle(
+                                        font: boldFont,
+                                        fontSize: 13,
+                                        color: darkText,
+                                      ),
+                                    ),
+                                    if (clientPhone.isNotEmpty) ...[
+                                      pw.SizedBox(height: 3),
+                                      pw.Text(clientPhone,
+                                          style: pw.TextStyle(
+                                              font: bodyFont,
+                                              fontSize: 10,
+                                              color: subtleText)),
+                                    ],
+                                    if (clientAddress.isNotEmpty) ...[
+                                      pw.SizedBox(height: 2),
+                                      pw.Text(clientAddress,
+                                          style: pw.TextStyle(
+                                              font: bodyFont,
+                                              fontSize: 10,
+                                              color: subtleText)),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            pw.SizedBox(width: 12),
+
+                            // Balance Due badge
+                            pw.Container(
+                              padding: const pw.EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 12),
+                              decoration: pw.BoxDecoration(
+                                color: balanceBg,
+                                borderRadius: pw.BorderRadius.circular(6),
+                                border: pw.Border.all(
+                                  color: isPaid
+                                      ? PdfColor.fromInt(0xFF81C784)
+                                      : PdfColor.fromInt(0xFFFFB74D),
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: pw.Column(
+                                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                                children: [
+                                  pw.Text(
+                                    lbl['balanceDue']!.toUpperCase(),
+                                    style: pw.TextStyle(
+                                      font: labelFont,
+                                      fontSize: 8,
+                                      color: balanceColor,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  pw.SizedBox(height: 4),
+                                  pw.Text(
+                                    'Rs. ${invoice.balanceDue.toStringAsFixed(0)}',
+                                    style: pw.TextStyle(
+                                      font: boldFont,
+                                      fontSize: 18,
+                                      color: balanceColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        pw.SizedBox(height: 16),
+
+                        // ── ORDER TABLE ──────────────────────────────────────
+                        pw.ClipRRect(
+                          horizontalRadius: 6,
+                          verticalRadius: 6,
+                          child: pw.Table(
+                            columnWidths: const {
+                              0: pw.FlexColumnWidth(3.6),
+                              1: pw.FlexColumnWidth(2.2),
+                              2: pw.FlexColumnWidth(2.1),
+                              3: pw.FlexColumnWidth(2.1),
+                            },
+                            border: pw.TableBorder.all(
+                                color: borderColor, width: 0.5),
+                            children: [
+                              // Header
+                              pw.TableRow(
+                                decoration: pw.BoxDecoration(color: teal),
+                                children: [
+                                  _thCell(lbl['description']!, boldFont,
+                                      left: true),
+                                  _thCell(lbl['totalPrice']!, boldFont),
+                                  _thCell(lbl['advance']!, boldFont),
+                                  _thCell(lbl['balance']!, boldFont),
+                                ],
+                              ),
+                              // Data rows
+                              ...invoice.items.asMap().entries.map((entry) {
+                                final i = entry.key;
+                                final item = entry.value;
+                                final remVal =
+                                    (item['remaningAmount']['value'] as num)
+                                        .toDouble();
+                                final rowBg = i.isEven ? white : cardBg;
+                                return pw.TableRow(
+                                  decoration: pw.BoxDecoration(color: rowBg),
+                                  children: [
+                                    _tdCell(item['desc']['value'].toString(),
+                                        bodyFont,
+                                        color: darkText, left: true),
+                                    _tdCell(
+                                        'Rs. ${item['totalPrice']['value']}',
+                                        labelFont,
+                                        color: darkText),
+                                    _tdCell(
+                                        'Rs. ${item['advancedPaid']['value']}',
+                                        labelFont,
+                                        color: green),
+                                    _tdCell(
+                                        'Rs. ${item['remaningAmount']['value']}',
+                                        boldFont,
+                                        color:
+                                            remVal > 0 ? orange : subtleText),
+                                  ],
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+
+                        pw.SizedBox(height: 16),
+
+                        // ── SUMMARY ──────────────────────────────────────────
+                        pw.Align(
+                          alignment: pw.Alignment.centerRight,
+                          child: pw.SizedBox(
+                            width: 220,
+                            child: pw.Column(
+                              children: [
+                                _sumRow(
+                                    lbl['subtotal']!,
+                                    'Rs. ${invoice.subtotal.toStringAsFixed(0)}',
+                                    bodyFont,
+                                    labelFont,
+                                    valueColor: darkText),
+                                pw.SizedBox(height: 4),
+                                _sumRow(
+                                    lbl['advance']!,
+                                    'Rs. ${(invoice.subtotal - invoice.balanceDue).clamp(0, double.infinity).toStringAsFixed(0)}',
+                                    bodyFont,
+                                    labelFont,
+                                    valueColor: green),
+                                pw.SizedBox(height: 8),
+                                // Balance pill
+                                pw.Container(
+                                  decoration: pw.BoxDecoration(
+                                    color: isPaid ? green : teal,
+                                    borderRadius: pw.BorderRadius.circular(6),
+                                  ),
+                                  padding: const pw.EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 9),
+                                  child: pw.Row(
+                                    mainAxisAlignment:
+                                        pw.MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      pw.Text(
+                                        lbl['balanceDue']!,
+                                        style: pw.TextStyle(
+                                          font: labelFont,
+                                          fontSize: 11,
+                                          color: white,
+                                        ),
+                                      ),
+                                      pw.Text(
+                                        'Rs. ${invoice.balanceDue.toStringAsFixed(0)}',
+                                        style: pw.TextStyle(
+                                          font: boldFont,
+                                          fontSize: 13,
+                                          color: white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        pw.Spacer(),
+                      ],
+                    ),
+                  ),
                 ),
-                _buildSummaryRow(
-                  labels['total']!,
-                  invoice.total.toStringAsFixed(2),
-                  isBold: true,
+
+                // ── FOOTER ───────────────────────────────────────────────────
+                pw.Container(
+                  decoration: pw.BoxDecoration(
+                    color: cardBg,
+                    border:
+                        pw.Border(top: pw.BorderSide(color: teal, width: 3)),
+                  ),
+                  padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 28, vertical: 14),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.center,
+                    children: [
+                      // Thank-you line
+                      pw.Text(
+                        lbl['thankyou']!,
+                        style: pw.TextStyle(
+                          font: labelFont,
+                          fontSize: 10,
+                          color: subtleText,
+                        ),
+                      ),
+                      pw.SizedBox(height: 6),
+                      pw.Divider(color: borderColor, thickness: 0.5),
+                      pw.SizedBox(height: 6),
+                      // Branding row
+                      pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                        children: [
+                          // Tagline
+                          pw.Text(
+                            AppBranding.tagline,
+                            style: pw.TextStyle(
+                              font: boldFont,
+                              fontSize: 9,
+                              color: teal,
+                            ),
+                          ),
+                          // Website · email
+                          pw.Row(
+                            children: [
+                              pw.Text(
+                                AppBranding.website,
+                                style: pw.TextStyle(
+                                  font: bodyFont,
+                                  fontSize: 9,
+                                  color: tealDark,
+                                ),
+                              ),
+                              pw.Text(
+                                '  ·  ',
+                                style: pw.TextStyle(
+                                  font: bodyFont,
+                                  fontSize: 9,
+                                  color: subtleText,
+                                ),
+                              ),
+                              pw.Text(
+                                AppBranding.email,
+                                style: pw.TextStyle(
+                                  font: bodyFont,
+                                  fontSize: 9,
+                                  color: subtleText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -941,25 +1602,110 @@ class ClientProvider with ChangeNotifier {
     return pdf.save();
   }
 
+  // ── PDF helper widgets ──────────────────────────────────────────────────────
+
+  static pw.Widget _pdfHeaderMeta(
+      String label, String value, pw.Font bodyFont, pw.Font boldFont) {
+    return pw.Row(
+      mainAxisSize: pw.MainAxisSize.min,
+      children: [
+        pw.Text('$label  ',
+            style: pw.TextStyle(
+                font: bodyFont,
+                fontSize: 9,
+                color: PdfColor.fromInt(0xB3FFFFFF))),
+        pw.Text(value,
+            style: pw.TextStyle(
+                font: boldFont, fontSize: 9, color: PdfColors.white)),
+      ],
+    );
+  }
+
+  static pw.Widget _thCell(String text, pw.Font font, {bool left = false}) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      child: pw.Text(
+        text,
+        textAlign: left ? pw.TextAlign.left : pw.TextAlign.right,
+        style: pw.TextStyle(
+          font: font,
+          fontSize: 9,
+          color: PdfColors.white,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+
+  static pw.Widget _tdCell(String text, pw.Font font,
+      {required PdfColor color, bool left = false}) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: pw.Text(
+        text,
+        textAlign: left ? pw.TextAlign.left : pw.TextAlign.right,
+        style: pw.TextStyle(font: font, fontSize: 10, color: color),
+      ),
+    );
+  }
+
+  static pw.Widget _sumRow(
+    String label,
+    String value,
+    pw.Font bodyFont,
+    pw.Font labelFont, {
+    required PdfColor valueColor,
+  }) {
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      children: [
+        pw.Text(label,
+            style: pw.TextStyle(
+                font: bodyFont,
+                fontSize: 10,
+                color: const PdfColor.fromInt(0xFF6B7280))),
+        pw.Text(value,
+            style:
+                pw.TextStyle(font: labelFont, fontSize: 10, color: valueColor)),
+      ],
+    );
+  }
+
+  static String _monthAbbr(int month) {
+    const m = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    return m[month - 1];
+  }
+
   /// ==============================
   /// PDF SUMMARY ROW
   /// ==============================
 
-  pw.Widget _buildSummaryRow(String title, String value,
-      {bool isBold = false}) {
+  pw.Widget _buildPdfSummaryRow(String title, String value, PdfColor color) {
     return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(vertical: 4),
+      padding: const pw.EdgeInsets.symmetric(vertical: 3),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
             title,
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            style: pw.TextStyle(fontSize: 10, color: color),
           ),
           pw.Text(
             value,
-            style: pw.TextStyle(
-                fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal),
+            style: pw.TextStyle(fontSize: 10, color: color),
           ),
         ],
       ),
@@ -1045,6 +1791,7 @@ class ClientProvider with ChangeNotifier {
       });
 
       showToast("Measurement updated successfully!", isSuccess: true);
+      notifyListeners();
     } catch (e) {
       showToast("Error updating measurement: $e", isSuccess: false);
     }
@@ -1067,8 +1814,79 @@ class ClientProvider with ChangeNotifier {
           .delete();
 
       showToast("Measurement deleted!", isSuccess: true);
+      notifyListeners();
     } catch (e) {
       showToast("Error deleting measurement: $e", isSuccess: false);
+    }
+  }
+
+  /// ==============================
+  /// WHATSAPP DIRECT CHAT
+  /// ==============================
+
+  /// Normalizes a phone number to international format for WhatsApp deep link.
+  ///
+  /// Handles:
+  ///   03xxxxxxxxx  → 923xxxxxxxxx  (Pakistani local format)
+  ///   +92xxxxxxxxx → 92xxxxxxxxx   (strips leading +)
+  ///   92xxxxxxxxx  → 92xxxxxxxxx   (already good)
+  ///   0092xxxxxxxx → 92xxxxxxxx    (strips 00 prefix)
+  ///
+  /// Returns null when the cleaned number is too short to be valid (< 7 digits).
+  String? _normalizePhone(String raw) {
+    // Remove spaces, dashes, parentheses, dots
+    String cleaned = raw.replaceAll(RegExp(r'[\s\-().]+'), '');
+
+    // Strip leading + (wa.me uses digits only)
+    if (cleaned.startsWith('+')) cleaned = cleaned.substring(1);
+
+    // Strip 00 international prefix
+    if (cleaned.startsWith('00')) cleaned = cleaned.substring(2);
+
+    // Convert Pakistani local 03xx to 923xx
+    if (cleaned.startsWith('0') && cleaned.length >= 10) {
+      cleaned = '92${cleaned.substring(1)}';
+    }
+
+    // Sanity check: must be all digits, at least 7 chars
+    if (!RegExp(r'^\d{7,}$').hasMatch(cleaned)) return null;
+
+    return cleaned;
+  }
+
+  /// Opens WhatsApp directly to the customer's chat using the [wa.me] deep
+  /// link. Falls back to a user-friendly toast when WhatsApp is not installed,
+  /// the number is missing/invalid, or the URL cannot be launched.
+  Future<void> openWhatsAppForClient(
+      String rawPhone, BuildContext context) async {
+    // 1. Guard: missing number
+    if (rawPhone.trim().isEmpty) {
+      showToast('No phone number saved for this customer.', isSuccess: false);
+      return;
+    }
+
+    // 2. Normalize
+    final normalized = _normalizePhone(rawPhone.trim());
+    if (normalized == null) {
+      showToast(
+          'Phone number "$rawPhone" is not valid. Please update the customer\'s profile.',
+          isSuccess: false);
+      return;
+    }
+
+    // 3. Build wa.me URL — opening to a specific chat (no pre-filled text)
+    final uri = Uri.parse('https://wa.me/$normalized');
+
+    try {
+      final launched =
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        // launchUrl returned false → WhatsApp not installed or restricted
+        showToast('Could not open WhatsApp. Please ensure it is installed.',
+            isSuccess: false);
+      }
+    } catch (e) {
+      showToast('Could not open WhatsApp: $e', isSuccess: false);
     }
   }
 }

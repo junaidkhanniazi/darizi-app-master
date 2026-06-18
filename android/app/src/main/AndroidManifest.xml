@@ -1,11 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- ✅ Permissions should be here, NOT inside <application> -->
-    <!-- <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" /> -->
+    <!-- Required by Firebase / network. Flutter only auto-adds INTERNET to the
+         debug & profile manifests, so it MUST be declared here or the RELEASE
+         (Play Store) build would have no network access. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:label="Assan Tailor"
@@ -43,6 +41,18 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- FileProvider used to grant WhatsApp temporary read access to the
+             generated invoice PDF (shared via the app/whatsapp MethodChannel). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
     </application>
 
     <!-- Required to query activities that can process text -->
@@ -51,6 +61,9 @@
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
         </intent>
+        <!-- Android 11+ package visibility: needed to detect & launch WhatsApp. -->
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
 
 </manifest>

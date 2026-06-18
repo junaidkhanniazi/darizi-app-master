@@ -1,21 +1,101 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart'; // Firestore import
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
+import 'package:tailor_managment_system/core/constant/order_status.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 
 class OrderService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  /// Real-time stream of every order belonging to the logged-in shop.
+  ///
+  /// Orders live in nested subcollections (`clients/{clientId}/orders`) and
+  /// carry no `userId`, so we can't use a single collectionGroup query. Instead
+  /// we listen to the shop's `clients` query and fan out a child listener per
+  /// client's `orders` subcollection, merging them into one live list. Adding a
+  /// customer, an order, or changing an order status all push a new emission —
+  /// no app restart, no manual refetch.
+  Stream<List<OrderModel>> watchOrders() {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return Stream.value(const <OrderModel>[]);
+    final String userId = currentUser.uid;
+
+    final controller = StreamController<List<OrderModel>>();
+    final Map<String, List<OrderModel>> ordersByClient = {};
+    final Map<String, StreamSubscription> orderSubs = {};
+    StreamSubscription? clientSub;
+
+    void emit() {
+      if (controller.isClosed) return;
+      final all = <OrderModel>[];
+      for (final list in ordersByClient.values) {
+        all.addAll(list);
+      }
+      controller.add(all);
+    }
+
+    clientSub = _firestore
+        .collection('clients')
+        .where('userId', isEqualTo: userId)
+        .snapshots()
+        .listen((clientSnap) {
+      final currentIds = clientSnap.docs.map((d) => d.id).toSet();
+
+      // Drop listeners for customers that were removed.
+      final removed =
+          orderSubs.keys.where((id) => !currentIds.contains(id)).toList();
+      for (final id in removed) {
+        orderSubs.remove(id)?.cancel();
+        ordersByClient.remove(id);
+      }
+
+      // Attach a listener for any newly-seen customer.
+      for (final doc in clientSnap.docs) {
+        final clientId = doc.id;
+        if (orderSubs.containsKey(clientId)) continue;
+        orderSubs[clientId] = _firestore
+            .collection('clients')
+            .doc(clientId)
+            .collection('orders')
+            .snapshots()
+            .listen((orderSnap) {
+          ordersByClient[clientId] = orderSnap.docs
+              .map((d) => OrderModel.fromMap(d.data(), d.id))
+              .toList();
+          emit();
+        }, onError: (_) {});
+      }
+
+      emit();
+    }, onError: (e) {
+      if (!controller.isClosed) controller.addError(e);
+    });
+
+    controller.onCancel = () async {
+      await clientSub?.cancel();
+      for (final s in orderSubs.values) {
+        await s.cancel();
+      }
+      orderSubs.clear();
+      ordersByClient.clear();
+    };
+
+    return controller.stream;
+  }
+
   // Save Order to Firestore with Correct Status (Atomic Transaction)
   // Save Order to Firestore (Subcollection under Clients)
   Future<void> saveOrder(OrderModel order) async {
     try {
-      String updatedStatus = _determineOrderStatus(order.dueDate, order.status);
-      OrderModel updatedOrder = order.copyWith(status: updatedStatus);
+      // Status is a manual workflow value (Pending → Ready → Completed); it is
+      // NOT derived from the due date. Lateness is a display concern computed
+      // where needed, not a stored status.
+      OrderModel updatedOrder =
+          order.copyWith(status: OrderStatus.canonical(order.status));
 
       // Start a Firestore transaction for saving the order
       await _firestore.runTransaction((transaction) async {
@@ -95,56 +175,46 @@ class OrderService {
     }
   }
 
-// Update the status of the order in Firestore (Subcollection under Clients)
-  Future<void> updateOrderStatus(String orderId, String newStatus) async {
-    try {
-      // Get the logged-in user's UID (used to find the associated clientId)
-      final currentUser = FirebaseAuth.instance.currentUser;
-      if (currentUser == null) return;
-      final String userId = currentUser.uid;
+// Update the status of an order in Firestore.
+//
+// IMPORTANT: an order lives under its OWN customer — `clients/{clientId}/orders/
+// {orderId}`. The old version guessed the first client doc, so for any shop with
+// more than one customer the write hit the wrong path and threw "Order not
+// found" (a false failure, while the UI optimistically showed success). We now
+// require the real [clientId] and write to the correct document.
+//
+// When an order becomes Completed we also settle the payment (advance = total,
+// due = 0) so every downstream metric moves the balance from Outstanding to
+// Collected automatically.
+//
+// Returns true on a successful, persisted update. Throwing/returning false lets
+// the caller show accurate feedback instead of this layer toasting blindly.
+  Future<bool> updateOrderStatus(
+      String clientId, String orderId, String newStatus) async {
+    if (clientId.isEmpty || orderId.isEmpty) return false;
 
-      // Fetch the client's document based on the logged-in user's UID
-      QuerySnapshot clientSnapshot = await _firestore
-          .collection('clients')
-          .where('userId',
-              isEqualTo:
-                  userId) // Assuming 'userId' links to the logged-in user
-          .get();
+    final orderRef = _firestore
+        .collection('clients')
+        .doc(clientId)
+        .collection('orders')
+        .doc(orderId);
 
-      if (clientSnapshot.docs.isNotEmpty) {
-        // Assuming the user has only one client
-        String clientId =
-            clientSnapshot.docs.first.id; // Get the first clientId
-
-        // Start a Firestore transaction for updating the order status
-        await _firestore.runTransaction((transaction) async {
-          // Reference the specific order document in the orders subcollection of the client
-          DocumentReference orderRef = _firestore
-              .collection('clients')
-              .doc(clientId)
-              .collection('orders')
-              .doc(orderId);
-
-          // Fetch the order document snapshot
-          DocumentSnapshot orderSnapshot = await transaction.get(orderRef);
-
-          if (orderSnapshot.exists) {
-            // Update the order status within the transaction
-            transaction.update(orderRef, {'status': newStatus});
-            print(
-                "✅ Order status updated successfully: $orderId -> $newStatus");
-          } else {
-            throw Exception("Order not found");
-          }
-        });
-
-        _showToast("Order status updated successfully!", isSuccess: true);
-      } else {
-        throw Exception("Client not found for user $userId");
+    await _firestore.runTransaction((transaction) async {
+      final snap = await transaction.get(orderRef);
+      if (!snap.exists) {
+        throw Exception("Order not found at clients/$clientId/orders/$orderId");
       }
-    } catch (e) {
-      _showToast("Error updating order status: $e", isSuccess: false);
-    }
+
+      final data = <String, dynamic>{'status': newStatus};
+      if (newStatus == 'Completed') {
+        final total = (snap.data()?['totalAmount'] ?? 0).toDouble();
+        data['advancedAmount'] = total;
+        data['dueAmount'] = 0;
+      }
+      transaction.update(orderRef, data);
+    });
+
+    return true;
   }
 
 // Fetch a single order and check its existence (using subcollection under clients)
@@ -218,31 +288,6 @@ class OrderService {
     } catch (e) {
       _showToast("Error deleting order: $e", isSuccess: false);
       rethrow;
-    }
-  }
-
-  // Determine Order Status Based on Due Date
-  String _determineOrderStatus(String dueDate, String currentStatus) {
-    DateTime now = DateTime.now();
-    DateTime parsedDate = _parseDate(dueDate);
-
-    if (currentStatus == "Completed") return "Completed";
-
-    if (parsedDate.isBefore(now)) {
-      return "Past Due";
-    } else if (parsedDate.isAfter(now)) {
-      return "Upcoming";
-    } else {
-      return "Active";
-    }
-  }
-
-  // Parse Date from String
-  DateTime _parseDate(String dateString) {
-    try {
-      return DateFormat("dd-MM-yyyy").parse(dateString);
-    } catch (e) {
-      return DateTime(2100);
     }
   }
 

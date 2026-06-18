@@ -37,7 +37,7 @@ class OrderModel {
     required this.address,
     required this.specialInstruction,
     required this.orderNumber,
-    this.status = "Received",
+    this.status = "Pending",
   });
 
   OrderModel copyWith({
@@ -120,7 +120,7 @@ class OrderModel {
       address: map["address"] ?? "",
       specialInstruction: map["specialInstruction"] ?? "",
       orderNumber: map["orderNumber"] ?? "",
-      status: map["status"] ?? "Received",
+      status: map["status"] ?? "Pending",
     );
   }
 }

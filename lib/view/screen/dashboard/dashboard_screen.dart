@@ -8,7 +8,9 @@ import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/core/constant/status_localizer.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
+import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
+import 'package:tailor_managment_system/view/widgets/app_refresh_view.dart';
 import 'package:tailor_managment_system/view/widgets/bottom_nav_bar.dart';
 import 'package:tailor_managment_system/view/widgets/custom_drawer.dart';
 import 'package:tailor_managment_system/view/widgets/custom_order_model.dart';
@@ -29,21 +31,24 @@ class _DashboardScreenState extends State<DashboardScreen>
   late TabController _tabController;
   final TextEditingController searchController = TextEditingController();
 
-  // Tab config: label key, getter, accent color
+  // Workflow tabs: Pending → Ready → Completed (accent from the status palette).
   static const _tabs = [
-    _TabMeta('tabPending', Color(0xFF2196F3)),
-    _TabMeta('tabInProgress', Color(0xFFF59E0B)),
-    _TabMeta('tabReadyForDelivery', Color(0xFF9C27B0)),
-    _TabMeta('tabTodayDeliveries', Color(0xFF34D399)),
+    _TabMeta('tabPending', AppColors.statusPending),
+    _TabMeta('tabReadyForDelivery', AppColors.statusReady),
+    _TabMeta('statusCompleted', AppColors.successColor),
   ];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() => setState(() {}));
-    Future.microtask(
-        () => Provider.of<OrderProvider>(context, listen: false).fetchOrders());
+    Future.microtask(() {
+      // Bind both live streams from the home screen so every module (orders,
+      // invoices, customer pickers) reflects new customers/orders immediately.
+      Provider.of<OrderProvider>(context, listen: false).bind();
+      Provider.of<ClientProvider>(context, listen: false).bindClients();
+    });
     searchController.addListener(() {
       setState(() => searchQuery = searchController.text.toLowerCase());
     });
@@ -61,11 +66,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       case 0:
         return p.getPendingOrders();
       case 1:
-        return p.getInProgressOrders();
+        return p.getReadyOrders();
       case 2:
-        return p.getReadyForDeliveryOrders();
-      case 3:
-        return p.getTodayDeliveries();
+        return p.getCompletedOrders();
       default:
         return [];
     }
@@ -77,7 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final accent = _tabs[_tabController.index].color;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FC),
+      backgroundColor: AppColors.scaffoldBackground,
       drawer: const CustomDrawer(),
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -85,8 +88,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         surfaceTintColor: Colors.transparent,
         leading: Builder(
           builder: (ctx) => IconButton(
-            icon: const HugeIcon(
-                icon: HugeIcons.strokeRoundedGridView,
+            icon: const Icon(SolarIconsOutline.hamburgerMenu,
                 color: AppColors.textColor),
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           ),
@@ -101,16 +103,14 @@ class _DashboardScreenState extends State<DashboardScreen>
           if (!isSearching) ...[
             IconButton(
               tooltip: l.analyticsTitle,
-              icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedAnalytics01,
+              icon: const Icon(SolarIconsOutline.chart,
                   color: AppColors.textColor,
                   size: 22),
               onPressed: () =>
                   Navigator.pushNamed(context, AppRoutes.ownerAnalytics),
             ),
             IconButton(
-              icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedSearch01,
+              icon: const Icon(SolarIconsOutline.magnifier,
                   color: AppColors.textColor,
                   size: 22),
               onPressed: () => setState(() => isSearching = true),
@@ -161,8 +161,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         backgroundColor: AppColors.primaryColor,
         elevation: 4,
         shape: const CircleBorder(),
-        child: const HugeIcon(
-            icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 24),
+        child: const Icon(SolarIconsOutline.addCircle, color: Colors.white, size: 24),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomNavBar(
@@ -177,9 +176,8 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget _buildTabBar(AppLocalizations l, Color accent) {
     final labels = [
       l.tabPending,
-      l.tabInProgress,
       l.tabReadyForDelivery,
-      l.tabTodayDeliveries,
+      l.statusCompleted,
     ];
     return Container(
       color: Colors.white,
@@ -213,16 +211,16 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Row(
         children: [
           _stripStat(p.pendingOrdersCount.toString(), l.tabPending,
-              const Color(0xFF2196F3)),
+              AppColors.statusPending),
           _stripDivider(),
-          _stripStat(p.inProgressOrdersCount.toString(), l.tabInProgress,
-              const Color(0xFFF59E0B)),
+          _stripStat(p.readyOrdersCount.toString(), l.tabReadyForDelivery,
+              AppColors.statusReady),
           _stripDivider(),
-          _stripStat(p.getReadyForDeliveryOrders().length.toString(),
-              l.tabReadyForDelivery, const Color(0xFF9C27B0)),
+          _stripStat(p.completedOrdersCount.toString(), l.statusCompleted,
+              AppColors.successColor),
           _stripDivider(),
           _stripStat(p.todayDeliveriesCount.toString(), l.tabTodayDeliveries,
-              const Color(0xFF34D399)),
+              AppColors.statusToday),
           const Spacer(),
           // All orders pill
           GestureDetector(
@@ -243,8 +241,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           fontSize: 11,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(width: 4),
-                  const HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowRight01,
+                  const Icon(SolarIconsOutline.altArrowRight,
                       color: Colors.white,
                       size: 13),
                 ],
@@ -289,13 +286,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       decoration: InputDecoration(
         hintText: l.searchOrders,
         hintStyle: AppTheme.subtitleStyle.copyWith(fontSize: 15),
-        prefixIcon: const HugeIcon(
-            icon: HugeIcons.strokeRoundedSearch01,
+        prefixIcon: const Icon(SolarIconsOutline.magnifier,
             color: Colors.grey,
             size: 20),
         suffixIcon: IconButton(
-          icon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedCancel01,
+          icon: const Icon(SolarIconsOutline.closeCircle,
               color: Colors.grey,
               size: 20),
           onPressed: () => setState(() {
@@ -322,15 +317,20 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     if (filtered.isEmpty) {
       return EmptyState(
-          icon: HugeIcons.strokeRoundedShoppingBag01, message: l.noOrders);
+          icon: SolarIconsOutline.bag, message: l.noOrders);
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(
-          AppDimens.gap16, AppDimens.gap12, AppDimens.gap16, 80),
-      itemCount: filtered.length,
-      itemBuilder: (ctx, i) =>
-          _DashboardOrderCard(order: filtered[i], accent: accentColor),
+    return AppRefreshView(
+      onRefresh: () =>
+          Provider.of<OrderProvider>(context, listen: false).refresh(),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+            AppDimens.gap16, AppDimens.gap12, AppDimens.gap16, 80),
+        itemCount: filtered.length,
+        itemBuilder: (ctx, i) =>
+            _DashboardOrderCard(order: filtered[i], accent: accentColor),
+      ),
     );
   }
 }
@@ -354,14 +354,31 @@ class _DashboardOrderCard extends StatelessWidget {
     required this.accent,
   });
 
+  /// Navigate to customer profile. Safe — does nothing if clientId is empty.
+  void _openCustomerProfile(BuildContext context) {
+    final clientId = order.clientId.trim();
+    if (clientId.isEmpty) return;
+
+    Provider.of<ClientProvider>(context, listen: false)
+        .fetchClientById(clientId);
+
+    Navigator.pushNamed(
+      context,
+      AppRoutes.customerdetailscreen,
+      arguments: {'clientId': clientId},
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final initial = order.userName.trim().isEmpty
         ? '?'
         : order.userName.trim()[0].toUpperCase();
+    final hasClientId = order.clientId.trim().isNotEmpty;
 
     return GestureDetector(
+      // ── Existing card-tap: opens OrderDetailsModel dialog ──
       onTap: () => showDialog(
         context: context,
         builder: (_) => OrderDetailsModel(order: order),
@@ -394,21 +411,31 @@ class _DashboardOrderCard extends StatelessWidget {
                   padding: const EdgeInsets.all(AppDimens.gap12),
                   child: Row(
                     children: [
-                      // Initial avatar
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: accent.withOpacity(0.10),
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusCard),
+                      // ── Avatar + name: tappable → customer profile ──
+                      GestureDetector(
+                        // Stop the outer GestureDetector from firing when
+                        // the owner taps on the avatar/name area.
+                        onTap: hasClientId
+                            ? () {
+                                // Absorb the event so the parent dialog
+                                // doesn't also open.
+                              }
+                            : null,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: accent.withOpacity(0.10),
+                            borderRadius:
+                                BorderRadius.circular(AppDimens.radiusCard),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(initial,
+                              style: AppTheme.headingStyle.copyWith(
+                                  fontSize: 18,
+                                  color: accent,
+                                  fontWeight: FontWeight.w700)),
                         ),
-                        alignment: Alignment.center,
-                        child: Text(initial,
-                            style: AppTheme.headingStyle.copyWith(
-                                fontSize: 18,
-                                color: accent,
-                                fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(width: AppDimens.gap12),
                       // Details
@@ -418,14 +445,30 @@ class _DashboardOrderCard extends StatelessWidget {
                           children: [
                             Row(
                               children: [
+                                // ── Customer name: tappable → profile ──
                                 Expanded(
-                                  child: Text(order.userName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.headingStyle.copyWith(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.textColor)),
+                                  child: GestureDetector(
+                                    onTap: hasClientId
+                                        ? () => _openCustomerProfile(context)
+                                        : null,
+                                    // Prevent card's onTap from triggering.
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Text(order.userName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTheme.headingStyle.copyWith(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: hasClientId
+                                                ? AppColors.primaryColor
+                                                : AppColors.textColor,
+                                            decoration: hasClientId
+                                                ? TextDecoration.underline
+                                                : TextDecoration.none,
+                                            decorationColor: AppColors
+                                                .primaryColor
+                                                .withOpacity(0.5))),
+                                  ),
                                 ),
                                 if (order.isUrgent)
                                   Container(
@@ -433,13 +476,13 @@ class _DashboardOrderCard extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: Colors.red.shade50,
+                                      color: AppColors.errorSurface,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text('Urgent',
                                         style: AppTheme.subtitleStyle.copyWith(
                                             fontSize: 9,
-                                            color: Colors.red,
+                                            color: AppColors.errorColor,
                                             fontWeight: FontWeight.w700)),
                                   ),
                               ],
@@ -453,8 +496,7 @@ class _DashboardOrderCard extends StatelessWidget {
                             Row(
                               children: [
                                 // Due date
-                                HugeIcon(
-                                    icon: HugeIcons.strokeRoundedCalendar01,
+                                Icon(SolarIconsOutline.calendar,
                                     size: 11,
                                     color: AppColors.subtitleColor),
                                 const SizedBox(width: 3),
@@ -478,10 +520,9 @@ class _DashboardOrderCard extends StatelessWidget {
                       // Arrow
                       Padding(
                         padding: const EdgeInsets.only(left: 8),
-                        child: HugeIcon(
-                          icon: Directionality.of(context) == TextDirection.rtl
-                              ? HugeIcons.strokeRoundedArrowLeft01
-                              : HugeIcons.strokeRoundedArrowRight01,
+                        child: Icon(Directionality.of(context) == TextDirection.rtl
+                              ? SolarIconsOutline.altArrowLeft
+                              : SolarIconsOutline.altArrowRight,
                           size: 16,
                           color: AppColors.subtitleColor,
                         ),

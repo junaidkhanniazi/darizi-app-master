@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
-import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 
@@ -9,7 +8,7 @@ import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 /// Callers always pass an already-localized [message] (e.g. `l.noOrders`) so
 /// localization is preserved. Uses only existing palette colors.
 class EmptyState extends StatelessWidget {
-  final HugeIconData icon;
+  final IconData icon;
   final String message;
 
   const EmptyState({
@@ -26,7 +25,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HugeIcon(icon: icon, size: 56, color: AppColors.subtitleColor),
+            Icon(icon, size: 56, color: AppColors.subtitleColor),
             const SizedBox(height: AppDimens.gap16),
             Text(
               message,

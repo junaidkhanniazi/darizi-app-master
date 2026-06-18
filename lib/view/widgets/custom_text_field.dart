@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
 import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 
@@ -64,7 +65,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       TextSpan(
                         text: ' *',
                         style: AppTheme.subtitleStyle.copyWith(
-                          color: Colors.red,
+                          color: AppColors.errorColor,
                           fontSize: 16,
                         ),
                       ),
@@ -93,7 +94,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
               prefixIcon: widget.prefixIcon,
               suffixIcon: widget.isPassword
                   ? IconButton(
-                      icon: HugeIcon(icon: _obscureText ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
+                      icon: Icon(_obscureText ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
                         color: Colors.grey,
                       ),
                       onPressed: () {

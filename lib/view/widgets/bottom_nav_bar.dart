@@ -25,20 +25,20 @@ class CustomNavBar extends StatelessWidget {
     return BottomAppBar(
       shape: const CircularNotchedRectangle(),
       notchMargin: 8.0,
-      color: const Color(0xFFF5F5F5),
+      color: AppColors.scaffoldBackground,
       elevation: 6.0,
       child: SizedBox(
         height: 64,
         child: Row(
           children: [
-            _navItem(context, index: 0, icon: HugeIcons.strokeRoundedShoppingBag01, label: l.navOrders),
+            _navItem(context, index: 0, icon: SolarIconsOutline.bag, label: l.navOrders),
             _navItem(context,
-                index: 1, icon: HugeIcons.strokeRoundedUser, label: l.navCustomers),
+                index: 1, icon: SolarIconsOutline.user, label: l.navCustomers),
             const SizedBox(width: 48), // notch for the center FAB
             _navItem(context,
-                index: 2, icon: HugeIcons.strokeRoundedInvoice01, label: l.navInvoice),
+                index: 2, icon: SolarIconsOutline.billList, label: l.navInvoice),
             _navItem(context,
-                index: 3, icon: HugeIcons.strokeRoundedUser, label: l.navProfile),
+                index: 3, icon: SolarIconsOutline.user, label: l.navProfile),
           ],
         ),
       ),
@@ -66,7 +66,7 @@ class CustomNavBar extends StatelessWidget {
   Widget _navItem(
     BuildContext context, {
     required int index,
-    required HugeIconData icon,
+    required IconData icon,
     required String label,
   }) {
     final bool isSelected = currentIndex == index;
@@ -93,7 +93,7 @@ class CustomNavBar extends StatelessWidget {
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppDimens.radiusPill),
               ),
-              child: HugeIcon(icon: icon, size: 22, color: color),
+              child: Icon(icon, size: 22, color: color),
             ),
             const SizedBox(height: 2),
             Text(

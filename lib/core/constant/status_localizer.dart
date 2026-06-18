@@ -6,26 +6,18 @@ import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 /// text shown to the user is translated.
 String localizedOrderStatus(BuildContext context, String status) {
   final l = AppLocalizations.of(context);
+  // Collapse every stored/legacy value into the canonical 3-stage workflow
+  // (Pending → Ready → Completed) so the UI never shows the old sprawl.
   switch (status.toLowerCase().trim()) {
-    case 'received':
-    case 'pending':
-      return l.statusReceived;
-    case 'active':
-    case 'in progress':
-      return l.statusActive;
-    case 'stitching':
-      return l.statusStitching;
+    case 'completed':
+    case 'delivered':
+      return l.statusCompleted;
     case 'ready':
     case 'ready for delivery':
       return l.statusReady;
-    case 'upcoming':
-      return l.statusUpcoming;
-    case 'past due':
-      return l.statusPastDue;
-    case 'completed':
-      return l.statusCompleted;
     default:
-      return status;
+      // received, active, stitching, upcoming, past due, in progress, pending…
+      return l.statusPending;
   }
 }
 
