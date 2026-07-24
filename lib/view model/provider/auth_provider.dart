@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
 import 'package:tailor_managment_system/model/user_model.dart';
 import 'package:tailor_managment_system/view%20model/services/auth_services.dart';
 
@@ -102,7 +103,7 @@ class AuthProvider with ChangeNotifier {
         Navigator.pushReplacementNamed(context, AppRoutes.login);
       }
     } catch (e) {
-      showToast("Error during sign-up: ${e.toString()}");
+      showToast(friendlyError(e));
     } finally {
       _setLoading(false);
     }
@@ -203,7 +204,7 @@ class AuthProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      showToast("Error during subscription purchase: ${e.toString()}");
+      showToast(friendlyError(e));
     } finally {
       _setLoading(false);
     }
@@ -233,7 +234,7 @@ class AuthProvider with ChangeNotifier {
       }
     } catch (e) {
       // Any error during upload
-      showToast(" Error saving receipt: ${e.toString()}", isSuccess: false);
+      showToast(friendlyError(e), isSuccess: false);
       print("Error saving receipt in database: ${e.toString()}");
     } finally {
       _setLoading(false);
@@ -301,7 +302,7 @@ class AuthProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      showToast("Error during sign-in: ${e.toString()}");
+      showToast(friendlyError(e));
     } finally {
       _setLoading(false);
     }
@@ -313,7 +314,7 @@ class AuthProvider with ChangeNotifier {
       await _authService.resetPassword(email);
       showToast("Password reset email sent. Check your inbox.");
     } catch (e) {
-      showToast("Error sending password reset email: ${e.toString()}");
+      showToast(friendlyError(e));
     }
   }
 
@@ -340,7 +341,7 @@ class AuthProvider with ChangeNotifier {
       showToast("Logged out successfully!");
       Navigator.pushReplacementNamed(context, AppRoutes.login);
     } catch (e) {
-      showToast("Error during logout: ${e.toString()}");
+      showToast(friendlyError(e));
     }
   }
 
@@ -360,6 +361,7 @@ class AuthProvider with ChangeNotifier {
   Future<void> updateUserDetails({
     String? shopName,
     String? shopAddress,
+    String? shopTagline,
     String? email,
     required BuildContext context, // Added BuildContext here for navigation
   }) async {
@@ -370,10 +372,13 @@ class AuthProvider with ChangeNotifier {
 
     _setLoading(true);
     try {
-      // Update user with provided fields, default will be current values
+      // Update user with provided fields, default will be current values.
+      // shopTagline is passed through as-is (including an empty string) so the
+      // owner can clear it; null means "leave unchanged".
       final updatedUser = _currentUser!.copyWith(
         shopName: shopName ?? _currentUser!.shopName,
         shopAddress: shopAddress ?? _currentUser!.shopAddress,
+        shopTagline: shopTagline ?? _currentUser!.shopTagline,
         email: email ?? _currentUser!.email,
       );
 
@@ -390,7 +395,7 @@ class AuthProvider with ChangeNotifier {
       // Navigate back to the PersonalProfileScreen after successful update
       Navigator.pushReplacementNamed(context, AppRoutes.profilescreen);
     } catch (e) {
-      showToast("Error updating details: ${e.toString()}");
+      showToast(friendlyError(e));
     } finally {
       _setLoading(false);
     }
@@ -416,7 +421,7 @@ class AuthProvider with ChangeNotifier {
       Navigator.pushReplacementNamed(
           context, AppRoutes.dashboard); // You can customize this navigation
     } catch (e) {
-      showToast("Error changing password: ${e.toString()}");
+      showToast(friendlyError(e));
     } finally {
       _setLoading(false);
     }
@@ -441,7 +446,7 @@ class AuthProvider with ChangeNotifier {
 
       // 🛠 Safe Navigation (use root navigator)
     } catch (e) {
-      showToast("Error deleting account: ${e.toString()}");
+      showToast(friendlyError(e));
     }
   }
 }

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
 import 'package:tailor_managment_system/model/user_model.dart';
 // import 'package:cloud_firestore/cloud_firestore.dart';
 // import 'package:intl/intl.dart'; // To handle date formatting
@@ -147,7 +148,7 @@ class AuthService {
 
       return userModel;
     } catch (e) {
-      throw Exception("Error during signup: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 
@@ -216,21 +217,11 @@ class AuthService {
         Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
         return UserModel.fromJson(userData);
       } else {
-        throw Exception("User data not found in Firestore.");
+        throw const AppException(
+            "We couldn't find your account details. Please try again.");
       }
-    } on FirebaseAuthException catch (e) {
-      String message = "";
-      if (e.code == 'user-not-found') {
-        message = "No user found for that email.";
-      } else if (e.code == 'wrong-password') {
-        message = "Incorrect password.";
-      } else {
-        message = e.message ?? "Login failed.";
-      }
-      Fluttertoast.showToast(msg: message);
-      return null;
     } catch (e) {
-      Fluttertoast.showToast(msg: "Error during sign-in: ${e.toString()}");
+      Fluttertoast.showToast(msg: friendlyError(e));
       return null;
     }
   }
@@ -494,7 +485,7 @@ class AuthService {
         return null; // User does not exist in Firestore
       }
     } catch (e) {
-      throw Exception("Error fetching user data: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 
@@ -512,7 +503,7 @@ class AuthService {
       print("✅ User details updated successfully in Firestore.");
     } catch (e) {
       print("❌ Failed to update user details: ${e.toString()}");
-      throw Exception("Failed to update user details: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 
@@ -521,7 +512,7 @@ class AuthService {
     try {
       await _auth.sendPasswordResetEmail(email: email);
     } catch (e) {
-      throw Exception("Error sending password reset email: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 
@@ -536,7 +527,7 @@ class AuthService {
       User? user = _auth.currentUser;
 
       if (user == null) {
-        throw Exception("No user logged in");
+        throw const AppException("Please log in to continue.");
       }
 
       // Re-authenticate the user with their current password (never logged).
@@ -553,7 +544,7 @@ class AuthService {
       await user.updatePassword(newPassword);
     } catch (e) {
       print("Error changing password: ${e.toString()}");
-      throw Exception("Error changing password: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 
@@ -562,7 +553,7 @@ class AuthService {
     try {
       await _auth.signOut();
     } catch (e) {
-      throw Exception("Error during logout: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 
@@ -575,7 +566,7 @@ class AuthService {
       User? user = _auth.currentUser;
 
       if (user == null) {
-        throw Exception("No user logged in");
+        throw const AppException("Please log in to continue.");
       }
 
       // 🔑 Re-authenticate with provided password
@@ -592,7 +583,7 @@ class AuthService {
       print("✅ Account deleted successfully.");
     } catch (e) {
       print("❌ Error deleting account: $e");
-      throw Exception("Error deleting account: ${e.toString()}");
+      throw AppException(friendlyError(e));
     }
   }
 }

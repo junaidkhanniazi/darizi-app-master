@@ -213,6 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 24),
               CustomButton(
                 text: isLoading ? l.loggingIn : l.loginButton,
+                isLoading: isLoading,
                 onPressed: () {
                   if (!isLoading) {
                     _onLoginPressed(context);

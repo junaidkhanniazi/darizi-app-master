@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -17,6 +18,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/core/constant/app_branding.dart';
 import 'package:tailor_managment_system/core/services/whatsapp_share.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
+import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:tailor_managment_system/core/constant/plan_limits.dart';
 import 'package:tailor_managment_system/model/client_model.dart';
@@ -102,7 +105,8 @@ class ClientProvider with ChangeNotifier {
       }
     } catch (e) {
       _clientList = [];
-      showToast("Error fetching clients: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not load customers. Please try again."),
+          isSuccess: false);
     }
 
     _isLoading = false;
@@ -192,7 +196,8 @@ class ClientProvider with ChangeNotifier {
         }).toList();
       }
     } catch (e) {
-      showToast("Error fetching orders: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not load orders. Please try again."),
+          isSuccess: false);
     }
 
     return orders;
@@ -224,7 +229,8 @@ class ClientProvider with ChangeNotifier {
 
       return measurementRef.id;
     } catch (e) {
-      showToast("Error saving measurement: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not save measurement. Please try again."),
+          isSuccess: false);
       return null;
     }
   }
@@ -564,8 +570,8 @@ class ClientProvider with ChangeNotifier {
         dueAmount,
         deliveryDate,
         specialInstructions,
-        shopName,
         clothingType,
+        shopName,
       );
 
       showToast("Client, Measurement & Order saved!", isSuccess: true);
@@ -576,13 +582,19 @@ class ClientProvider with ChangeNotifier {
 
       notifyListeners();
 
+      // Force the orders to resync BEFORE navigating so the new order is already
+      // in the list when the dashboard builds (no app restart needed), even if
+      // the live stream had gone stale.
+      await Provider.of<OrderProvider>(context, listen: false).refresh();
+
       Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
     } catch (e) {
       _isLoading = false;
 
       notifyListeners();
 
-      showToast("Error saving client: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not save customer. Please try again."),
+          isSuccess: false);
     }
   }
 
@@ -607,7 +619,8 @@ class ClientProvider with ChangeNotifier {
         showToast("Client not found!", isSuccess: false);
       }
     } catch (e) {
-      showToast("Error fetching client: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not load customer. Please try again."),
+          isSuccess: false);
     }
 
     _isLoading = false;
@@ -631,7 +644,8 @@ class ClientProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      showToast("Error updating client: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not update customer. Please try again."),
+          isSuccess: false);
     }
   }
 
@@ -680,7 +694,7 @@ class ClientProvider with ChangeNotifier {
 
       return [];
     } catch (e) {
-      throw Exception('Failed to fetch clients: $e');
+      throw AppException(friendlyError(e, fallback: "Could not load customers. Please try again."));
     }
   }
 
@@ -726,9 +740,18 @@ class ClientProvider with ChangeNotifier {
       for (var orderDoc in orderSnapshot.docs) {
         final orderData = orderDoc.data();
 
+        // An invoice bills only what is STILL OWED. Skip fully-paid orders
+        // (due <= 0) and completed orders (settled on handover), so a paid
+        // order never appears as a zero-balance line nor inflates the totals.
+        final double due = (orderData['dueAmount'] ?? 0).toDouble();
+        final String status = (orderData['status'] ?? '').toString().toLowerCase().trim();
+        if (due <= 0 || status == 'completed') continue;
+
         invoiceItems.add({
           'invoiceNumber': nextInvoiceNumber,
           'orderId': orderDoc.id,
+          // Delivery/due date captured when the order was created (dd-MM-yyyy).
+          'dueDate': (orderData['dueDate'] ?? '').toString(),
           'desc': {
             'value': orderData['clothingType'] ?? '',
             'isEditing': false,
@@ -920,7 +943,8 @@ class ClientProvider with ChangeNotifier {
         filename: 'Invoice_$invoiceNumber.pdf',
       );
     } catch (e) {
-      showToast("Could not share invoice: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not share invoice. Please try again."),
+          isSuccess: false);
     }
   }
 
@@ -1016,7 +1040,9 @@ class ClientProvider with ChangeNotifier {
         showToast(result.message!, isSuccess: false);
       }
     } catch (e) {
-      showToast("Could not share invoice on WhatsApp: $e", isSuccess: false);
+      showToast(
+          friendlyError(e, fallback: "Could not share invoice on WhatsApp. Please try again."),
+          isSuccess: false);
     }
   }
 
@@ -1151,10 +1177,41 @@ class ClientProvider with ChangeNotifier {
     final balanceColor = isPaid ? green : orange;
     final balanceBg = isPaid ? greenLight : orangeLight;
 
-    // ── Shop name (from branding prefs if available) ─────────────────────────
-    final shopName = prefs.getString('shop_name') ?? 'My Shop';
+    // ── Shop name + tagline (from the cached signed-in user) ─────────────────
+    // AuthProvider persists the user (incl. shopName / shopTagline) under
+    // 'currentUser', updated on login and profile edits — so the invoice always
+    // reflects what the owner entered/edited, with no restart.
+    String shopName = 'My Shop';
+    String shopTagline = 'Professional Stitching Services';
+    final cachedUser = prefs.getString('currentUser');
+    if (cachedUser != null) {
+      try {
+        final m = jsonDecode(cachedUser) as Map<String, dynamic>;
+        final sn = (m['shopName'] ?? '').toString().trim();
+        if (sn.isNotEmpty) shopName = sn;
+        final tg = (m['shopTagline'] ?? '').toString().trim();
+        if (tg.isNotEmpty) shopTagline = tg;
+      } catch (_) {/* fall back to defaults */}
+    }
     final shopInitial =
         shopName.trim().isNotEmpty ? shopName.trim()[0].toUpperCase() : 'S';
+
+    // Representative due date = latest delivery date among the invoice's orders.
+    DateTime? latestDue;
+    for (final item in invoice.items) {
+      final parts = (item['dueDate'] ?? '').toString().trim().split('-');
+      if (parts.length != 3) continue;
+      final d = int.tryParse(parts[0]);
+      final mo = int.tryParse(parts[1]);
+      final y = int.tryParse(parts[2]);
+      if (d == null || mo == null || y == null) continue;
+      final parsed = DateTime(y, mo, d);
+      if (latestDue == null || parsed.isAfter(latestDue)) latestDue = parsed;
+    }
+    final dueStr = latestDue != null
+        ? '${latestDue.day.toString().padLeft(2, '0')} '
+            '${_monthAbbr(latestDue.month)} ${latestDue.year}'
+        : lbl['dueOnReceipt']!;
 
     final pdf = pw.Document();
 
@@ -1220,7 +1277,7 @@ class ClientProvider with ChangeNotifier {
                                 ),
                                 pw.SizedBox(height: 2),
                                 pw.Text(
-                                  'Professional Stitching Services',
+                                  shopTagline,
                                   style: pw.TextStyle(
                                     font: bodyFont,
                                     fontSize: 9,
@@ -1281,8 +1338,8 @@ class ClientProvider with ChangeNotifier {
                               _pdfHeaderMeta(
                                   lbl['date']!, dateStr, bodyFont, boldFont),
                               pw.SizedBox(height: 3),
-                              _pdfHeaderMeta(lbl['due']!, lbl['dueOnReceipt']!,
-                                  bodyFont, boldFont),
+                              _pdfHeaderMeta(
+                                  lbl['due']!, dueStr, bodyFont, boldFont),
                             ],
                           ),
                         ],
@@ -1742,7 +1799,8 @@ class ClientProvider with ChangeNotifier {
         return null;
       }
     } catch (e) {
-      showToast("Error fetching client: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not load customer. Please try again."),
+          isSuccess: false);
       return null;
     }
   }

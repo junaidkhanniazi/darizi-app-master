@@ -184,9 +184,14 @@ class OrderProvider with ChangeNotifier {
   /// Start (or re-start, after a user switch) the live orders stream. Idempotent
   /// — safe to call from every screen's initState. Once bound, creating a
   /// customer/order or changing an order status updates the UI with no restart.
-  void bind() {
+  ///
+  /// Pass [force] to tear down and resubscribe even when already bound to the
+  /// same user. Firestore snapshot streams terminate on a transient error, so a
+  /// forced rebind is how we heal a silently-dead stream (and immediately pull a
+  /// fresh snapshot) without an app restart.
+  void bind({bool force = false}) {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (_bound && _boundUid == uid) return;
+    if (!force && _bound && _boundUid == uid) return;
     _sub?.cancel();
     _bound = true;
     _boundUid = uid;
@@ -205,13 +210,16 @@ class OrderProvider with ChangeNotifier {
     );
   }
 
-  /// Pull-to-refresh affordance. The stream already keeps data live, so this is
-  /// a best-effort re-sync (and a one-shot fallback if the stream isn't bound).
+  /// Force a full re-sync. Used by pull-to-refresh and right after creating an
+  /// order so the new order shows immediately.
+  ///
+  /// Belt-and-suspenders: we FIRST re-establish the live stream (heals a stream
+  /// that silently died on a transient Firestore error), then do a definitive
+  /// one-shot [fetchOrders] read. The one-shot read is the same query a fresh
+  /// app launch uses, so it is guaranteed to surface just-created orders even if
+  /// the fan-out stream missed the emission — no app restart needed.
   Future<void> refresh() async {
-    if (_bound) {
-      bind();
-      return;
-    }
+    bind(force: true);
     await fetchOrders();
   }
 

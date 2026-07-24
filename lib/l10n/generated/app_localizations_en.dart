@@ -166,6 +166,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopAddressHint => 'Enter your Shop Address';
 
   @override
+  String get shopTaglineLabel => 'Shop Tagline';
+
+  @override
+  String get shopTaglineHint => 'e.g. Professional Stitching Services';
+
+  @override
   String get confirmPasswordLabel => 'Confirm Password';
 
   @override
@@ -424,6 +430,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takePhoto => 'Take a Photo';
 
   @override
+  String get removePhoto => 'Remove Photo';
+
+  @override
   String get customersTitle => 'Customers';
 
   @override
@@ -440,6 +449,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editCustomer => 'Edit Customer';
+
+  @override
+  String get addNewOrder => 'Add New Order';
+
+  @override
+  String get invoiceNothingDue =>
+      'All orders are paid — nothing due to invoice.';
 
   @override
   String get errEnterCustomerName => 'Please enter the customer name';

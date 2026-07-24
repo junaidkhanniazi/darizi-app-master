@@ -69,8 +69,13 @@ Key Firestore collections:
 
 ⚠️ Legacy: `view model/services/client_service.dart` uses **Firebase Realtime Database** (`FirebaseDatabase.instance.ref("clients")`), and large blocks of `client_provider.dart` are commented-out RTDB code. The **active** `ClientProvider` path uses Firestore. Treat `ClientService`/RTDB as dead code unless you confirm a live caller.
 
+### Clothing / measurement taxonomy
+`model/clothing/clothing_schema.dart` is a **storage-agnostic, pure-Dart** (no Flutter imports) schema for the measurement catalog. Every field has a **stable snake_case key** (`ClothingField.key`); measurements are persisted keyed by this id, **not** by the English label, so adding/changing a language never breaks stored data. Display labels are carried inline as `LocalizedText {en, ur}` (with English fallback) rather than in the ARB files, keeping the taxonomy self-contained and Firestore-portable (today a Dart `const`; later hydratable from a `clothing_types` collection). `FieldKind` = `measurement | choice | boolean | notes`.
+
 ### Subscription gating
 Login flow lives in `AuthProvider.checkLoginStatus`: admins go straight to the admin dashboard; clients are routed by subscription status. Free plan = `planPrice`/price `"0"` → auto-active; paid plans start `pending` until an admin approves an uploaded receipt. Plan durations map to expiry days in `AuthService.getExpiryDate`.
+
+**Plan limits** (`core/constant/plan_limits.dart`): all tiers expose the same features and differ ONLY by how many customers a shop may create. `customerLimitForPlan(planName)` (case-insensitive, keyed by plan *name* — not the Firestore `customerLimit` field) is the single source of truth for enforcement, deliberately so a renamed/mis-edited plan document can't silently grant unlimited customers. Unknown names fall back to the Free limit (fail-safe); `enterprise`/`custom` return `kUnlimitedCustomers`.
 
 ### PDF / printing
 Invoices and receipts are generated with the `pdf` + `printing` packages (see `invoice/` and `receipts/` screens). Footer/company text comes from `AppBranding` (`core/constant/app_branding.dart`). The shop logo is managed by `ShopBrandingProvider`, which stores the image as a **local file path** (mirroring the `profileImgUrl` pattern) — cached in `SharedPreferences` (`shop_logo_path`) and persisted to Firestore `users/{uid}.shopLogoPath`; no Firebase Storage is used.

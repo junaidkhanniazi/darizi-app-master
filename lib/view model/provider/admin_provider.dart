@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
 import 'package:tailor_managment_system/model/subscription_model.dart';
 import 'package:tailor_managment_system/model/user_model.dart';
 import 'package:tailor_managment_system/model/user_subscription_model.dart';
@@ -268,7 +269,8 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       _isLoading = false;
       notifyListeners();
-      showToast("Error saving subscription: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not save subscription. Please try again."),
+          isSuccess: false);
     }
   }
 
@@ -316,7 +318,8 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       _isLoading = false;
       notifyListeners();
-      showToast("Error Deletion subscription: $e", isSuccess: false);
+      showToast(friendlyError(e, fallback: "Could not delete subscription. Please try again."),
+          isSuccess: false);
       print('❌❌❌❌❌❌❌❌❌Error Deletion subscription: $e');
     }
   }
@@ -356,7 +359,7 @@ class AdminProvider with ChangeNotifier {
       showToast("Client deleted successfully.", isSuccess: true);
       Navigator.pushReplacementNamed(context, AppRoutes.userDetails);
     } catch (e) {
-      showToast("Error in deleteAndBackupClient: $e");
+      showToast(friendlyError(e, fallback: "Could not delete customer. Please try again."));
     } finally {
       setLoading(false);
       notifyListeners();
@@ -436,7 +439,7 @@ class AdminProvider with ChangeNotifier {
           context, AppRoutes.subscriptonRequestScreen);
       notifyListeners();
     } catch (error) {
-      showToast('❌ Subscription approved failed : $error');
+      showToast(friendlyError(error, fallback: 'Could not approve subscription. Please try again.'));
       print("Error approving subscription: $error");
     }
   }

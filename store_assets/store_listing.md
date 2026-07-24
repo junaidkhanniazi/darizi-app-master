@@ -18,10 +18,10 @@ Run your entire tailoring business from your phone. Assan Tailor is an all-in-on
 Whether you run a one-person stitching unit or a busy tailor shop with hundreds of customers, Assan Tailor keeps your orders, clients, and cash organized so you can focus on your craft.
 
 ★ ORDER MANAGEMENT
-• Create and track stitching orders from cutting to delivery
-• Smart tabs for Active, Past Due, Upcoming and Completed orders
+• Create stitching orders and move them through your workflow
+• Smart tabs for Pending, Ready and Completed orders
 • Mark urgent orders so nothing slips through
-• Order status timeline: Received → Stitching → Ready → Delivered
+• Simple order workflow: Pending → Ready → Completed
 • Search any order instantly by customer or order number
 
 ★ CUSTOMER MANAGEMENT
@@ -30,10 +30,10 @@ Whether you run a one-person stitching unit or a busy tailor shop with hundreds 
 • See each customer's past orders and pending balance at a glance
 
 ★ DIGITAL MEASUREMENTS
-• Save body measurements once and reuse them on every order
+• Record body measurements digitally with every stitching order
 • Ready-made measurement fields for Shalwar Kameez, Kurta, Suits, Coat, Sherwani and more
-• Separate profiles for Men, Women and Kids
-• Never re-measure a returning customer again
+• Garment types for Men, Women and Kids
+• View a customer's saved measurements any time from their profile
 
 ★ PROFESSIONAL PDF INVOICES & RECEIPTS
 • Generate clean, branded PDF invoices in one tap
@@ -42,8 +42,8 @@ Whether you run a one-person stitching unit or a busy tailor shop with hundreds 
 
 ★ PAYMENTS & EARNINGS
 • Track advance payments, balance dues and total amounts automatically
-• See how much you've received and what's still pending
-• Keep your shop's daily and monthly earnings under control
+• See how much you've collected and what's still outstanding
+• Keep your shop's earnings and dues under control
 
 ★ DASHBOARD & GROWTH
 • A clear dashboard of your whole workshop at a glance

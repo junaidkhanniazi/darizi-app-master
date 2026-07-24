@@ -75,7 +75,10 @@ class _NewClientScreenState extends State<NewClientScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.clientId != null ? l.editCustomer : l.addNewCustomer,
+          // When opened with an existing clientId, this screen is used to add
+          // ANOTHER order for that customer (multiple orders per customer), so
+          // their details are prefilled and locked and only the garment differs.
+          widget.clientId != null ? l.addNewOrder : l.addNewCustomer,
           style: AppTheme.headingStyle.copyWith(color: AppColors.textColor),
         ),
         centerTitle: true,
@@ -94,6 +97,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
                       label: l.customerNameLabel,
                       hint: l.customerNameHint,
                       controller: nameController,
+                      readOnly: widget.clientId != null,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return l.errEnterCustomerName;
@@ -107,6 +111,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
                       hint: l.phoneNumberHint,
                       controller: phoneController,
                       keyboardType: TextInputType.phone,
+                      readOnly: widget.clientId != null,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return l.errEnterPhone;
@@ -122,6 +127,7 @@ class _NewClientScreenState extends State<NewClientScreen> {
                       label: l.addressLabel,
                       hint: l.addressHint,
                       controller: addressController,
+                      readOnly: widget.clientId != null,
                     ),
                     const SizedBox(height: 16),
                     _buildGenderSelector(),

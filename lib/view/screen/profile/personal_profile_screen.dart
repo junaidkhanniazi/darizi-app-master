@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:tailor_managment_system/core/constant/app_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
-import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
@@ -23,6 +22,7 @@ class PersonalProfileScreen extends StatefulWidget {
 class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
   late TextEditingController shopNameController;
   late TextEditingController shopAddressController;
+  late TextEditingController shopTaglineController;
   late TextEditingController emailController;
   File? _profileImage;
 
@@ -40,6 +40,8 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
     shopNameController = TextEditingController(text: user?.shopName ?? "");
     shopAddressController =
         TextEditingController(text: user?.shopAddress ?? "");
+    shopTaglineController =
+        TextEditingController(text: user?.shopTagline ?? "");
     emailController = TextEditingController(text: user?.email ?? "");
   }
 
@@ -112,10 +114,14 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
               backgroundColor: Colors.white,
               child: CircleAvatar(
                 radius: 35,
-                backgroundImage: _profileImage != null
-                    ? FileImage(_profileImage!) // ✅ Load from local storage
-                    : const AssetImage(Assetspath.logo)
-                        as ImageProvider, // ✅ Default Image
+                backgroundColor: AppColors.primaryColor.withOpacity(0.12),
+                backgroundImage:
+                    _profileImage != null ? FileImage(_profileImage!) : null,
+                // No photo → clean person-icon placeholder (not the app logo).
+                child: _profileImage == null
+                    ? const Icon(SolarIconsOutline.user,
+                        size: 34, color: AppColors.primaryColor)
+                    : null,
               ),
             ),
             const SizedBox(height: 24),
@@ -138,6 +144,15 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
             ),
             const SizedBox(height: 16),
 
+            // Shop Tagline Field (shown under the shop name on invoices)
+            CustomTextField(
+              controller: shopTaglineController,
+              label: l.shopTaglineLabel,
+              hint: l.shopTaglineHint,
+              prefixIcon: const Icon(SolarIconsOutline.pen),
+            ),
+            const SizedBox(height: 16),
+
             // Email Field
             CustomTextField(
               controller: emailController,
@@ -150,7 +165,9 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
             // Update Button
             CustomButton(
               text: authProvider.isLoading ? l.updating : l.updateProfile,
+              isLoading: authProvider.isLoading,
               onPressed: () {
+                if (authProvider.isLoading) return;
                 authProvider.updateUserDetails(
                   shopName: shopNameController.text.isNotEmpty
                       ? shopNameController.text
@@ -158,6 +175,8 @@ class _PersonalProfileScreenState extends State<PersonalProfileScreen> {
                   shopAddress: shopAddressController.text.isNotEmpty
                       ? shopAddressController.text
                       : null,
+                  // Passed as-is (incl. empty) so the owner can clear it.
+                  shopTagline: shopTaglineController.text.trim(),
                   email: emailController.text.isNotEmpty
                       ? emailController.text
                       : null,

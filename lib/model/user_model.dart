@@ -7,6 +7,7 @@ class UserModel {
   // NOTE: passwords are NEVER stored in Firestore. Firebase Auth is the sole
   // credential store. Do not reintroduce a password field here.
   String? shopAddress; // Shop Address
+  String? shopTagline; // Short tagline shown under the shop name on invoices
   String? profileImgUrl; // Profile Image URL (nullable)
   bool? isTermsAccepted; // Checkbox for Terms of Service
   String? role; // User role: 'admin', 'client', etc.
@@ -20,6 +21,7 @@ class UserModel {
     required this.shopName,
     required this.email,
     this.shopAddress,
+    this.shopTagline,
     this.profileImgUrl,
     this.isTermsAccepted,
     this.role = 'client', // Default role is client
@@ -35,6 +37,7 @@ class UserModel {
       'shopName': shopName,
       'email': email,
       'shopAddress': shopAddress,
+      'shopTagline': shopTagline,
       'profileImgUrl': profileImgUrl,
       'isTermsAccepted': isTermsAccepted,
       'role': role,
@@ -51,6 +54,7 @@ class UserModel {
       shopName: json['shopName'],
       email: json['email'],
       shopAddress: json['shopAddress'],
+      shopTagline: json['shopTagline'],
       profileImgUrl: json['profileImgUrl'],
       isTermsAccepted: json['isTermsAccepted'],
       role: json['role'],
@@ -71,6 +75,7 @@ class UserModel {
     String? shopName,
     String? email,
     String? shopAddress,
+    String? shopTagline,
     String? profileImgUrl,
     bool? isTermsAccepted,
     String? role,
@@ -83,6 +88,7 @@ class UserModel {
       shopName: shopName ?? this.shopName,
       email: email ?? this.email,
       shopAddress: shopAddress ?? this.shopAddress,
+      shopTagline: shopTagline ?? this.shopTagline,
       profileImgUrl: profileImgUrl ?? this.profileImgUrl,
       isTermsAccepted: isTermsAccepted ?? this.isTermsAccepted,
       role: role ?? this.role,

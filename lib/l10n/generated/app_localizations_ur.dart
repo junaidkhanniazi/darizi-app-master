@@ -166,6 +166,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get shopAddressHint => 'اپنی دکان کا پتہ درج کریں';
 
   @override
+  String get shopTaglineLabel => 'دکان کا ٹیگ لائن';
+
+  @override
+  String get shopTaglineHint => 'مثلاً پروفیشنل سلائی سروسز';
+
+  @override
   String get confirmPasswordLabel => 'پاس ورڈ کی تصدیق کریں';
 
   @override
@@ -423,6 +429,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get takePhoto => 'تصویر کھینچیں';
 
   @override
+  String get removePhoto => 'تصویر ہٹائیں';
+
+  @override
   String get customersTitle => 'گاہک';
 
   @override
@@ -439,6 +448,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get editCustomer => 'گاہک میں ترمیم کریں';
+
+  @override
+  String get addNewOrder => 'نیا آرڈر شامل کریں';
+
+  @override
+  String get invoiceNothingDue =>
+      'تمام آرڈرز ادا ہو چکے ہیں — کوئی بقایا رقم نہیں۔';
 
   @override
   String get errEnterCustomerName => 'براہِ کرم گاہک کا نام درج کریں';

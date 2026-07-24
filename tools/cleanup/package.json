@@ -1,0 +1,14 @@
+{
+  "name": "darizi-db-cleanup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One-off script to purge all users except a test user and super admin.",
+  "scripts": {
+    "dry-run": "node cleanup_users.js",
+    "live": "node cleanup_users.js --live",
+    "seed-admin": "node seed_admin.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

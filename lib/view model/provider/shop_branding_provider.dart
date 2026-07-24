@@ -9,6 +9,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
 
 /// Manages shop logo upload and branding data used across invoice screens
 /// and PDF generation.
@@ -86,9 +87,26 @@ class ShopBrandingProvider with ChangeNotifier {
 
     try {
       // Copy to app documents directory so the path survives cache clears.
+      // IMPORTANT: use a UNIQUE filename each time. Reusing the same path
+      // (shop_logo.png) meant Flutter's image cache — keyed by file path — kept
+      // serving the OLD bytes, so an updated logo only appeared after an app
+      // restart. A fresh path forces every Image.file/PDF read to reload.
       final appDir = await getApplicationDocumentsDirectory();
-      final dest = '${appDir.path}/shop_logo.png';
+      final dest =
+          '${appDir.path}/shop_logo_${DateTime.now().millisecondsSinceEpoch}.png';
       final destFile = await File(picked.path).copy(dest);
+
+      // Evict the previous logo from the image cache and delete the old file so
+      // stale bytes can't be shown and files don't pile up.
+      final File? previous = _logoFile;
+      if (previous != null) {
+        await FileImage(previous).evict();
+        try {
+          if (previous.existsSync() && previous.path != dest) {
+            await previous.delete();
+          }
+        } catch (_) {/* best-effort cleanup */}
+      }
 
       _logoFile = destFile;
 
@@ -106,7 +124,7 @@ class ShopBrandingProvider with ChangeNotifier {
 
       _showToast('Shop logo updated successfully!', isSuccess: true);
     } catch (e) {
-      _showToast('Could not update logo: $e');
+      _showToast(friendlyError(e, fallback: 'Could not update logo. Please try again.'));
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -129,7 +147,7 @@ class ShopBrandingProvider with ChangeNotifier {
 
       _showToast('Shop logo removed.', isSuccess: true);
     } catch (e) {
-      _showToast('Could not remove logo: $e');
+      _showToast(friendlyError(e, fallback: 'Could not remove logo. Please try again.'));
     }
     notifyListeners();
   }

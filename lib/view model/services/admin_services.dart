@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/model/subscription_model.dart';
 import 'package:tailor_managment_system/model/user_model.dart';
@@ -72,7 +73,7 @@ class AdminServices {
 
       // Fetch user document
       var userDoc = await _firestore.collection('users').doc(userId).get();
-      if (!userDoc.exists) throw Exception("User not found!");
+      if (!userDoc.exists) throw const AppException("User not found.");
 
       // Save user data under backups/{userId}/user
       await userBackupRef.set(userDoc.data()!);
@@ -294,7 +295,7 @@ class AdminServices {
         .limit(1)
         .get();
     if (inUse.docs.isNotEmpty) {
-      throw Exception(
+      throw const AppException(
           "This plan is still assigned to one or more users and cannot be deleted.");
     }
 

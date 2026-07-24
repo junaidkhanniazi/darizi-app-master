@@ -29,6 +29,9 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
   bool measurementGiven = false;
   String armLengthType = 'Half';
 
+  // Guards the save button against double-taps and drives its loading spinner.
+  bool _isSaving = false;
+
   final Map<String, TextEditingController> measurementControllers = {};
   final Map<String, bool> _incSelection = {};
 
@@ -358,6 +361,11 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                           controller: entry.value,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
+                          // Turn the keyboard's Enter key into a "next" action
+                          // and jump straight to the following measurement field
+                          // so the user can fill them in without tapping each one.
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) => FocusScope.of(context).nextFocus(),
                           decoration: InputDecoration(
                             hintText: "00",
                             enabledBorder: UnderlineInputBorder(
@@ -440,7 +448,11 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
             const SizedBox(height: 24),
             CustomButton(
                 text: l.saveMeasurements,
+                isLoading: _isSaving,
                 onPressed: () async {
+                  // Prevent double-taps: ignore if a save is already running.
+                  if (_isSaving) return;
+
                   final clientProvider =
                       Provider.of<ClientProvider>(context, listen: false);
 
@@ -498,21 +510,27 @@ class _MeasurementScreenState extends State<MeasurementScreen> {
                   // drift or be edited into an inconsistent value.
                   final dueAmount = totalAmount - advancedAmount;
 
-                  await clientProvider.saveClientToFirestore(
-                    clothingType: "${widget.gender} - $clothingType",
-                    gender: widget.gender,
-                    measurements: measurements,
-                    isUrgent: isUrgent,
-                    measurementGiven: measurementGiven,
-                    armLengthType: armLengthType,
-                    totalAmount: totalAmount,
-                    advancedAmount: advancedAmount,
-                    dueAmount: dueAmount,
-                    deliveryDate: deliveryDateController.text,
-                    remindDate: remindDateController.text,
-                    specialInstructions: specialInstructionsController.text,
-                    context: context,
-                  );
+                  setState(() => _isSaving = true);
+                  try {
+                    await clientProvider.saveClientToFirestore(
+                      clothingType: "${widget.gender} - $clothingType",
+                      gender: widget.gender,
+                      measurements: measurements,
+                      isUrgent: isUrgent,
+                      measurementGiven: measurementGiven,
+                      armLengthType: armLengthType,
+                      totalAmount: totalAmount,
+                      advancedAmount: advancedAmount,
+                      dueAmount: dueAmount,
+                      deliveryDate: deliveryDateController.text,
+                      remindDate: remindDateController.text,
+                      specialInstructions: specialInstructionsController.text,
+                      context: context,
+                    );
+                  } finally {
+                    // The screen navigates away on success; guard with `mounted`.
+                    if (mounted) setState(() => _isSaving = false);
+                  }
                 }),
             const SizedBox(height: 24),
           ],

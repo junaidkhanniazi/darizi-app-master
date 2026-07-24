@@ -12,9 +12,11 @@ import 'package:tailor_managment_system/model/client_model.dart';
 import 'package:tailor_managment_system/model/order_model.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/order_provider.dart';
+import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/view/screen/customer/edit_customer_detail.dart';
 import 'package:tailor_managment_system/view/screen/customer/historyorders_screen.dart';
 import 'package:tailor_managment_system/view/widgets/app_refresh_view.dart';
+import 'package:tailor_managment_system/view/widgets/custom_button.dart';
 
 /// Redesigned customer profile: header, live KPI cards (orders, payments) and a
 /// recent-orders section. All data is reactive — orders come from the live
@@ -106,6 +108,19 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 const SizedBox(height: AppDimens.gap16),
                 _kpiGrid(l, orders.length, active, completed, paid, pending),
                 const SizedBox(height: AppDimens.gap20),
+                // Add ANOTHER order for this existing customer. Opens the same
+                // measurement/order flow prefilled (and locked) with this
+                // customer, so we never create a duplicate customer — every
+                // new visit just adds an order to the same profile.
+                CustomButton(
+                  text: l.addNewOrder,
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.addclient,
+                    arguments: {'clientId': client.id},
+                  ),
+                ),
+                const SizedBox(height: AppDimens.gap16),
                 _quickActions(client, l),
                 const SizedBox(height: AppDimens.gap24),
                 Text(l.tabHistory, style: AppTextStyles.heading),

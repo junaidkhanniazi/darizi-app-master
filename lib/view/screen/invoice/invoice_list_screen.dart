@@ -12,6 +12,7 @@ import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/app_text_styles.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
+import 'package:tailor_managment_system/core/utils/app_error.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
 import 'package:tailor_managment_system/view/widgets/bottom_nav_bar.dart';
 import 'package:tailor_managment_system/view/widgets/custom_drawer.dart';
@@ -154,7 +155,8 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
       await file.writeAsString(_buildCsv(rows));
       await Share.shareXFiles([XFile(file.path)], subject: l.invoicesTitle);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'Export failed: $e');
+      Fluttertoast.showToast(
+          msg: friendlyError(e, fallback: 'Export failed. Please try again.'));
     }
   }
 

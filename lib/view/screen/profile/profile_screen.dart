@@ -10,7 +10,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:tailor_managment_system/core/assets/colors/color_assets.dart';
-import 'package:tailor_managment_system/core/assets/images/assetspath.dart';
 import 'package:tailor_managment_system/core/constant/approutes/approutes.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
@@ -105,13 +104,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onTap: () => _showImagePickerDialog(context),
                         child: CircleAvatar(
                           radius: 48,
+                          backgroundColor:
+                              AppColors.primaryColor.withOpacity(0.12),
                           backgroundImage: _profileImage != null
                               ? FileImage(_profileImage!)
                               : (user?.profileImgUrl != null
                                   ? CachedNetworkImageProvider(
                                       user!.profileImgUrl!)
-                                  : const AssetImage(Assetspath.logo)
-                                      as ImageProvider),
+                                  : null) as ImageProvider?,
+                          // No photo yet → clean person-icon placeholder instead
+                          // of the app logo.
+                          child: (_profileImage == null &&
+                                  user?.profileImgUrl == null)
+                              ? const Icon(SolarIconsOutline.user,
+                                  size: 44, color: AppColors.primaryColor)
+                              : null,
                         ),
                       ),
                     ),
@@ -390,6 +397,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _showImagePickerDialog(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final user = Provider.of<AuthProvider>(context, listen: false).currentUser;
+    final bool hasPhoto =
+        _profileImage != null || user?.profileImgUrl != null;
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -402,18 +412,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 leading: const Icon(SolarIconsOutline.gallery),
                 title: Text(l.chooseFromGallery),
                 onTap: () {
-                  _pickAndSaveImage();
                   Navigator.pop(context);
+                  _pickAndSaveImage(ImageSource.gallery);
                 },
               ),
               ListTile(
                 leading: const Icon(SolarIconsOutline.camera),
                 title: Text(l.takePhoto),
                 onTap: () {
-                  _pickAndSaveImage();
                   Navigator.pop(context);
+                  _pickAndSaveImage(ImageSource.camera);
                 },
               ),
+              // Only offer removal when there IS a photo to remove.
+              if (hasPhoto)
+                ListTile(
+                  leading: const Icon(SolarIconsOutline.trashBinMinimalistic_2,
+                      color: AppColors.errorColor),
+                  title: Text(
+                    l.removePhoto,
+                    style: const TextStyle(color: AppColors.errorColor),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _removeProfileImage();
+                  },
+                ),
             ],
           ),
           actions: [
@@ -427,32 +451,70 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _pickAndSaveImage() async {
+  Future<void> _pickAndSaveImage(ImageSource source) async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final user = authProvider.currentUser;
     if (user == null) return;
 
-    final pickedFile =
-        await ImagePicker().pickImage(source: ImageSource.gallery);
+    final pickedFile = await ImagePicker().pickImage(source: source);
     if (pickedFile == null) return;
 
     File imageFile = File(pickedFile.path);
 
     try {
       final directory = await getApplicationDocumentsDirectory();
-      final localImagePath = '${directory.path}/profile_image.jpg';
+      // Unique filename so the image cache never serves a stale photo after an
+      // update (same reasoning as the shop logo).
+      final localImagePath =
+          '${directory.path}/profile_image_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final localImageFile = await imageFile.copy(localImagePath);
+
+      final File? previous = _profileImage;
 
       await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
           .update({'profileImgUrl': localImagePath});
 
+      if (previous != null) {
+        await FileImage(previous).evict();
+        try {
+          if (previous.existsSync()) await previous.delete();
+        } catch (_) {/* best-effort */}
+      }
+
       setState(() {
         _profileImage = localImageFile;
       });
     } catch (e) {
       debugPrint('Error saving image: $e');
+    }
+  }
+
+  /// Removes the profile photo: clears it from Firestore, the UI, the image
+  /// cache and local storage, so the person-icon placeholder shows again.
+  Future<void> _removeProfileImage() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.currentUser;
+    if (user == null) return;
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({'profileImgUrl': FieldValue.delete()});
+
+      final File? previous = _profileImage;
+      setState(() => _profileImage = null);
+
+      if (previous != null) {
+        await FileImage(previous).evict();
+        try {
+          if (previous.existsSync()) await previous.delete();
+        } catch (_) {/* best-effort */}
+      }
+    } catch (e) {
+      debugPrint('Error removing image: $e');
     }
   }
 }

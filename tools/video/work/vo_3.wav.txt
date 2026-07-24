@@ -1,0 +1,1 @@
+Open a customer to see their orders, dues, and full history, and add a new order in a tap.

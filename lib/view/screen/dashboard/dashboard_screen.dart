@@ -41,7 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController.addListener(() => setState(() {}));
     Future.microtask(() {
       // Bind both live streams from the home screen so every module (orders,
@@ -146,7 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
-                  children: List.generate(4, (i) {
+                  children: List.generate(_tabs.length, (i) {
                     return _buildOrderList(_getTabOrders(provider, i), l,
                         accentColor: _tabs[i].color);
                   }),

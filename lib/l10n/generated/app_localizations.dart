@@ -404,6 +404,18 @@ abstract class AppLocalizations {
   /// **'Enter your Shop Address'**
   String get shopAddressHint;
 
+  /// No description provided for @shopTaglineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Tagline'**
+  String get shopTaglineLabel;
+
+  /// No description provided for @shopTaglineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Professional Stitching Services'**
+  String get shopTaglineHint;
+
   /// No description provided for @confirmPasswordLabel.
   ///
   /// In en, this message translates to:
@@ -890,6 +902,12 @@ abstract class AppLocalizations {
   /// **'Take a Photo'**
   String get takePhoto;
 
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get removePhoto;
+
   /// No description provided for @customersTitle.
   ///
   /// In en, this message translates to:
@@ -925,6 +943,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit Customer'**
   String get editCustomer;
+
+  /// No description provided for @addNewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Order'**
+  String get addNewOrder;
+
+  /// No description provided for @invoiceNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'All orders are paid — nothing due to invoice.'**
+  String get invoiceNothingDue;
 
   /// No description provided for @errEnterCustomerName.
   ///

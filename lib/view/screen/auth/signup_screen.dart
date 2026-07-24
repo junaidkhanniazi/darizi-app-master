@@ -198,7 +198,8 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               const SizedBox(height: 24),
               CustomButton(
-                text: isLoading ? '…' : l.signupButton,
+                text: isLoading ? l.loggingIn : l.signupButton,
+                isLoading: isLoading,
                 onPressed: () {
                   if (!isLoading) {
                     _onSignupPressed(context);

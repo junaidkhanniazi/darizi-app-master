@@ -7,6 +7,7 @@ import 'package:tailor_managment_system/core/constant/apptheme/app_dimens.dart';
 import 'package:tailor_managment_system/core/constant/apptheme/apptheme.dart';
 import 'package:tailor_managment_system/core/constant/nav_back_button.dart';
 import 'package:tailor_managment_system/l10n/generated/app_localizations.dart';
+import 'package:tailor_managment_system/view%20model/provider/auth_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/client_provider.dart';
 import 'package:tailor_managment_system/view%20model/provider/shop_branding_provider.dart';
 
@@ -79,7 +80,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
       // action buttons carry their own loading state instead.
       body: provider.isLoading && provider.items.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
+          : provider.items.isEmpty
+              ? _buildNothingDue(l)
+              : SingleChildScrollView(
               padding: const EdgeInsets.all(AppDimens.screenPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,6 +124,29 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 ],
               ),
             ),
+    );
+  }
+
+  // ── Empty state: no unpaid orders to bill ─────────────────────────────────
+  Widget _buildNothingDue(AppLocalizations l) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimens.gap24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(SolarIconsOutline.checkSquare,
+                size: 48, color: AppColors.successColor),
+            const SizedBox(height: AppDimens.gap12),
+            Text(
+              l.invoiceNothingDue,
+              textAlign: TextAlign.center,
+              style: AppTheme.subtitleStyle
+                  .copyWith(fontSize: 14, color: AppColors.subtitleColor),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -169,8 +195,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      // Using existing l10n key — replace with your own if available
-                      'Professional Stitching Services',
+                      _getTagline(),
                       style: AppTheme.subtitleStyle.copyWith(
                         fontSize: 11,
                         color: _white75,
@@ -216,7 +241,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   const SizedBox(height: 4),
                   _HeaderMetaRow(
                     label: 'Due',
-                    value: l.dueOnReceipt,
+                    value: _getDueText(provider, fmt, l),
                     labelColor: _white70,
                   ),
                 ],
@@ -228,13 +253,45 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     );
   }
 
-  /// Returns shop name from branding provider.
-  /// If your ShopBrandingProvider has a `shopName` field, use it here.
-  /// Otherwise hardcode or pass via constructor.
+  /// Shop name = the name the owner entered at signup (from their user profile).
   String _getShopName(ShopBrandingProvider branding) {
-    // Uncomment when you add `shopName` to ShopBrandingProvider:
-    // return branding.shopName ?? 'My Shop';
-    return 'My Shop';
+    final name =
+        Provider.of<AuthProvider>(context, listen: false).currentUser?.shopName;
+    return (name != null && name.trim().isNotEmpty) ? name.trim() : 'My Shop';
+  }
+
+  /// Owner-editable tagline (Profile → Shop Tagline). Falls back to a default.
+  String _getTagline() {
+    final tagline =
+        Provider.of<AuthProvider>(context, listen: false).currentUser?.shopTagline;
+    return (tagline != null && tagline.trim().isNotEmpty)
+        ? tagline.trim()
+        : 'Professional Stitching Services';
+  }
+
+  /// Representative due date for the invoice header: the latest delivery date
+  /// among the orders on this invoice (dd-MM-yyyy in storage). Falls back to the
+  /// generic "on receipt" label when no valid date is present.
+  String _getDueText(ClientProvider provider, DateFormat fmt, AppLocalizations l) {
+    DateTime? latest;
+    for (final item in provider.items) {
+      final d = _tryParseDueDate((item['dueDate'] ?? '').toString());
+      if (d != null && (latest == null || d.isAfter(latest))) latest = d;
+    }
+    return latest != null ? fmt.format(latest) : l.dueOnReceipt;
+  }
+
+  DateTime? _tryParseDueDate(String raw) {
+    if (raw.trim().isEmpty) return null;
+    try {
+      return DateFormat('dd-MM-yyyy').parseStrict(raw.trim());
+    } catch (_) {
+      try {
+        return DateTime.parse(raw.trim());
+      } catch (_) {
+        return null;
+      }
+    }
   }
 
   Widget _buildLogoWidget(ShopBrandingProvider branding, String initial) {

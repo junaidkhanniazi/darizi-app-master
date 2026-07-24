@@ -10,7 +10,11 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const DIR = __dirname;
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// Path to a headless-capable Chrome/Edge. Override on non-macOS via env, e.g.
+//   set CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe  (Windows)
+//   CHROME=/usr/bin/google-chrome  (Linux)
+const CHROME = process.env.CHROME ||
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PLAY = path.join(DIR, 'play_store');
 const APP = path.join(DIR, 'app_store');
 const HTML = path.join(DIR, 'html');
@@ -140,37 +144,38 @@ function s1() {
     </div>`;
   return `<div class="screen">${statusbar()}
     ${header('Workshop dashboard', ib(I.bell(INK)) + '<div class="av">AR</div>')}
-    <div class="tabs">${['Active','Past Due','Upcoming','Completed'].map((t,i)=>`<div class="tab ${i==0?'on':''}">${t}</div>`).join('')}</div>
+    <div class="tabs">${['Pending','Ready','Completed'].map((t,i)=>`<div class="tab ${i==0?'on':''}">${t}</div>`).join('')}</div>
     <div class="search">${I.search('#9AA7B6')} Search orders...</div>
     <div class="list">
-      ${card(BLUE,'Ahmed Raza','Shalwar Kameez','1042','14 Jun','4,500',['Stitching','amber'],true)}
+      ${card(BLUE,'Ahmed Raza','Shalwar Kameez','1042','14 Jun','4,500',['Pending','amber'],true)}
       ${card('#7C5CFC','Bilal Khan','2-pc Suit','1041','16 Jun','8,200',['Ready','green'],false)}
-      ${card('#E0792B','Fatima Noor','Kurta','1039','18 Jun','2,300',['Cutting','blue'],false)}
-      ${card('#15A3A3','Usman Ali','Sherwani','1037','21 Jun','12,000',['Stitching','amber'],false)}
+      ${card('#E0792B','Fatima Noor','Kurta','1039','18 Jun','2,300',['Pending','amber'],false)}
+      ${card('#15A3A3','Usman Ali','Sherwani','1037','21 Jun','12,000',['Completed','blue'],false)}
     </div></div>`;
 }
 
 /* SCREEN 2 — Customers */
 function s2() {
-  const row = (col, nm, ph, orders) => `
-    <div class="card" style="padding:12px 14px"><div class="row">
+  const row = (col, nm, ph) => `
+    <div class="card" style="padding:13px 14px"><div class="row">
       <div style="display:flex;gap:12px;align-items:center">
         <div class="thumb" style="background:${col}">${nm.split(' ').map(x=>x[0]).join('')}</div>
         <div><div class="nm">${nm}</div><div class="mut" style="margin-top:3px;display:flex;align-items:center;gap:5px">${I.phone(MUTE)} ${ph}</div></div></div>
-      <div style="display:flex;align-items:center;gap:8px"><div class="chip grey">${orders} orders</div>${I.chev('#B9C3CF')}</div>
+      <div style="padding:8px 15px;border-radius:10px;border:1.5px solid ${BLUE};color:${BLUE};font-weight:700;font-size:12.5px">Details</div>
     </div></div>`;
+  const topbar = `<div class="title" style="padding:2px 16px 10px">
+      <div class="ib" style="box-shadow:none;background:#E9EEF5">${ic('<path d="M4 6h16M4 12h16M4 18h16"/>',INK)}</div>
+      <h2 style="flex:1;text-align:center;font-size:20px">Customers</h2>
+      <div class="ib" style="box-shadow:none;background:#E9EEF5">${I.search(INK)}</div></div>`;
   return `<div class="screen">${statusbar()}
-    ${header('Customer book', ib(I.search(INK)) + `<div class="ib" style="background:${BLUE}">${I.plus('#fff')}</div>`)}
-    <div style="padding:2px 18px 12px;display:flex;gap:11px">
-      <div class="card" style="flex:1;padding:13px"><div class="mut">Total customers</div><div style="font-size:23px;font-weight:800;margin-top:3px">128</div></div>
-      <div class="card" style="flex:1;padding:13px"><div class="mut">New this month</div><div style="font-size:23px;font-weight:800;margin-top:3px;color:${GREEN_D}">+14</div></div>
-    </div>
+    ${topbar}
+    <div class="search">${I.search('#9AA7B6')} Search by name or phone...</div>
     <div class="list">
-      ${row(BLUE,'Ahmed Raza','+92 301 2345678',12)}
-      ${row('#7C5CFC','Ayesha Siddiqui','+92 322 9876543',8)}
-      ${row('#E0792B','Bilal Khan','+92 333 4567890',5)}
-      ${row('#15A3A3','Fatima Noor','+92 345 1122334',9)}
-      ${row('#D2477E','Hamza Sheikh','+92 300 5566778',3)}
+      ${row(BLUE,'Ahmed Raza','+92 301 2345678')}
+      ${row('#7C5CFC','Ayesha Siddiqui','+92 322 9876543')}
+      ${row('#E0792B','Bilal Khan','+92 333 4567890')}
+      ${row('#15A3A3','Fatima Noor','+92 345 1122334')}
+      ${row('#D2477E','Hamza Sheikh','+92 300 5566778')}
     </div></div>`;
 }
 
@@ -180,8 +185,9 @@ function s3() {
   return `<div class="screen">${statusbar()}
     ${navbar('Add Measurement', `<div class="ib" style="background:${BLUE}">${I.check('#fff')}</div>`)}
     <div style="padding:10px 20px;display:flex;flex-direction:column;gap:13px;overflow:hidden">
-      <div class="card" style="padding:12px;display:flex;align-items:center;gap:11px"><div class="thumb" style="background:${BLUE};width:40px;height:40px;flex:0 0 40px;border-radius:11px">AR</div><div><div class="nm">Ahmed Raza</div><div class="mut" style="margin-top:2px">Profile · Men</div></div></div>
-      <div class="seg"><div>Men</div><div class="on">Shalwar Kameez</div><div>Kurta</div></div>
+      <div class="card" style="padding:12px;display:flex;align-items:center;gap:11px"><div class="thumb" style="background:${BLUE};width:40px;height:40px;flex:0 0 40px;border-radius:11px">AR</div>
+        <div style="flex:1"><div class="nm">Ahmed Raza</div><div class="mut" style="margin-top:2px">Men · Shalwar Kameez</div></div>
+        ${I.scissors(BLUE)}</div>
       <div class="sec">Measurements (inches)</div>
       <div class="grid2">
         ${f('Length','42')}${f('Shoulder','18.5')}${f('Sleeve','25')}${f('Chest','44')}
@@ -191,35 +197,33 @@ function s3() {
     </div></div>`;
 }
 
-/* SCREEN 4 — Order tracking */
+/* SCREEN 4 — Customer detail (profile + stats + order history) */
 function s4() {
-  const steps = ['Received','Stitching','Ready','Delivered'];
-  const cur = 1;
+  const kpi = (label, val, col) => `<div class="card" style="flex:1;padding:13px 8px;text-align:center">
+    <div style="font-size:18px;font-weight:800;color:${col || INK}">${val}</div>
+    <div class="mut" style="margin-top:3px;font-size:10.5px">${label}</div></div>`;
+  const ord = (bar, gar, ordno, amt, status) => `<div class="card" style="padding:12px 14px"><div class="row">
+    <div style="display:flex;gap:12px;align-items:center"><div style="width:4px;height:38px;border-radius:3px;background:${bar}"></div>
+      <div><div class="nm">#${ordno} · ${gar}</div><div class="mut" style="margin-top:3px">${status}</div></div></div>
+    <div class="nm" style="font-size:14px">Rs ${amt}</div></div></div>`;
   return `<div class="screen">${statusbar()}
-    ${navbar('Order #1042', ib(I.share(INK)))}
-    <div style="padding:8px 20px;display:flex;flex-direction:column;gap:14px">
-      <div class="card">
-        <div class="sec" style="margin-bottom:14px">Progress</div>
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;position:relative">
-          <div style="position:absolute;top:13px;left:24px;right:24px;height:3px;background:#E7ECF3"></div>
-          <div style="position:absolute;top:13px;left:24px;width:33%;height:3px;background:${BLUE}"></div>
-          ${steps.map((s,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:7px;z-index:1;width:25%">
-            <div style="width:26px;height:26px;border-radius:50%;background:${i<=cur?BLUE:'#fff'};border:2px solid ${i<=cur?BLUE:'#D9E0EA'};display:flex;align-items:center;justify-content:center">${i<cur?I.check('#fff'):(i==cur?'<div style=\"width:8px;height:8px;border-radius:50%;background:#fff\"></div>':'')}</div>
-            <div style="font-size:10.5px;font-weight:700;color:${i<=cur?INK:MUTE}">${s}</div></div>`).join('')}
-        </div>
+    ${navbar('Ahmed Raza', '')}
+    <div style="padding:2px 18px 0;display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="padding:18px;background:linear-gradient(135deg,${BLUE_L},${BLUE_D});color:#fff;box-shadow:0 12px 26px rgba(26,115,232,.25)">
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px">AR</div>
+          <div><div style="font-weight:800;font-size:19px">Ahmed Raza</div>
+            <div style="opacity:.92;font-size:12.5px;margin-top:5px;display:flex;align-items:center;gap:6px">${I.phone('#fff')} +92 301 2345678</div>
+            <div style="opacity:.92;font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px">${ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11"/><circle cx="12" cy="10" r="2.5"/>','#fff')} Gulberg, Lahore</div></div></div>
       </div>
-      <div class="card" style="display:flex;align-items:center;gap:12px"><div class="thumb" style="background:${BLUE}">AR</div>
-        <div style="flex:1"><div class="nm">Ahmed Raza</div><div class="mut" style="margin-top:3px">+92 301 2345678</div></div>
-        <div class="ib" style="background:#E9F7EF">${I.phone(GREEN_D)}</div></div>
-      <div class="card">
-        <div class="row" style="padding:7px 0"><div class="mut">Garment</div><div class="nm" style="font-size:13.5px">Shalwar Kameez · 2 pcs</div></div>
-        <div class="row" style="padding:7px 0;border-top:1px solid #EFF2F7"><div class="mut">Due date</div><div class="nm" style="font-size:13.5px">14 Jun 2026</div></div>
-        <div class="row" style="padding:7px 0;border-top:1px solid #EFF2F7"><div class="mut">Priority</div><span class="chip red">Urgent</span></div>
-      </div>
-      <div class="card" style="background:${NAVY};color:#fff">
-        <div class="row"><div><div style="font-size:11px;opacity:.7">Total</div><div style="font-weight:800;font-size:17px;margin-top:2px">Rs 4,500</div></div>
-        <div><div style="font-size:11px;opacity:.7">Advance</div><div style="font-weight:800;font-size:17px;margin-top:2px">Rs 2,000</div></div>
-        <div><div style="font-size:11px;opacity:.7">Balance due</div><div style="font-weight:800;font-size:17px;margin-top:2px;color:#7FE3B0">Rs 2,500</div></div></div>
+      <div style="display:flex;gap:9px">${kpi('Total Orders','12')}${kpi('In Progress','3',BLUE)}${kpi('Completed','9',GREEN_D)}</div>
+      <div style="display:flex;gap:9px">${kpi('Invoices','12','#7C5CFC')}${kpi('Outstanding','Rs 6.5k','#E0792B')}${kpi('Collected','Rs 39k',GREEN_D)}</div>
+      <div class="btn" style="height:46px;font-size:14.5px">${I.plus('#fff')} Add New Order</div>
+      <div class="sec">Order history</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${ord('#F59E0B','Shalwar Kameez','1042','4,500','Pending')}
+        ${ord(GREEN_D,'2-pc Suit','1041','8,200','Ready')}
+        ${ord(BLUE,'Sherwani','1037','12,000','Completed')}
       </div>
     </div></div>`;
 }
@@ -258,26 +262,28 @@ function s5() {
     </div></div>`;
 }
 
-/* SCREEN 6 — Payments */
+/* SCREEN 6 — Analytics (revenue) */
 function s6() {
-  const row = (col, nm, ordno, amt, paid) => `
-    <div class="card" style="padding:12px 14px"><div class="row">
-      <div style="display:flex;gap:11px;align-items:center"><div class="thumb" style="width:42px;height:42px;flex:0 0 42px;background:${col}">${nm.split(' ').map(x=>x[0]).join('')}</div>
-        <div><div class="nm">${nm}</div><div class="mut" style="margin-top:3px">Order #${ordno}</div></div></div>
-      <div style="text-align:right"><div class="nm" style="color:${paid?GREEN_D:'#D23535'}">Rs ${amt}</div><div class="chip ${paid?'green':'amber'}" style="margin-top:5px;display:inline-block">${paid?'Paid':'Pending'}</div></div>
-    </div></div>`;
+  const kc = (label, val, col) => `<div class="card" style="flex:1;padding:14px">
+    <div style="width:30px;height:30px;border-radius:9px;background:${col}22;display:flex;align-items:center;justify-content:center">${I.wallet(col)}</div>
+    <div style="font-size:18px;font-weight:800;margin-top:9px">${val}</div>
+    <div class="mut" style="margin-top:2px;font-size:11px">${label}</div></div>`;
+  const bars = [55, 72, 48, 88, 64, 96];
+  const mo = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const chart = `<div style="display:flex;align-items:flex-end;justify-content:space-between;height:128px;gap:10px;padding-top:6px">
+    ${bars.map((h,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+      <div style="width:100%;height:${h}%;border-radius:7px 7px 0 0;background:linear-gradient(180deg,${BLUE_L},${BLUE})"></div>
+      <div class="mut" style="font-size:10px">${mo[i]}</div></div>`).join('')}</div>`;
   return `<div class="screen">${statusbar()}
-    ${header('Payments', ib(I.filter(INK)))}
-    <div style="padding:2px 18px 12px;display:flex;gap:11px">
-      <div class="card" style="flex:1;padding:15px;background:${NAVY};color:#fff"><div style="opacity:.7;font-size:12px">Received · June</div><div style="font-size:22px;font-weight:800;margin-top:5px">Rs 86,500</div></div>
-      <div class="card" style="flex:1;padding:15px;background:linear-gradient(135deg,#FCAE3B,#F08A24);color:#fff"><div style="opacity:.85;font-size:12px">Pending dues</div><div style="font-size:22px;font-weight:800;margin-top:5px">Rs 23,400</div></div>
-    </div>
-    <div class="sec" style="margin:0 22px 8px">Recent</div>
-    <div class="list">
-      ${row(BLUE,'Bilal Khan','1041','8,200',true)}
-      ${row('#E0792B','Ahmed Raza','1042','2,500',false)}
-      ${row('#15A3A3','Usman Ali','1037','6,000',false)}
-      ${row('#7C5CFC','Ayesha Siddiqui','1035','3,750',true)}
+    ${navbar('Analytics')}
+    <div class="tabs" style="padding:2px 18px 12px">${['Revenue','Orders','Customers','Insights'].map((t,i)=>`<div class="tab ${i==0?'on':''}">${t}</div>`).join('')}</div>
+    <div style="padding:0 18px;display:flex;flex-direction:column;gap:11px">
+      <div style="display:flex;gap:11px">${kc('Total Revenue','Rs 142k',BLUE)}${kc('Collected','Rs 86.5k',GREEN_D)}</div>
+      <div style="display:flex;gap:11px">${kc('Outstanding','Rs 23.4k','#E0792B')}${kc('This Month','Rs 48k','#7C5CFC')}</div>
+      <div class="card">
+        <div class="sec" style="color:${MUTE};margin-bottom:2px">Revenue by month</div>
+        ${chart}
+      </div>
     </div></div>`;
 }
 
@@ -303,12 +309,12 @@ function s7() {
 
 /* ---------- screen registry ---------- */
 const screens = [
-  { id: '01_orders', hue: 214, head: 'Run Your Whole Shop<br><b>From One Board</b>', sub: 'Active, past-due, upcoming & completed orders — all at a glance.', inner: s1 },
+  { id: '01_orders', hue: 214, head: 'Run Your Whole Shop<br><b>From One Board</b>', sub: 'Pending, ready & completed orders — all at a glance.', inner: s1 },
   { id: '02_customers', hue: 222, head: 'Your Customer Book,<br><b>Now Digital</b>', sub: 'Every client’s details, numbers and order history in your pocket.', inner: s2 },
-  { id: '03_measurements', hue: 168, head: 'Save Measurements<br><b>Once, Reuse Forever</b>', sub: 'Custom size profiles for shalwar kameez, kurta, suits & more.', inner: s3 },
-  { id: '04_tracking', hue: 256, head: 'Track Every Order<br><b>to Delivery</b>', sub: 'Follow each job from cutting to stitching to handover.', inner: s4 },
+  { id: '03_measurements', hue: 168, head: 'Digital Measurements<br><b>for Every Order</b>', sub: 'Record sizes for Men, Women & Kids — shalwar kameez, kurta, suits & more.', inner: s3 },
+  { id: '04_customer', hue: 256, head: 'One Customer,<br><b>Every Order</b>', sub: 'Each client’s orders, dues and history on one profile — add a new order in a tap.', inner: s4 },
   { id: '05_invoice', hue: 206, head: 'Professional<br><b>PDF Invoices</b>', sub: 'Print or share branded receipts in a single tap.', inner: s5 },
-  { id: '06_payments', hue: 28, head: 'Stay on Top of<br><b>Every Payment</b>', sub: 'Advances, balances and monthly earnings, tracked automatically.', inner: s6 },
+  { id: '06_analytics', hue: 28, head: 'Know Your<br><b>Numbers</b>', sub: 'Revenue, collected and outstanding — with clear charts by month.', inner: s6 },
   { id: '07_plans', hue: 200, head: 'Start Free.<br><b>Grow at Your Pace.</b>', sub: 'Scale from 25 to 200+ customers as your shop grows.', inner: s7 },
 ];
 
@@ -403,9 +409,11 @@ function featureDoc() {
 function render(html, out, w, h) {
   const tmp = path.join(HTML, '_tmp.html');
   fs.writeFileSync(tmp, html);
+  // Build a cross-platform file:// URL (Windows needs forward slashes + ///).
+  const fileUrl = 'file:///' + tmp.replace(/\\/g, '/');
   execFileSync(CHROME, ['--headless', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
     '--force-device-scale-factor=1', `--screenshot=${out}`, `--window-size=${w},${h}`,
-    '--default-background-color=00000000', 'file://' + tmp], { stdio: 'ignore' });
+    '--default-background-color=00000000', fileUrl], { stdio: 'ignore' });
 }
 
 // feature graphic
