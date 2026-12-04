@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Customers</title>
+<link rel="stylesheet" href="mobile.css">
+<!-- Source: lib/view/screen/customer/customer_screen.dart + lib/view/widgets/custom_container.dart, custom_oval_button.dart -->
+<style>
+body{line-height:1.21}
+.screen{background:#fff}
+.appbar .ab-title{font-size:24px}
+/* Scaffold body ends at the top of the bottom nav (extendBody: false), so the list is clipped there, not under the notch. */
+.clist{padding:16px 16px 0;margin-bottom:80px;flex:1;overflow:hidden}
+.cc{display:flex;align-items:center;margin-bottom:12px;padding:16px;background:#fff;border-radius:var(--r-card);box-shadow:0 4px 10px rgba(0,0,0,.05)}
+.cc-av{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:rgba(26,115,232,.10);color:var(--primary);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cc-info{flex:1;min-width:0;margin-left:12px}
+.cc-nm{font-size:16px;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-color:rgba(26,115,232,.5)}
+.cc-nm-row .si{font-size:13px;color:rgba(26,115,232,.6);margin-left:4px;flex:0 0 auto}
+.cc-ph{font-size:14px;color:var(--subtitle);margin-top:4px}
+.cc-btn{height:40px;margin:4px 0;padding:0 16px;border-radius:var(--r-pill);background:rgba(26,115,232,.9);color:#fff;font-size:12px;display:flex;align-items:center;flex:0 0 auto}
+</style></head>
+<body data-statusbar="white" data-nav="1" data-fab="1">
+<div class="screen">
+  <div class="appbar">
+    <div class="ab-btn"><i class="si si-hamburgerMenu"></i></div>
+    <div class="ab-title">Customers</div>
+    <div class="ab-actions">
+      <div class="ab-btn"><i class="si si-magnifier"></i></div>
+    </div>
+  </div>
+  <div class="clist" id="list"></div>
+</div>
+<script>
+var customers = [
+  ['Ahmed Raza','0300 4512786'],
+  ['Bilal Hussain','0345 2290716'],
+  ['Ayesha Siddiqui','0333 5129804'],
+  ['Usman Tariq','0321 7784102'],
+  ['Kashif Mehmood','0300 5561290'],
+  ['Sana Javed','0331 8823410'],
+  ['Hamza Sheikh','0302 6618834'],
+  ['Fatima Zahra','0322 4407619'],
+  ['Rizwan Akhtar','0300 7712054']
+];
+document.getElementById('list').innerHTML = customers.map(function(c){
+  return '<div class="cc"><div class="cc-av">'+c[0][0]+'</div><div class="cc-info">'+
+    '<div class="row cc-nm-row"><span class="cc-nm ellipsis">'+c[0]+'</span><i class="si si-user"></i></div>'+
+    '<div class="cc-ph">'+c[1]+'</div></div><div class="cc-btn">Details</div></div>';
+}).join('');
+</script>
+<script src="shell.js"></script>
+</body></html>

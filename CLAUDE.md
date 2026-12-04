@@ -80,6 +80,11 @@ Login flow lives in `AuthProvider.checkLoginStatus`: admins go straight to the a
 ### PDF / printing
 Invoices and receipts are generated with the `pdf` + `printing` packages (see `invoice/` and `receipts/` screens). Footer/company text comes from `AppBranding` (`core/constant/app_branding.dart`). The shop logo is managed by `ShopBrandingProvider`, which stores the image as a **local file path** (mirroring the `profileImgUrl` pattern) — cached in `SharedPreferences` (`shop_logo_path`) and persisted to Firestore `users/{uid}.shopLogoPath`; no Firebase Storage is used.
 
+## Marketing site and screenshots
+
+- `site/`: the landing page, Next.js (App Router) with `output: 'export'`. `npm install`, then `npm run dev` to preview and `npm run build` to write static files to `site/out/` for any static host. Facts, plans, measurement fields, tour copy and FAQ live in `site/src/data/site.ts`; feature-page copy (`/features/*`, `/pricing/`) lives in `site/src/data/features.ts`. Only claim what `lib/` actually does. The site's public name is the Play Store name, Assan Tailor, served at `https://assantailor.goftechsolutions.com/` (`BASE`).
+- `store_assets/web_screens/`: the app's screens rebuilt as HTML from the Dart code, used as the site's screenshots. Shared chrome is in `mobile.css` and `shell.js`, icon classes come from `icons.css` (regenerate with `node gen-icons.js`), and all demo values come from `DEMO_DATA.md`. `mobile-*-ur.html` screens are Urdu (`<html lang="ur">`, `dir="rtl"` on `.screen`). `node render.js [filter]` renders `mobile-*.html` with headless Chrome to `site/public/screenshots/` as PNG and WebP (needs Python with Pillow).
+
 ## Conventions
 
 - Many default Flutter lints are **downgraded to `ignore`** in `analysis_options.yaml` (`use_build_context_synchronously`, `avoid_print`, `non_constant_identifier_names`, etc.). `print` debug statements (often with emoji prefixes) are used throughout intentionally.

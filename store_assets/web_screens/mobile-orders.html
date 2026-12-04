@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>All Orders</title>
+<link rel="stylesheet" href="mobile.css">
+<!-- Source: lib/view/screen/orders/all_orders_screen.dart (default sort = newestFirst: dueDate descending, no filters) -->
+<style>
+.appbar .ab-title{font-size:20px}
+.appbar .ab-btn.back{font-size:24px}
+.appbar .ab-btn.back .si{font-size:24px}
+/* _buildKpiGrid */
+.kpi{background:#fff;padding:12px 16px}
+.kpi .kr{display:flex;gap:8px;margin-bottom:8px}
+.kpi .kr:last-child{margin-bottom:0}
+.kt{flex:1;min-width:0;display:flex;align-items:center;padding:12px;border-radius:12px}
+.kt .ki{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.kt .kx{margin-left:10px;min-width:0}
+.kt .kv{font-size:22px;font-weight:800;line-height:1.21}
+.kt .kl{font-size:11px;color:var(--subtitle);line-height:1.21}
+/* _buildSearchBar */
+.srch{background:#fff;padding:8px 16px 12px}
+.srch .fld{height:48px;border:1px solid #EEEEEE;border-radius:12px;background:var(--scaffold);display:flex;align-items:center}
+.srch .fld .si{width:48px;text-align:center;font-size:18px;color:var(--subtitle)}
+.srch .fld span{font-size:13px;color:var(--subtitle)}
+.cnt{padding:10px 16px 4px;font-size:11px;color:var(--subtitle);line-height:1.21}
+/* ListView + _AllOrderCard */
+.olist{padding:4px 12px 24px;flex:1;overflow:hidden}
+.ac{background:#fff;border-radius:14px;border:1px solid #F5F5F5;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:10px;overflow:hidden}
+.ac .hd{display:flex;align-items:flex-start;padding:12px 14px 10px}
+.ac .av{width:44px;height:44px;flex:0 0 44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
+.ac .inf{flex:1;min-width:0;margin-left:12px}
+.ac .nr{display:flex;align-items:flex-start}
+.ac .nm{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.21;color:var(--primary);text-decoration:underline;text-decoration-color:rgba(26,115,232,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac .tot{margin-left:8px;font-size:14px;font-weight:700;line-height:1.21;color:var(--text)}
+.ac .st{margin-top:3px;font-size:11px;line-height:1.21;color:var(--subtitle);white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.ac .bd{display:flex;align-items:center;margin-top:7px}
+.ac .sp{display:flex;align-items:center;padding:3px 8px;border-radius:30px;font-size:11px;font-weight:600;line-height:1.21}
+.ac .sp i{width:5px;height:5px;border-radius:50%;margin-right:4px}
+.ac .ug{margin-left:6px;padding:3px 7px;border-radius:5px;background:var(--error-surface);color:var(--error);font-size:10px;font-weight:700;line-height:1.21}
+.ac .ft{display:flex;align-items:center;background:#FAFAFA;padding:9px 14px}
+.ac .ft .si{font-size:13px;color:var(--subtitle);margin-right:4px}
+.ac .ft .dt{font-size:11px;color:var(--subtitle);line-height:1.21}
+.ac .pp{margin-left:auto;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:600;line-height:1.21}
+</style></head>
+<body data-statusbar="white">
+<div class="screen">
+  <div class="appbar">
+    <div class="ab-btn back"><i class="si si-altArrowLeft"></i></div>
+    <div class="ab-title">All Orders</div>
+    <div class="ab-actions">
+      <div class="ab-btn"><i class="si si-sortVertical"></i></div>
+      <div class="ab-btn"><i class="si si-filter"></i></div>
+    </div>
+  </div>
+  <div class="kpi" id="kpi"></div>
+  <div class="srch"><div class="fld"><i class="si si-magnifier"></i><span>Search by name, phone or order#</span></div></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="olist" id="list"></div>
+</div>
+<script>
+// AppColors with withOpacity(); KPI tiles from _buildKpiGrid (counts per DEMO_DATA: 7 + 4 + 23 = 34).
+function rgba(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+var C={primary:'#1A73E8',pending:'#2196F3',ready:'#9C27B0',success:'#34D399',warning:'#E65100'};
+function tile(label,val,col,icon){
+  return '<div class="kt" style="background:'+rgba(col,.07)+'"><div class="ki" style="background:'+rgba(col,.14)+';color:'+col+'"><i class="si si-'+icon+'"></i></div>'+
+    '<div class="kx"><div class="kv" style="color:'+col+'">'+val+'</div><div class="kl ellipsis">'+label+'</div></div></div>';
+}
+document.getElementById('kpi').innerHTML =
+  '<div class="kr">'+tile('Total Orders',34,C.primary,'bag')+tile('Pending',7,C.pending,'clockCircle')+'</div>'+
+  '<div class="kr">'+tile('Ready',4,C.ready,'box')+tile('Completed',23,C.success,'checkSquare')+'</div>'+
+  '<div class="kr">'+tile("Today's Deliveries",2,C.ready,'calendarMark')+'</div>';
+
+// [name, garment, order counter, dueDate (stored d-M-yyyy), total, advance, status, urgent]
+var orders = [
+  ['Ahmed Raza','Shalwar Kameez',3,'29-10-2026',2500,1000,'Pending',1],
+  ['Usman Tariq','Kurta',1,'29-10-2026',1800,800,'Pending',0],
+  ['Ayesha Siddiqui','Shirt / Kameez',1,'31-10-2026',3200,1500,'Pending',1],
+  ['Bilal Hussain','Sherwani',1,'2-11-2026',18000,10000,'Pending',0],
+  ['Hamza Sheikh','Waistcoat',2,'4-11-2026',4500,2000,'Pending',0],
+  ['Imran Butt','Pant',1,'5-11-2026',1500,500,'Pending',0],
+  ['Fatima Zahra','Lehenga',1,'12-11-2026',22000,12000,'Pending',0],
+  ['Kashif Mehmood','Coat',2,'28-10-2026',9500,9500,'Ready',0],
+  ['Sana Javed','Maxi',2,'30-10-2026',6500,3000,'Ready',0],
+  ['Zubair Anwar','Shalwar Kameez',1,'30-10-2026',2500,2500,'Ready',0],
+  ['Nadia Pervez','Abaya',1,'1-11-2026',4000,2000,'Ready',0],
+  ['Ahmed Raza','Kurta',1,'14-10-2026',1800,1800,'Completed',0],
+  ['Rizwan Akhtar','Shalwar Kameez',1,'22-10-2026',2500,2500,'Completed',0],
+  ['Sana Javed','Shirt / Kameez',1,'18-10-2026',3200,3200,'Completed',0],
+  ['Kashif Mehmood','Pant',1,'20-10-2026',1500,1500,'Completed',0],
+  ['Hamza Sheikh','Kurta',1,'25-10-2026',1800,1800,'Completed',0]
+];
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function parse(s){var p=s.split('-');return new Date(+p[2],+p[1]-1,+p[0]);}
+// _AllOrderCard._fmtDate: DateFormat('dd MMM yyyy')
+function fmt(s){var d=parse(s);return ('0'+d.getDate()).slice(-2)+' '+MON[d.getMonth()]+' '+d.getFullYear();}
+// _SortOption.newestFirst: dueDate descending
+orders.sort(function(a,b){return parse(b[3])-parse(a[3]);});
+// header shows totalOrdersCount = 34 orders, list shows the full set
+document.getElementById('cnt').textContent = '34 orders';
+var SC={Pending:C.pending,Ready:C.ready,Completed:C.success};
+document.getElementById('list').innerHTML = orders.map(function(o){
+  var sc=SC[o[6]], due=o[6]==='Completed'?0:o[4]-o[5], paid=due<=0;
+  var num='Noor Tailors#'+('00000'+o[2]).slice(-6);
+  return '<div class="ac"><div class="hd">'+
+    '<div class="av" style="background:'+rgba(sc,.10)+';color:'+sc+'">'+o[0][0]+'</div>'+
+    '<div class="inf"><div class="nr"><span class="nm">'+o[0]+'</span><span class="tot">Rs '+o[4]+'</span></div>'+
+    '<div class="st">'+o[1]+'  ·  #'+num+'</div>'+
+    '<div class="bd"><span class="sp" style="background:'+rgba(sc,.10)+';color:'+sc+'"><i style="background:'+sc+'"></i>'+o[6]+'</span>'+
+    (o[7]?'<span class="ug">Urgent</span>':'')+'</div></div></div>'+
+    '<div class="ft"><i class="si si-calendar"></i><span class="dt">'+fmt(o[3])+'</span>'+
+    '<span class="pp" style="background:'+(paid?rgba(C.success,.10):rgba(C.warning,.12))+';color:'+(paid?C.success:C.warning)+'">'+
+    (paid?'Paid':'Rs '+due+' due')+'</span></div></div>';
+}).join('');
+</script>
+<script src="shell.js"></script>
+</body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Measurements</title>
+<link rel="stylesheet" href="mobile.css">
+<!-- Source: lib/view/screen/client/client_measurement_screen.dart (Ahmed Raza, Men / Shalwar Kameez, scrolled to top)
+     Title = ClientProvider.client.name (set by setTempClient on the previous step). AppBar centerTitle not set (left on Android). -->
+<style>
+.appbar .ab-btn .si{font-size:24px}
+.ms-title{position:static;font-size:24px;font-weight:700;color:var(--text);padding-left:20px}
+.ms-body{padding:16px;display:flex;flex-direction:column}
+.sec{font-size:16px;font-weight:700;color:var(--subtitle);line-height:19px}
+.gap8{height:8px;flex:0 0 8px}.gap12{height:12px;flex:0 0 12px}.gap16{height:16px;flex:0 0 16px}
+/* CustomTextField with prefix icon (48px box + 4px M3 prefix gap) */
+.tf-label{font-size:16px;color:var(--subtitle);line-height:19px;margin-bottom:8px}
+.tf-box{height:52px;border:1px solid #E0E0E0;border-radius:8px;background:#fff;display:flex;align-items:center;font-size:16px;color:var(--text)}
+.tf-box .pre{width:47px;flex:0 0 47px;display:flex;justify-content:center;color:#49454F;font-size:24px}
+.tf-box .val{margin-left:4px}
+/* _buildSwitchTile: Row(spaceBetween) Text 12 bold + Switch scaled .8 (layout 60x48) */
+.sw-row{height:48px;display:flex;align-items:center;justify-content:space-between}
+.sw-row span{font-size:12px;font-weight:700;color:var(--subtitle)}
+.sw{width:60px;height:48px;position:relative}
+.sw .trk{position:absolute;left:9.2px;top:11.2px;width:41.6px;height:25.6px;border-radius:12.8px;background:#E6E0E9;border:1.6px solid #79747E}
+.sw .thm{position:absolute;border-radius:50%;background:#79747E;width:12.8px;height:12.8px;left:4.8px;top:4.8px}
+.sw.on .trk{background:rgba(26,115,232,.5);border-color:transparent}
+.sw.on .thm{background:var(--primary);width:19.2px;height:19.2px;left:17.6px;top:1.6px}
+/* measurement rows: padding v8 h3; Expanded 1 | 50 | Expanded 2 | 20 | Expanded 1 */
+.mrow{padding:8px 3px;display:flex;align-items:center}
+.mrow .ml{flex:1 1 0;min-width:0;font-size:14px;font-weight:500;color:var(--subtitle);line-height:17px}
+.mrow .mf{flex:2 1 0;min-width:0;margin-left:50px;height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #BDBDBD;background:#fff;font-size:16px;letter-spacing:.5px;color:#1D1B20}
+.mrow .mu{flex:1 1 0;min-width:0;margin-left:20px;font-size:14px;letter-spacing:.25px;color:#1D1B20}
+</style></head>
+<body data-statusbar="white">
+<div class="screen white">
+  <div class="appbar">
+    <div class="ab-btn"><i class="si si-altArrowLeft"></i></div>
+    <div class="ms-title">Ahmed Raza</div>
+  </div>
+  <div class="ms-body">
+    <div class="sec">Delivery Details</div>
+    <div class="gap8"></div>
+    <div class="tf-label">Delivery Date</div>
+    <div class="tf-box"><span class="pre"><i class="si si-calendar"></i></span><span class="val">29-10-2026</span></div>
+    <div class="gap12"></div>
+    <div class="tf-label">Remind Date</div>
+    <div class="tf-box"><span class="pre"><i class="si si-calendar"></i></span><span class="val">28-10-2026</span></div>
+    <div class="sw-row"><span>Mark as Urgent</span><div class="sw on"><div class="trk"><div class="thm"></div></div></div></div>
+    <div class="gap16"></div>
+    <div class="sec">Add Measurement</div>
+    <div class="sw-row"><span>Measurement Dress Given?</span><div class="sw"><div class="trk"><div class="thm"></div></div></div></div>
+    <div class="gap16"></div>
+    <div id="rows"></div>
+  </div>
+</div>
+<script>
+var m = [['Kameez Length','41'],['Shoulder','18.5'],['Chest','42'],['Waist','38'],['Hip','42'],['Sleeve Length','24.5'],['Bicep','14'],['Cuff','9.5'],['Neck','15.5'],['Armhole','20'],['Shalwar Length','40'],['Thigh','26'],['Knee','18'],['Bottom','15'],['Shalwar Waist','36']];
+document.getElementById('rows').innerHTML = m.map(function (r) {
+  return '<div class="mrow"><div class="ml">' + r[0] + '</div><div class="mf">' + r[1] + '</div><div class="mu">in</div></div>';
+}).join('');
+</script>
+<script src="shell.js"></script>
+</body></html>

@@ -1,0 +1,71 @@
+/* TailorBook mobile chrome, translated from the Flutter app.
+   Tokens: lib/core/assets/colors/color_assets.dart + lib/core/constant/apptheme/app_dimens.dart
+   Every mobile-*.html is rendered at 390x844 (1 CSS px = 1 Flutter logical px). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons&display=block');
+@import url('icons.css');
+/* Urdu screens (<html lang="ur">, <div class="screen" dir="rtl">) use the app's bundled Nastaliq, as AppTheme does for the ur locale. */
+@font-face{font-family:'Nastaliq';src:url('../../assets/fonts/NotoNastaliqUrdu-Regular.ttf');font-weight:400 500}
+@font-face{font-family:'Nastaliq';src:url('../../assets/fonts/NotoNastaliqUrdu-Bold.ttf');font-weight:600 800}
+
+:root{
+  /* AppColors */
+  --primary:#1A73E8; --primary-dark:#1558B0; --primary-light:#2196F3; --primary-surface:#E8F1FE;
+  --bg:#FFFFFF; --scaffold:#F7F8FC; --card-color:#F8F4F4; --surface:#FFFFFF; --border:#E5E7EB; --divider:#EEF0F4;
+  --text:#1F1F1F; --subtitle:#6B7280; --muted:#9CA3AF;
+  --success:#34D399; --success-dark:#1D9E75; --success-surface:#E8F5E9;
+  --warning:#E65100; --warning-surface:#FFF3E0;
+  --error:#EF4444; --error-surface:#FDECEC;
+  --info:#2196F3; --info-surface:#E3F2FD; --violet:#8B5CF6;
+  --st-pending:#2196F3; --st-progress:#F59E0B; --st-ready:#9C27B0; --st-completed:#34D399; --st-pastdue:#EF4444; --st-today:#34D399;
+  --whatsapp:#25D366;
+  --grey-200:#EEEEEE; --grey-300:#E0E0E0; --grey-400:#BDBDBD; --grey:#9E9E9E;
+  /* AppDimens */
+  --r-small:6px; --r-input:8px; --r-card:12px; --r-sheet:16px; --r-pill:30px;
+  --card-shadow:0 4px 10px rgba(0,0,0,.05);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--scaffold);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.2}
+html[lang=ur] body{font-family:'Nastaliq','Inter',sans-serif}
+[dir=rtl] .statusbar{direction:ltr} /* system UI stays LTR */
+/* Flutter sizes Nastaliq lines from the font metrics (no fixed height), so let the font decide. */
+html[lang=ur] .screen :not(.mi,.si){line-height:normal}
+.screen{width:390px;height:844px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--scaffold)}
+.screen.white{background:#fff}
+.mi{font-family:'Material Icons';font-style:normal;font-weight:normal;line-height:1;display:inline-block;-webkit-font-smoothing:antialiased;font-feature-settings:'liga'}
+
+/* Android status bar (24dp, white background like the app bars) */
+.statusbar{height:28px;flex:0 0 28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 20px;font-size:13px;font-weight:600;color:#1F1F1F;background:#fff}
+.statusbar.on-scaffold{background:var(--scaffold)}
+.statusbar .sb-r{display:flex;align-items:center;gap:5px}
+
+/* Material AppBar, toolbar height 56 */
+.appbar{height:56px;flex:0 0 56px;display:flex;align-items:center;background:#fff;padding:0 4px;position:relative}
+.appbar .ab-btn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:24px}
+.appbar .ab-btn .si,.appbar .ab-btn .ix{font-size:22px}
+.appbar .ab-title{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:20px;font-weight:700;color:var(--text)}
+.appbar .ab-title.start{position:static;text-align:start;padding-inline-start:4px;flex:1}
+.appbar .ab-actions{margin-inline-start:auto;display:flex}
+
+/* Owner bottom navigation (BottomAppBar + CircularNotchedRectangle, height 64) */
+.bottomnav{position:absolute;left:0;right:0;bottom:0;height:80px;padding-bottom:16px;display:flex;align-items:center;z-index:3}
+.bottomnav .bn-bg{position:absolute;inset:0;z-index:-1;filter:drop-shadow(0 -1px 3px rgba(0,0,0,.10))}
+.bottomnav .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--subtitle)}
+.bottomnav .bn-item .pill{padding:4px 16px;border-radius:var(--r-pill);display:flex}
+.bottomnav .bn-item .si{font-size:22px}
+.bottomnav .bn-item span.lbl{font-size:11px;margin-top:2px;font-weight:400}
+.bottomnav .bn-item.on{color:var(--primary)}
+.bottomnav .bn-item.on .pill{background:rgba(26,115,232,.12)}
+.bottomnav .bn-item.on span.lbl{font-weight:600}
+.bottomnav .bn-gap{width:48px;flex:0 0 48px}
+.fab{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 5px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);z-index:4}
+.fab .si{font-size:24px}
+/* Android gesture bar */
+.gesture{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#1F1F1F;opacity:.85;z-index:5}
+
+/* Shared helpers */
+.sub{color:var(--subtitle)}
+.row{display:flex;align-items:center}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

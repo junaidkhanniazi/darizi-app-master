@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Invoice</title>
+<link rel="stylesheet" href="mobile.css">
+<!-- Source: lib/view/screen/invoice/invoice_screen.dart, reached from invoice_list_screen.dart with {'clientId': <Hamza Sheikh>}.
+     Lines come from ClientProvider.fetchClientOrderForInvoice: every order with dueAmount > 0 and status != completed,
+     values printed raw ('Rs. ${item['totalPrice']['value']}'), and orders are stored as Dart doubles, so the table shows "4500.0". -->
+<style>
+.appbar .ab-title{font-size:18px}
+.appbar .ab-btn.back .si{font-size:24px}
+.body{padding:16px;flex:1;overflow:hidden;background:#fff}
+.paper{background:#fff;border-radius:12px;border:.5px solid var(--card-color);box-shadow:var(--card-shadow);overflow:hidden}
+.ih{background:var(--primary);padding:16px 16px 14px;color:#fff}
+.ih .top{display:flex;align-items:center}
+.ih .logo{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.ih .shop{margin-left:12px}
+.ih .shop b{display:block;font-size:15px;font-weight:600;line-height:1.21}
+.ih .shop small{display:block;margin-top:2px;font-size:11px;line-height:1.21;color:rgba(255,255,255,.75)}
+.ih hr{border:0;height:1px;background:rgba(255,255,255,.2);margin:12px 0 10px}
+.ih .meta{display:flex;justify-content:space-between;align-items:flex-end}
+.ih .lbl{font-size:11px;line-height:1.21;color:rgba(255,255,255,.7)}
+.ih .no{margin-top:2px;font-size:15px;font-weight:700;line-height:1.21}
+.ih .mr{text-align:right;font-size:11px;line-height:1.21}
+.ih .mr b{font-weight:600;color:#fff}
+.ib{padding:16px}
+.bill{display:flex;align-items:flex-start}
+.bill .to{flex:1;min-width:0;background:var(--card-color);border-radius:8px;padding:12px}
+.cap{font-size:10px;letter-spacing:.5px;line-height:1.21}
+.bill .to .nm{margin-top:4px;font-size:13px;font-weight:700;line-height:1.21}
+.bill .to .ph{margin-top:2px;font-size:11px;color:var(--subtitle);line-height:1.21}
+.bill .bal{margin-left:10px;padding:10px 12px;border-radius:8px;background:var(--warning-surface);border:.5px solid var(--warning);text-align:right;color:var(--warning)}
+.bill .bal b{display:block;margin-top:4px;font-size:18px;font-weight:700;line-height:1.21}
+.tbl{margin-top:14px;border:.5px solid var(--card-color);border-radius:8px;overflow:hidden}
+.tr{display:flex;align-items:center;padding:9px 10px;font-size:12px;line-height:1.21}
+.tr.th{background:var(--primary);padding:7px 10px;color:#fff;font-size:10px;font-weight:500;letter-spacing:.4px}
+.tr>div{text-align:right;min-width:0}
+.tr>div:first-child{text-align:left}
+.c1{flex:36}.c2{flex:22}.c3{flex:21}.c4{flex:21}
+.tr.alt{background:var(--card-color)}
+.sum{margin-top:14px;background:var(--card-color);border-radius:8px;padding:12px}
+.sr{display:flex;justify-content:space-between;font-size:12px;line-height:1.21}
+.sr span{color:var(--subtitle)}
+.sr b{font-weight:500}
+.bd{margin-top:8px;background:var(--primary);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700}
+.bd span{font-size:13px}.bd b{font-size:16px}
+.ifoot{border-top:.5px solid var(--card-color);padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.ifoot span{font-size:10px;color:var(--subtitle)}
+.ifoot em{font-style:normal;padding:3px 10px;border-radius:20px;background:var(--warning-surface);border:.5px solid var(--warning);color:var(--warning);font-size:10px;font-weight:600;line-height:1.21}
+.btn{margin-top:12px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:600}
+.btn .si{font-size:20px;margin-right:8px}
+</style></head>
+<body data-statusbar="white">
+<div class="screen white">
+  <div class="appbar">
+    <div class="ab-btn back"><i class="si si-altArrowLeft"></i></div>
+    <div class="ab-title">Invoice</div>
+  </div>
+  <div class="body">
+    <div class="paper">
+      <div class="ih">
+        <div class="top">
+          <div class="logo">N</div>
+          <div class="shop"><b>Noor Tailors</b><small>Professional Stitching Services</small></div>
+        </div>
+        <hr>
+        <div class="meta">
+          <div><div class="lbl">Invoice No.</div><div class="no">#INV014</div></div>
+          <div class="mr">
+            <div><span class="lbl">Date </span><b>29 Oct 2026</b></div>
+            <div style="margin-top:4px"><span class="lbl">Due </span><b>04 Nov 2026</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="ib">
+        <div class="bill">
+          <div class="to">
+            <div class="cap sub">Bill To</div>
+            <div class="nm">Hamza Sheikh</div>
+            <div class="ph">0302 6618834</div>
+            <div class="ph">House 3, Street 9, Samanabad, Lahore</div>
+          </div>
+          <div class="bal"><div class="cap">Balance Due</div><b>Rs. 2500</b></div>
+        </div>
+        <div class="tbl">
+          <div class="tr th"><div class="c1">Description</div><div class="c2">Total Price</div><div class="c3">Adv. Paid</div><div class="c4">Rem. Amt</div></div>
+          <div class="tr"><div class="c1">Waistcoat</div><div class="c2" style="font-weight:500">Rs. 4500.0</div><div class="c3" style="font-weight:500;color:var(--success-dark)">Rs. 2000.0</div><div class="c4" style="font-weight:600;color:var(--warning)">Rs. 2500.0</div></div>
+        </div>
+        <div class="sum">
+          <div class="sr"><span>Subtotal</span><b>Rs. 4500</b></div>
+          <div class="sr" style="margin-top:4px"><span>Adv. Paid</span><b style="color:var(--success-dark)">Rs. 2000</b></div>
+          <div class="bd"><span>Balance Due</span><b>Rs. 2500</b></div>
+        </div>
+      </div>
+      <div class="ifoot"><span>Thank you for your business!</span><em>Partially Paid</em></div>
+    </div>
+    <div class="btn" style="margin-top:20px;background:var(--whatsapp)"><i class="si si-chatRound"></i>Share on WhatsApp</div>
+    <div class="btn" style="background:var(--primary)"><i class="si si-share"></i>Share Invoice</div>
+  </div>
+</div>
+<script src="shell.js"></script>
+</body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ur"><head><meta charset="utf-8"><title>Dashboard (Urdu)</title>
+<link rel="stylesheet" href="mobile.css">
+<!-- Source: lib/view/screen/dashboard/dashboard_screen.dart (Pending tab active), ur locale: strings from app_ur.arb.
+     Same markup and CSS as mobile-dashboard.html; only the strings differ.
+     Faithful quirks: the "Urgent" badge and "Rs" are hardcoded English; garment names are stored values, shown as saved. -->
+<style>
+.tabs{background:#fff;height:52px;display:flex;align-items:flex-end;padding-left:0}
+.tab{padding:0 16px;height:46px;display:flex;align-items:center;font-size:13px;color:var(--subtitle);position:relative}
+.tab.on{color:var(--st-pending);font-weight:700}
+.tab.on::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:2.5px;background:var(--st-pending)}
+.strip{background:#fff;padding:12px 16px 16px;display:flex;align-items:center}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat b{font-size:18px;font-weight:800;line-height:1.2}
+.stat small{font-size:9px;color:var(--subtitle);margin-top:1px}
+.vdiv{width:1px;height:28px;background:#EEEEEE;margin:0 12px}
+.allpill{margin-inline-start:auto;background:var(--primary);color:#fff;border-radius:var(--r-pill);padding:6px 12px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600}
+.allpill .si{font-size:13px}
+.list{padding:12px 16px 96px;flex:1;overflow:hidden}
+.oc{display:flex;margin-bottom:12px;background:#fff;border-radius:12px;box-shadow:var(--card-shadow);overflow:hidden}
+.oc .bar{width:4px;background:var(--st-pending)}
+.oc .in{flex:1;padding:12px;display:flex;align-items:center;min-width:0}
+.av{width:44px;height:44px;border-radius:12px;background:rgba(33,150,243,.10);color:var(--st-pending);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 44px}
+.det{flex:1;min-width:0;margin-inline-start:12px}
+.nm{font-size:14px;font-weight:700;color:var(--primary);text-decoration:underline;text-decoration-color:rgba(26,115,232,.5);flex:1;min-width:0}
+.urg{margin-inline-start:6px;padding:2px 6px;border-radius:4px;background:var(--error-surface);color:var(--error);font-size:9px;font-weight:700}
+.gt{font-size:12px;color:var(--subtitle);margin-top:3px}
+.meta{display:flex;align-items:center;margin-top:8px;font-size:11px;color:var(--subtitle)}
+.meta .si{font-size:11px;margin-inline-end:3px}
+.amt{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--text)}
+.chev{margin-inline-start:8px;color:var(--subtitle);font-size:16px}
+</style></head>
+<body data-statusbar="white" data-nav="0" data-fab="1">
+<div class="screen" dir="rtl">
+  <div class="appbar">
+    <div class="ab-btn"><i class="si si-hamburgerMenu"></i></div>
+    <div class="ab-title">ٹیلر بُک</div>
+    <div class="ab-actions">
+      <div class="ab-btn"><i class="si si-chart"></i></div>
+      <div class="ab-btn"><i class="si si-magnifier"></i></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab on">زیرِ التوا</div>
+    <div class="tab">تیار</div>
+    <div class="tab">مکمل</div>
+  </div>
+  <div class="strip">
+    <div class="stat"><b style="color:var(--st-pending)">7</b><small>زیرِ التوا</small></div>
+    <div class="vdiv"></div>
+    <div class="stat"><b style="color:var(--st-ready)">4</b><small>تیار</small></div>
+    <div class="vdiv"></div>
+    <div class="stat"><b style="color:var(--success)">23</b><small>مکمل</small></div>
+    <div class="vdiv"></div>
+    <div class="stat"><b style="color:var(--st-today)">2</b><small>آج</small></div>
+    <div class="allpill">تمام آرڈرز دیکھیں <i class="si si-altArrowRight"></i></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<script>
+var orders = [
+  ['احمد رضا','Shalwar Kameez','29-10-2026',2500,1],
+  ['عثمان طارق','Kurta','29-10-2026',1800,0],
+  ['عائشہ صدیقی','Shirt / Kameez','31-10-2026',3200,1],
+  ['بلال حسین','Sherwani','2-11-2026',18000,0],
+  ['حمزہ شیخ','Waistcoat','4-11-2026',4500,0],
+  ['عمران بٹ','Pant','5-11-2026',1500,0],
+  ['فاطمہ زہرا','Lehenga','12-11-2026',22000,0]
+];
+document.getElementById('list').innerHTML = orders.map(function(o){
+  return '<div class="oc"><div class="bar"></div><div class="in"><div class="av">'+o[0][0]+'</div><div class="det">'+
+    '<div class="row"><span class="nm ellipsis">'+o[0]+'</span>'+(o[4]?'<span class="urg">Urgent</span>':'')+'</div>'+
+    '<div class="gt">'+o[1]+'</div>'+
+    '<div class="meta"><i class="si si-calendar"></i>'+o[2]+'<span class="amt">Rs '+o[3]+'</span></div>'+
+    '</div><i class="si si-altArrowRight chev"></i></div></div>';
+}).join('');
+</script>
+<script src="shell.js"></script>
+</body></html>

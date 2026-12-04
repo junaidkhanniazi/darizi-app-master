@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>New Customer</title>
+<link rel="stylesheet" href="mobile.css">
+<!-- Source: lib/view/screen/client/new_client_screen.dart (new customer, Men + Shalwar Kameez selected)
+     Widgets: CustomTextField, CustomButton. Scaffold bg = AppTheme.lightTheme scaffoldBackgroundColor (white). -->
+<style>
+.appbar .ab-btn .si{font-size:24px}
+.nc-title{font-size:24px;font-weight:700;color:var(--text)}
+.nc-body{padding:16px;display:flex;flex-direction:column}
+/* CustomTextField */
+.tf-label{font-size:16px;color:var(--subtitle);line-height:19px;margin-bottom:8px}
+.tf-box{height:52px;border:1px solid #E0E0E0;border-radius:8px;background:#fff;padding:0 15px;display:flex;align-items:center;font-size:16px;color:var(--text)}
+.gap16{height:16px;flex:0 0 16px}
+.gap24{height:24px;flex:0 0 24px}
+.sel-title{font-size:14px;font-weight:700;color:var(--subtitle);line-height:17px;margin-bottom:8px}
+.gender{display:flex;align-items:center}
+.gender .opt{display:flex;align-items:center;color:var(--subtitle);font-size:14px}
+.gender .opt .si{font-size:24px;margin-right:8px}
+.gender .opt.on{color:var(--primary)}
+.chips{display:flex;overflow:hidden;white-space:nowrap}
+.chip{flex:0 0 auto;margin-right:16px;padding:14px 20px;border:1px solid rgba(107,114,128,.3);border-radius:8px;font-size:14px;line-height:17px;color:var(--subtitle)}
+.chip.on{border-color:var(--primary);color:var(--primary)}
+/* CustomButton (ElevatedButton, radius 12, elevation 3, shadow primary @ .2) */
+.cbtn{height:52px;border-radius:12px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(26,115,232,.2),0 2px 6px 2px rgba(26,115,232,.12)}
+</style></head>
+<body data-statusbar="white">
+<div class="screen white">
+  <div class="appbar">
+    <div class="ab-btn"><i class="si si-altArrowLeft"></i></div>
+    <div class="ab-title nc-title">New Customer</div>
+  </div>
+  <div class="nc-body">
+    <div class="tf-label">Customer Name</div>
+    <div class="tf-box">Ahmed Raza</div>
+    <div class="gap16"></div>
+    <div class="tf-label">Phone Number</div>
+    <div class="tf-box">0300 4512786</div>
+    <div class="gap16"></div>
+    <div class="tf-label">Address</div>
+    <div class="tf-box">House 12, Street 4, Samanabad, Lahore</div>
+    <div class="gap16"></div>
+    <div class="sel-title">Select Gender</div>
+    <div class="gender">
+      <div class="opt on"><i class="si si-checkSquare"></i>Men</div>
+      <div class="opt"><i class="si si-recordSquare"></i>Women</div>
+      <div class="opt"><i class="si si-recordSquare"></i>Kids</div>
+    </div>
+    <div class="gap16"></div>
+    <div class="sel-title">Select Clothing Type:</div>
+    <div class="chips">
+      <div class="chip">Kurta</div>
+      <div class="chip on">Shalwar Kameez</div>
+      <div class="chip">Pant</div>
+      <div class="chip">Coat</div>
+      <div class="chip">Waistcoat</div>
+      <div class="chip">Sherwani</div>
+    </div>
+    <div class="gap24"></div>
+    <div class="cbtn">Next</div>
+  </div>
+</div>
+<script src="shell.js"></script>
+</body></html>
